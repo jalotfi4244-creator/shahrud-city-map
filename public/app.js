@@ -5,7 +5,7 @@ const noticeText = notice.querySelector("p");
 let map;
 let mapEngine = "leaflet";
 let userMarker;
-let is2_5DView = true;
+let is2_5DView = false;
 const viewModeButton = document.querySelector("#view-mode-button");
 
 function showNotice(title, message) {
@@ -332,7 +332,7 @@ async function initMap() {
         container: "map",
         center: isCityMap ? [55.003738, 36.4339889] : [54.963611, 36.4225],
         zoom: isCityMap ? 13.5 : 15.8,
-        // North-up is preserved; pitch adds depth without rotating the map.
+        // Keep the default map strictly flat and north-up. 2.5D remains an explicit user choice.
         pitch: is2_5DView ? (isCityMap ? 52 : 32) : 0,
         bearing: 0,
         maxPitch: 55,
@@ -355,7 +355,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("شبکهٔ معابر شاهرود متصل شد", "این مرحله روی خیابان‌ها، کوچه‌ها، پیاده‌روها، بلوارها، میدان‌ها و پل‌ها متمرکز است؛ ساختمان‌ها و مکان‌های عمومی بعداً به‌صورت تایل‌به‌تایل ساخته می‌شوند. فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
+          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی و پیاده‌رو فقط در محل‌های دارای دادهٔ صریح نمایش داده می‌شوند؛ هیچ خط‌کشی یا پیاده‌رویی حدس زده نمی‌شود. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت ادمین نمایش داده می‌شوند.");
         } else {
           addPilotStreetLayers(map);
           showNotice("شبکهٔ معابر آزمایشی متصل شد", "در این مرحله فقط خیابان‌ها و کوچه‌ها نمایش داده می‌شوند؛ قطعات زمین پس از دریافت هندسهٔ معتبر ثبتی اضافه خواهند شد.");
