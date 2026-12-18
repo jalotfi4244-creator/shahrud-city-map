@@ -196,9 +196,13 @@ jobs:
             "Waterways: \(.counts.waterways)",
             "Named features: \(.counts.named)",
             "Duplicate IDs: \(.duplicateIdCount)",
-            "Features outside extraction envelope: \(.extentQA.outsideFeatureCount)",
-            "Coordinates outside extraction envelope: \(.extentQA.outsideCoordinateCount)",
-            "Outside-envelope feature samples: \(.extentQA.outsideFeatureSamples)",
+            "Features with outside coordinates: \\(.extentQA.featuresWithOutsideCoordinates)",
+            "Features intersecting envelope but with outside vertices: \\(.extentQA.featuresIntersectingEnvelopeWithOutsideCoordinates)",
+            "Features wholly outside envelope: \\(.extentQA.featuresWhollyOutsideEnvelope)",
+            "Untagged dependency points wholly outside: \\(.extentQA.untaggedDependencyPointsOutside)",
+            "Tagged map points wholly outside: \\(.extentQA.taggedMapPointsOutside)",
+            "Outside coordinates: \\(.extentQA.outsideCoordinateCount)",
+            "Outside-envelope feature samples: \\(.extentQA.outsideFeatureSamples)",
             "Geometry types: \(.geometryTypes)"
             ' output/shahrud-city-qa.json > output/report.txt
           else
