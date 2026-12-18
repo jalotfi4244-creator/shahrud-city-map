@@ -19,21 +19,36 @@ The live OSM raster layer is a temporary base-map preview. It is not the project
 
 ## Pilot geographic extraction
 
-Two queries are saved under `data/queries/`:
+Queries are saved under `data/queries/`:
 
 - `shahrud-market-pilot.ql` — small feature extraction around the pilot area.
-- `shahrud-boundary-candidates.ql` — searches for possible administrative/place boundary relations named Shahrud/شاهرود.
+- `shahrud-boundary-candidates.ql` — initial broad search for possible administrative/place boundary candidates.
+- `shahrud-boundary-review.ql` — focused candidate search around Shahrud, including administrative boundary relations/ways and city/town place nodes.
 
-The boundary query returns **candidates only**. A matching name does not prove that a relation is the correct municipal boundary. Its geometry, tags, admin level and relation completeness must be inspected before using it as a city boundary.
+Boundary queries return **candidates only**. A matching name or a bounding-box overlap does not prove that a relation is the correct municipal boundary. Inspect its tags, admin level, member roles, geometry closure and relation completeness before using any candidate as a city boundary. Do not substitute the county or district boundary for the municipal boundary.
 
-It uses this temporary bounding box (south, west, north, east):
+The pilot extraction uses this temporary bounding box (south, west, north, east):
 
 - South: 36.415
 - West: 54.955
 - North: 36.430
 - East: 54.975
 
-This is a test area around the previously selected central-market reference point. It is **not** the official city boundary or a verified market boundary.
+This is a test area around the previously selected central-market reference point. It is **not** the official city boundary or a verified market boundary. Osmium's `complete_ways` strategy may include full ways extending beyond the requested box, so the resulting GeoJSON bounds can be larger than the requested extraction box.
+
+### Pilot QA result — 18 December 2026
+
+The GitHub Actions extraction completed successfully. The archived output contains the GeoJSON, a short report and a structured QA report:
+
+[Open successful extraction run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50291308578)
+
+- 1,250 total features: 1,019 with `highway`, 48 with `building`, 43 with `shop`, and 97 with `amenity` tags.
+- Geometry types: 141 Points, 1,054 LineStrings and 55 MultiPolygons.
+- 698 features have a `name`, `name:fa` or `name:en` value.
+- The structural checks found zero missing geometries, unsupported geometry types, invalid coordinate values, empty coordinate arrays, short lines, short polygon rings, unclosed polygon rings or duplicate IDs.
+- The exported coordinate bounds are 54.9500678–54.9787295 longitude and 36.4102314–36.4417316 latitude. These bounds extend beyond the requested box because complete ways are retained.
+
+This is **structural GeoJSON QA only**. It does not validate polygon self-intersections, road-network connectivity, the correctness of street placement, completeness of OSM coverage or the legal city boundary. The 48 mapped buildings are not sufficient evidence of complete building coverage; do not fabricate missing footprints.
 
 ### Run the pilot query
 
@@ -69,7 +84,6 @@ npm run dev
 ```sh
 npm run deploy
 ```
-
 
 ## Browser GeoJSON review tool
 
