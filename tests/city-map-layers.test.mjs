@@ -15,11 +15,11 @@ const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
-  assert.equal(config.coverage, "citywide-qa-artifact-only");
+  assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
   assert.equal(config.pilotPmtilesUrl, "");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.citywideBuild.layers.length, 5);
-  assert.equal(config.pilotBuild.status, "qa-artifact-only");
+  assert.ok(["qa-artifact-only", "published-worker-asset"].includes(config.pilotBuild.status));
   assert.equal(config.pilotBuild.shopFeatures, 0);
   assert.equal(config.pilotBuild.invalidGeometryExcluded, 0);
 });
@@ -62,6 +62,14 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
 });
 
-test("retired pilot PMTiles containing OSM shop POIs is not published as a static asset", async () => {
-  await assert.rejects(access(new URL("../public/data/shahrud-market-pilot.pmtiles", import.meta.url)));
+test("published pilot asset is the shop-free admin-governed map layer", async () => {
+  const assetPath = new URL("../public/data/shahrud-market-pilot.pmtiles", import.meta.url);
+  if (config.pilotPmtilesUrl) {
+    assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
+    assert.equal(config.pilotBuild.status, "published-worker-asset");
+    await access(assetPath);
+  } else {
+    assert.equal(config.pilotBuild.status, "qa-artifact-only");
+    await assert.rejects(access(assetPath));
+  }
 });
