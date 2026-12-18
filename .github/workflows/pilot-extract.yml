@@ -80,10 +80,10 @@ jobs:
             output/shahrud-market-pilot.geojson \
             output/pilot-extract-qa.json
           jq -r '
-            "Feature count: (.features | length)",
-            "Road features: ([.features[] | select(.properties.highway != null)] | length)",
-            "Building features: ([.features[] | select(.properties.building != null)] | length)",
-            "Shop features: ([.features[] | select(.properties.shop != null)] | length)"
+            "Feature count: \\(.features | length)",
+            "Road features: \\([.features[] | select(.properties.highway != null)] | length)",
+            "Building features: \\([.features[] | select(.properties.building != null)] | length)",
+            "Shop features: \\([.features[] | select(.properties.shop != null)] | length)"
           ' output/shahrud-market-pilot.geojson > output/report.txt
           printf '\n© OpenStreetMap contributors\n' >> output/report.txt
           cat output/report.txt
