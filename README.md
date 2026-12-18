@@ -5,17 +5,18 @@ A mobile-first Persian (RTL) city map and local-commerce application for Shahrud
 ## Current deployed stage
 
 - Cloudflare Worker and static application are deployed.
-- The web app displays an interactive Leaflet map using the standard OpenStreetMap raster tile service.
+- The web app has a MapLibre + PMTiles vector-overlay path, with Leaflet as a fallback and OpenStreetMap raster as the base layer.
+- A small experimental market-area PMTiles archive is committed under `public/data/` and is served by the deployed Worker through a byte-range endpoint.
 - Map pan, zoom and browser geolocation are enabled.
-- OpenStreetMap attribution is visible on the map.
+- OpenStreetMap attribution is retained.
 
 Not implemented yet:
-- A locally processed Shahrud vector dataset
-- Dedicated vector tiles / PMTiles and the final 2.5D map style
+- A citywide, spatially QA-approved Shahrud vector dataset
+- The final 2.5D map style and multi-layer cartographic hierarchy
 - Persian place/street search
 - Store, product, merchant and moderation APIs
 
-The live OSM raster layer is a temporary base-map preview. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package.
+The live OSM raster layer is a temporary base-map preview beneath the experimental PMTiles overlay. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package. The PMTiles endpoint serves only the small pilot archive; do not assume the same in-memory Worker implementation is suitable for a large citywide archive.
 
 ## Full-city extraction: spatial QA status (2026-12-18)
 
@@ -33,7 +34,7 @@ The extraction-envelope QA is a conservative bounding-box diagnostic, not a geom
 
 ## Pilot vector-tile prototype
 
-A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, has been added to convert the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. This is a pipeline prototype only: the pilot extent is not citywide coverage, its OSM features are not yet approved display data, and the PMTiles artifact is not deployed to Cloudflare. The workflow must complete successfully and its tile output must be inspected before the app is switched from the temporary raster basemap.
+A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, converts the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. The resulting 568,344-byte archive is committed under `public/data/` and is served by the Cloudflare Worker at `/data/shahrud-market-pilot.pmtiles`. The Worker implements byte-range responses required by PMTiles; six automated tests cover range, suffix-range, full-file, invalid-range, HEAD and unsupported-method behavior. The Worker deployment for commit `694aef30a9f055eafe6b9ad8bdad295aa324a253` completed successfully on 2026-12-18 (version `feac6c9c-6c13-4d41-b2f6-1c42faf097c4`). Browser-side visual rendering has not yet been independently verified. This is still only a market-area pilot, not citywide coverage or approved production GIS data.
 
 Pilot extraction run: [50312784861](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50312784861). The source artifact is retained for seven days.
 
