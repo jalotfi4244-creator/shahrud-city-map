@@ -15,6 +15,7 @@ if (data.type !== "FeatureCollection" || !Array.isArray(data.features)) {
 const matches = data.features.filter((feature) => {
   const p = feature.properties ?? {};
   return (p.type === "relation" && Number(p.id) === relationId) ||
+    (p["@type"] === "relation" && Number(p["@id"]) === relationId) ||
     p.type_id === `relation/${relationId}` ||
     feature.id === `relation/${relationId}`;
 });
