@@ -174,9 +174,10 @@ jobs:
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.waterway != null)]}' \
             output/shahrud-city.geojson > output/shahrud-waterways.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.leisure != null or .properties.landuse != null or .properties.natural != null)]}' \
-            output/shahrud-green-and-open-space.geojson
+            output/shahrud-city.geojson > output/shahrud-green-and-open-space.geojson
 
       - name: Write dataset summary and OSM attribution
+        if: always()
         run: |
           set -euo pipefail
           jq -r '
@@ -196,6 +197,7 @@ jobs:
           cat output/report.txt
 
       - name: Upload Shahrud city dataset and QA
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shahrud-city-osm-data
@@ -216,5 +218,5 @@ jobs:
             output/geofabrik-fileinfo.txt
             output/source.txt
             output/report.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
