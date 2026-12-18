@@ -29,10 +29,6 @@ function initLeaflet() {
   }
   mapEngine = "leaflet";
   map = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([36.4195, 54.965], 14);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© OpenStreetMap contributors"
-  }).addTo(map);
   setTimeout(() => map.invalidateSize(), 150);
 }
 
@@ -116,15 +112,9 @@ async function initMap() {
         style: {
           version: 8,
           sources: {
-            osm: {
-              type: "raster",
-              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-              tileSize: 256,
-              attribution: "© OpenStreetMap contributors"
-            },
             [vectorSource]: { type: "vector", url: "pmtiles://" + selectedUrl, attribution: "© OpenStreetMap contributors" }
           },
-          layers: [{ id: "osm-base", type: "raster", source: "osm" }]
+          layers: [{ id: "map-background", type: "background", paint: { "background-color": "#eae8e0" } }]
         },
         maxZoom: 19
       });
