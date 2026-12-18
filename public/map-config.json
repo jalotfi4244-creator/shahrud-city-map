@@ -1,7 +1,7 @@
 {
   "cityPmtilesUrl": "",
-  "pilotPmtilesUrl": "https://shahrud-city-map.ja-lotfi4244.workers.dev/data/shahrud-market-pilot.pmtiles",
-  "coverage": "market-pilot-only",
+  "pilotPmtilesUrl": "",
+  "coverage": "citywide-qa-artifact-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
     "artifactRunId": 50321323127,
@@ -16,5 +16,5 @@
     ],
     "businessPolicy": "OSM shop features are excluded; administrators create, locate and approve every store."
   },
-  "note": "The citywide PMTiles file is a QA artifact and is not deployed to production hosting. The visible map remains the market-area pilot until the citywide archive passes review and a suitable object-storage URL is configured."
+  "note": "The previous pilot archive is disabled because it contained OSM shop POIs. A refreshed pilot archive without shop features must pass QA before it is re-enabled. Store locations will be supplied only by administrator-approved records."
 }
