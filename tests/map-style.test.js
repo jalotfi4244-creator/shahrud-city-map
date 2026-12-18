@@ -18,6 +18,9 @@ test("current city renderer contains road-network layers and mapped street furni
     assert.ok(app.includes('id: "' + id + '"') || app.includes('layer("' + id + '"'), "missing " + id);
   }
   assert.match(app, /id: "city-tree-canopies"/);
+  assert.match(app, /id: "city-tunnel-portals"/);
+  assert.match(app, /id: "city-tunnel-centerline"/);
+  assert.match(app, /id: "city-bridge-deck-edges"/);
 });
 
 test("buildings and public-place overlays are not rendered in the current map phase", () => {
