@@ -14,6 +14,7 @@ const pilotPrepare = await readFile(new URL("../scripts/prepare-pilot-tiles.mjs"
 const pilotExtractScript = await readFile(new URL("../scripts/extract-pilot-from-city.py", import.meta.url), "utf8");
 const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.meta.url), "utf8");
 const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
+const storeHardening = await readFile(new URL("../database/migrations/0002_store_audit_immutability.sql", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -95,4 +96,9 @@ test("store database schema exposes only admin-approved records to public map re
   assert.match(storeSchema, /WHERE status = 'approved'/);
   assert.match(storeSchema, /AND retired_at IS NULL/);
   assert.doesNotMatch(storeSchema, /CREATE TRIGGER.*public/i);
+  assert.match(storeHardening, /store_audit_log_no_update/);
+  assert.match(storeHardening, /store_audit_log_no_delete/);
+  assert.match(storeHardening, /stores_creation_identity_immutable/);
+  assert.match(storeHardening, /stores_no_hard_delete/);
+  assert.match(storeHardening, /must be retired, not deleted/);
 });
