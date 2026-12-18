@@ -49,3 +49,12 @@ test("citywide QA tiles are not silently promoted to production", () => {
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.coverage, "market-pilot-only");
 });
+
+test("mapped roundabout polygons are outlined without fabricated island fills", () => {
+  for (const id of ["city-roundabout-boundaries", "pilot-roundabout-boundaries"]) {
+    assert.ok(app.includes('id: "' + id + '"'), "missing " + id);
+  }
+  assert.equal((app.match(/id: "(?:city|pilot)-roundabout-boundaries"/g) || []).length, 2);
+  assert.match(app, /\["==", \["geometry-type"\], "Polygon"\], \["==", \["get", "junction"\], "roundabout"\]\]/);
+  assert.doesNotMatch(app, /id: "(?:city|pilot)-roundabout-fill"/);
+});
