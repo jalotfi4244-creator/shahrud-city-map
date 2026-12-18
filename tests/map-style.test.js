@@ -19,7 +19,7 @@ test("current city renderer contains road-network layers and mapped street furni
   }
   assert.doesNotMatch(app, /id: "city-lane-markings"/);
   assert.match(app, /id: "city-tree-canopies"/);
-  assert.match(app, /id: "city-tunnel-portals"/);
+  assert.match(app, /id: "city-tunnel-edge-casing"/);
   assert.match(app, /id: "city-tunnel-centerline"/);
   assert.match(app, /id: "city-bridge-deck-edges"/);
 });
