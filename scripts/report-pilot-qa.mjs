@@ -77,14 +77,15 @@ for (const feature of features) {
   if (p.name || p["name:fa"] || p["name:en"]) counts.named++;
   for (const key of Object.keys(tagValues)) countTag(key, p[key]);
 
-  const id = p.type_id ?? feature.id;
+  const id = p.type_id ?? (p.type && p.id != null ? `${p.type}/${p.id}` : feature.id);
   if (id !== undefined && id !== null) ids.set(String(id), (ids.get(String(id)) ?? 0) + 1);
 
   if (!g || !g.type || !g.coordinates) {
     counts.missingGeometry++;
     continue;
   }
-  geometryTypes[g.type] = (geometryTypes[g.type] ?? 0) + 1;\n  inspectGeometry(g);
+  geometryTypes[g.type] = (geometryTypes[g.type] ?? 0) + 1;
+  inspectGeometry(g);
   if (!["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"].includes(g.type)) {
     counts.unsupportedGeometry++;
   }
