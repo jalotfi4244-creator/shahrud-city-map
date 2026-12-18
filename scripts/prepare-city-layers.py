@@ -20,12 +20,6 @@ LAYERS = {
     "green_open": "shahrud-green-and-open-space.geojson",
 }
 
-DIMENSION_TYPES = {
-    0: (Point, MultiPoint),
-    1: (LineString, MultiLineString),
-    2: (Polygon, MultiPolygon),
-}
-
 def matching_parts(geometry, dimension):
     """Return only non-empty primitive parts matching the source dimension."""
     primitive_types = {
@@ -96,7 +90,8 @@ def main():
                     stats["wholly_outside_excluded"] += 1
                     continue
 
-                source_dimension = geom.dimension
+                source_dimension = (0 if geom.geom_type in ("Point", "MultiPoint") else
+                                    1 if geom.geom_type in ("LineString", "MultiLineString") else 2)
                 clipped = geom.intersection(extent)
                 clipped = preserve_source_dimension(clipped, source_dimension)
                 if clipped is None or clipped.is_empty:
