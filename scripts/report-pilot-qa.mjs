@@ -42,8 +42,8 @@ const extentQA = {
   outsideCoordinateCount: 0,
   featuresWithOutsideCoordinates: 0,
   outsideFeatureCount: 0,
-  featuresIntersectingEnvelopeWithOutsideCoordinates: 0,
-  featuresWhollyOutsideEnvelope: 0,
+  featuresWithBoundingBoxOverlappingEnvelopeAndOutsideCoordinates: 0,
+  featuresWithBoundingBoxDisjointFromEnvelope: 0,
   untaggedDependencyPointsOutside: 0,
   taggedMapPointsOutside: 0,
   outsideFeatureSamples: []
@@ -141,9 +141,9 @@ for (const feature of features) {
       "office", "craft", "emergency"
     ].some((key) => p[key] !== undefined && p[key] !== null && p[key] !== "");
     if (intersectsEnvelope) {
-      extentQA.featuresIntersectingEnvelopeWithOutsideCoordinates++;
+      extentQA.featuresWithBoundingBoxOverlappingEnvelopeAndOutsideCoordinates++;
     } else {
-      extentQA.featuresWhollyOutsideEnvelope++;
+      extentQA.featuresWithBoundingBoxDisjointFromEnvelope++;
       if (g.type === "Point" && !isTaggedMapPoint) {
         extentQA.untaggedDependencyPointsOutside++;
       } else if (g.type === "Point") {
@@ -154,7 +154,7 @@ for (const feature of features) {
       extentQA.outsideFeatureSamples.push({
         id: p.type_id ?? (p.type && p.id != null ? `${p.type}/${p.id}` : feature.id ?? null),
         geometryType: g.type,
-        relationToEnvelope: intersectsEnvelope ? "intersects_but_has_outside_vertices" : "wholly_outside",
+        relationToEnvelope: intersectsEnvelope ? "bounding_box_overlaps_envelope" : "bounding_box_disjoint_from_envelope",
         taggedMapPoint: isTaggedMapPoint,
         highway: p.highway ?? null,
         building: p.building ?? null,
