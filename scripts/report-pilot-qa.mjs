@@ -37,7 +37,16 @@ const geometryTypes = {};
 const tagValues = { highway: {}, building: {}, shop: {}, amenity: {}, landuse: {}, natural: {}, waterway: {} };
 const ids = new Map();
 const bounds = { minLon: Infinity, minLat: Infinity, maxLon: -Infinity, maxLat: -Infinity };
-const extentQA = { envelope, outsideCoordinateCount: 0, outsideFeatureCount: 0, outsideFeatureSamples: [] };
+const extentQA = {
+  envelope,
+  outsideCoordinateCount: 0,
+  featuresWithOutsideCoordinates: 0,
+  featuresIntersectingEnvelopeWithOutsideCoordinates: 0,
+  featuresWhollyOutsideEnvelope: 0,
+  untaggedDependencyPointsOutside: 0,
+  taggedMapPointsOutside: 0,
+  outsideFeatureSamples: []
+};
 
 function visitCoordinates(value, callback) {
   if (!Array.isArray(value)) return;
@@ -96,6 +105,7 @@ for (const feature of features) {
     counts.unsupportedGeometry++;
   }
   let featureOutsideEnvelope = false;
+  const geometryBounds = { west: Infinity, south: Infinity, east: -Infinity, north: -Infinity };
   visitCoordinates(g.coordinates, (coord) => {
     const [lon, lat] = coord;
     if (!Number.isFinite(lon) || !Number.isFinite(lat) || lon < -180 || lon > 180 || lat < -90 || lat > 90) {
@@ -106,17 +116,44 @@ for (const feature of features) {
     bounds.minLat = Math.min(bounds.minLat, lat);
     bounds.maxLon = Math.max(bounds.maxLon, lon);
     bounds.maxLat = Math.max(bounds.maxLat, lat);
+    geometryBounds.west = Math.min(geometryBounds.west, lon);
+    geometryBounds.south = Math.min(geometryBounds.south, lat);
+    geometryBounds.east = Math.max(geometryBounds.east, lon);
+    geometryBounds.north = Math.max(geometryBounds.north, lat);
     if (envelope && (lon < envelope.west || lon > envelope.east || lat < envelope.south || lat > envelope.north)) {
       extentQA.outsideCoordinateCount++;
       featureOutsideEnvelope = true;
     }
   });
-  if (featureOutsideEnvelope) {
-    extentQA.outsideFeatureCount++;
+  if (featureOutsideEnvelope && envelope) {
+    extentQA.featuresWithOutsideCoordinates++;
+    const hasValidBounds = Number.isFinite(geometryBounds.west);
+    const intersectsEnvelope = hasValidBounds &&
+      geometryBounds.east >= envelope.west &&
+      geometryBounds.west <= envelope.east &&
+      geometryBounds.north >= envelope.south &&
+      geometryBounds.south <= envelope.north;
+    const isTaggedMapPoint = g.type === "Point" && [
+      "name", "name:fa", "name:en", "shop", "amenity", "tourism",
+      "leisure", "public_transport", "place", "historic", "healthcare",
+      "office", "craft", "emergency"
+    ].some((key) => p[key] !== undefined && p[key] !== null && p[key] !== "");
+    if (intersectsEnvelope) {
+      extentQA.featuresIntersectingEnvelopeWithOutsideCoordinates++;
+    } else {
+      extentQA.featuresWhollyOutsideEnvelope++;
+      if (g.type === "Point" && !isTaggedMapPoint) {
+        extentQA.untaggedDependencyPointsOutside++;
+      } else if (g.type === "Point") {
+        extentQA.taggedMapPointsOutside++;
+      }
+    }
     if (extentQA.outsideFeatureSamples.length < 25) {
       extentQA.outsideFeatureSamples.push({
         id: p.type_id ?? (p.type && p.id != null ? `${p.type}/${p.id}` : feature.id ?? null),
         geometryType: g.type,
+        relationToEnvelope: intersectsEnvelope ? "intersects_but_has_outside_vertices" : "wholly_outside",
+        taggedMapPoint: isTaggedMapPoint,
         highway: p.highway ?? null,
         building: p.building ?? null,
         shop: p.shop ?? null,
