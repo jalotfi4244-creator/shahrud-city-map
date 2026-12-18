@@ -111,16 +111,6 @@ function addPilotStreetLayers(mapInstance) {
     filter: line,
     paint: {
       "line-color": ["match", ["get", "surface"],
-  mapInstance.addLayer({
-    id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
-    filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
-  });
-  mapInstance.addLayer({
-    id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
-    filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
-  });
 
         "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
         "concrete:plates", "#929187", "paving_stones", "#aaa394",
@@ -132,6 +122,17 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
+  mapInstance.addLayer({
+    id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, bothSidewalks],
+    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, bothSidewalks],
+    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
+  });
+
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
@@ -264,6 +265,15 @@ function addCityLayers(mapInstance) {
     { "line-color": "#b9b3a8", "line-width": ["+", roadPx, ["*", 0.55, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
     { "line-color": ["match", ["get", "surface"],
+
+      "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
+      "concrete:plates", "#929187", "paving_stones", "#aaa394",
+      "sett", "#8d887d", "compacted", "#b0a58e", "gravel", "#b9ad96",
+      "ground", "#b8aa8e", "dirt", "#b9a17f", "sand", "#c7b58f",
+      ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2",
+        "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
+        "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
+      "line-width": roadPx }, 10);
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasMappedSidewalk],
@@ -275,14 +285,6 @@ function addCityLayers(mapInstance) {
     paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
   });
 
-      "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
-      "concrete:plates", "#929187", "paving_stones", "#aaa394",
-      "sett", "#8d887d", "compacted", "#b0a58e", "gravel", "#b9ad96",
-      "ground", "#b8aa8e", "dirt", "#b9a17f", "sand", "#c7b58f",
-      ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2",
-        "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
-        "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
-      "line-width": roadPx }, 10);
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
