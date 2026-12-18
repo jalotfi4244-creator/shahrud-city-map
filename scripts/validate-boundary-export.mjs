@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
 import booleanValid from "@turf/boolean-valid";
+import kinks from "@turf/kinks";
 
 const input = process.argv[2] ?? "output/shahrud-city-relation-detail.geojson";
 const geojsonPath = process.argv[3] ?? "output/shahrud-city-boundary-candidate.geojson";
@@ -68,7 +69,7 @@ const qa = {
   source: input,
   relationId,
   geometryType: feature.geometry.type,
-  turfBooleanValid: valid,
+  turfBooleanValid: valid,\n  selfIntersectionCount,\n  geometryTopologyValid: selfIntersectionCount === 0,
   coordinateCount,
   bounds,
   status: "candidate_geometry_validated",
@@ -79,4 +80,4 @@ const qa = {
 };
 await writeFile(geojsonPath, JSON.stringify(collection, null, 2) + "\n");
 await writeFile(qaPath, JSON.stringify(qa, null, 2) + "\n");
-console.log(JSON.stringify({ relationId, geometryType: feature.geometry.type, turfBooleanValid: valid, coordinateCount, bounds }, null, 2));
+console.log(JSON.stringify({ relationId, geometryType: feature.geometry.type, turfBooleanValid: valid, selfIntersectionCount, coordinateCount, bounds }, null, 2));
