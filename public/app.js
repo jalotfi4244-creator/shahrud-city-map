@@ -39,6 +39,30 @@ function addPilotLayers(mapInstance) {
     filter: ["==", ["geometry-type"], "Polygon"],
     paint: { "fill-color": "#9eaf91", "fill-opacity": 0.28, "fill-outline-color": "#667b65" }
   });
+  // Apply the same conservative 2.5D treatment to the live market pilot.
+  // Buildings without explicit height/level attributes stay as flat footprints.
+  mapInstance.addLayer({
+    id: "pilot-buildings-2-5d",
+    type: "fill-extrusion",
+    source: "pilot",
+    "source-layer": "pilot",
+    minzoom: 16,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["has", "building"],
+      ["any", ["has", "height"], ["has", "building:levels"]]],
+    paint: {
+      "fill-extrusion-color": "#cbbda7",
+      "fill-extrusion-height": [
+        "min", 60, ["max", 3, ["coalesce",
+          ["to-number", ["get", "height"]],
+          ["*", ["to-number", ["get", "building:levels"]], 3],
+          3
+        ]]
+      ],
+      "fill-extrusion-base": 0,
+      "fill-extrusion-opacity": 0.96,
+      "fill-extrusion-vertical-gradient": true
+    }
+  });
   mapInstance.addLayer({
     id: "pilot-lines", type: "line", source: "pilot",
     "source-layer": "pilot",
