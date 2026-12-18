@@ -42,6 +42,6 @@ for (const feature of collection.features) {
 }
 stats.output = output.length;
 if (stats.output === 0) throw new Error("No valid non-shop features remain for the pilot map");
-await writeFile(outputPath, output.join("\\n") + "\\n");
+await writeFile(outputPath, output.join("\n") + "\n");
 await writeFile(reportPath, JSON.stringify(stats, null, 2) + "\\n");
 console.log(JSON.stringify(stats, null, 2));
