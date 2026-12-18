@@ -19,9 +19,12 @@ The live OSM raster layer is a temporary base-map preview. It is not the project
 
 ## Pilot geographic extraction
 
-A small pilot query is saved at:
+Two queries are saved under `data/queries/`:
 
-`data/queries/shahrud-market-pilot.ql`
+- `shahrud-market-pilot.ql` — small feature extraction around the pilot area.
+- `shahrud-boundary-candidates.ql` — searches for possible administrative/place boundary relations named Shahrud/شاهرود.
+
+The boundary query returns **candidates only**. A matching name does not prove that a relation is the correct municipal boundary. Its geometry, tags, admin level and relation completeness must be inspected before using it as a city boundary.
 
 It uses this temporary bounding box (south, west, north, east):
 
