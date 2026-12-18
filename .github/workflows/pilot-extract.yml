@@ -3,8 +3,6 @@ name: Extract Shahrud pilot OSM data
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/pilot-extract.yml"
   workflow_dispatch:
 
 permissions:
