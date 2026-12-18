@@ -35,8 +35,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install geometry QA dependency
-        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install geometry QA dependencies
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          python -m pip install --disable-pip-version-check shapely
 
       - name: Test boundary geometry assembly
         run: npm test
