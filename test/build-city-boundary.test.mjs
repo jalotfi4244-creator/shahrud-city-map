@@ -159,8 +159,8 @@ test("converts a valid city polygon to Osmium .poly format", async () => {
   const feature = exportedRelation([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]);
   const { result, poly } = await runPoly(feature);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(poly, /^shahrud-city-boundary\\n1\\n/);
-  assert.match(poly, /\\nEND\\nEND\\n$/);
+  assert.match(poly, /^shahrud-city-boundary\n1\n/);
+  assert.match(poly, /\nEND\nEND\n$/);
 });
 
 test("rejects holes rather than dropping them during Osmium conversion", async () => {
