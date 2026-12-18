@@ -57,13 +57,13 @@ This is **structural GeoJSON QA only**. It does not validate polygon self-inters
 
 A separate successful boundary-candidate workflow retrieved OSM relation `11506311` (tagged `boundary=administrative`, `place=city`, `admin_level=7`, `name=شهر شاهرود`, `name:en=Shahrud`, and `source=shahrood.ir`).
 
-[Open the successful boundary-candidate workflow run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50303951011)
+[Open the latest successful boundary-candidate workflow run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50304837016)
 
 The downloaded relation detail contains 13 outer way members and one `admin_centre` node. A geometry review assembled the 13 outer segments into one closed ring containing 424 coordinates. All segment endpoints connected; the resulting polygon passed the Shapely validity check (`Valid Geometry`). Its coordinate bounds are 54.9173659–55.0235438 longitude and 36.3755086–36.4465952 latitude. The rough degree-based area estimate (about 33.58 km²) is not a survey-grade area measurement.
 
 **Interpretation limit:** this confirms that the retrieved OSM relation geometry is structurally connected, closed and valid as a polygon. It does not independently establish the legal or cadastral municipal boundary. The relation's `source=shahrood.ir` tag is provenance metadata, not independent legal verification. Keep it labeled as a *city-boundary candidate* until compared with an authoritative municipal or national boundary source.
 
-The latest successful boundary-candidate run is `50303951011`. It uploaded the candidate JSON, relation detail JSON, candidate report and source report as a GitHub Actions artifact. The relation detail is still raw OSM JSON; a normalized city-boundary GeoJSON and a machine-readable boundary QA report have **not yet been committed**. Do not treat this relation as the final production boundary or clip the complete city dataset to it until that verification is complete.
+The latest successful boundary-candidate run is `50304837016`. Its reproducible Node.js assembly step emitted `shahrud-city-boundary-candidate.geojson` and `shahrud-city-boundary-qa.json` as artifacts. The log confirms relation `11506311`, 13 outer members assembled into one closed ring, 424 coordinates, and bounds 54.9173659–55.0235438 longitude / 36.3755086–36.4465952 latitude. This is endpoint/ring-closure QA, not a full GIS self-intersection or legal-boundary validation. The derived files are retained as a 7-day artifact, not committed production data. Do not treat this relation as the final production boundary or clip the complete city dataset to it until authoritative boundary verification is complete.
 
 ### Run the pilot query
 
