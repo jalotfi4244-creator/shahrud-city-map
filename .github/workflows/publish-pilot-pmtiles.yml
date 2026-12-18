@@ -1,0 +1,95 @@
+name: Publish Shahrud pilot PMTiles to Worker assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-pilot-pmtiles.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-shahrud-pilot-pmtiles
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Find latest successful pilot tile artifact
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+            [.workflow_runs[]
+              | select(.name == "Build Shahrud pilot vector tiles")
+              | select(.conclusion == "success")]
+            | sort_by(.created_at) | reverse | first | .id // empty
+          ')
+          test -n "${RUN_ID}"
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+            [.artifacts[]
+              | select(.name == "shahrud-market-pilot-pmtiles")
+              | select(.expired == false)]
+            | first | .id // empty
+          ')
+          test -n "${ARTIFACT_ID}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using successful tile artifact ${ARTIFACT_ID} from run ${RUN_ID}."
+
+      - name: Download and validate PMTiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" \
+            --output pilot-tiles.zip
+          mkdir -p /tmp/pilot-tiles
+          unzip -q pilot-tiles.zip -d /tmp/pilot-tiles
+          test -s /tmp/pilot-tiles/shahrud-market-pilot.pmtiles
+          SIZE=$(stat -c '%s' /tmp/pilot-tiles/shahrud-market-pilot.pmtiles)
+          echo "PMTiles size: ${SIZE} bytes"
+          test "${SIZE}" -le 2000000
+          mkdir -p public/data
+          cp /tmp/pilot-tiles/shahrud-market-pilot.pmtiles public/data/
+          cp /tmp/pilot-tiles/NOTICE.txt public/data/NOTICE.txt
+          cp /tmp/pilot-tiles/source-qa-report.json public/data/source-qa-report.json
+
+      - name: Commit the small pilot archive
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/shahrud-market-pilot.pmtiles public/data/NOTICE.txt public/data/source-qa-report.json
+          if git diff --cached --quiet; then
+            echo "Pilot PMTiles is already up to date."
+            exit 0
+          fi
+          git commit -m "data: publish experimental Shahrud market PMTiles"
+          git push origin HEAD:main
