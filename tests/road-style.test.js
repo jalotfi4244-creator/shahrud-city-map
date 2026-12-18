@@ -36,7 +36,7 @@ test("the live pilot uses the same road-width and streetscape rendering", () => 
 });
 
 test("ground-width scale is calibrated to Shahrud latitude", () => {
-  assert.match(app, /12, 0\.04211, 14, 0\.16844, 16, 0\.67376, 18, 2\.69503, 19, 5\.39005/);
+  assert.match(app, /12, 0\.06505, 14, 0\.2602, 16, 1\.0408, 18, 4\.163, 19, 8\.326/);
 });
 
 test("broad city sidewalk and curb bands require both-side sidewalk metadata", () => {
