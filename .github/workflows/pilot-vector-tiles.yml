@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pilot-vector-tiles.yml'
+      - 'scripts/prepare-pilot-tiles.mjs'
   workflow_dispatch:
   workflow_run:
     workflows: ["Extract Shahrud pilot OSM data"]
@@ -25,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Check out tile preparation script
+        uses: actions/checkout@v4
       - name: Locate latest successful pilot extraction artifact
         id: artifact
         env:
@@ -73,6 +76,15 @@ jobs:
           mkdir -p input output
           unzip -q pilot-artifact.zip -d input
           test -s input/shahrud-market-pilot.geojson
+      - name: Validate geometry and normalize to NDJSON
+        run: |
+          set -euo pipefail
+          node --check scripts/prepare-pilot-tiles.mjs
+          node scripts/prepare-pilot-tiles.mjs \\
+            input/shahrud-market-pilot.ndjson \\
+            input/shahrud-market-pilot.ndjson \\
+            output/pilot-preparation-qa.json
+          cat output/pilot-preparation-qa.json
 
       - name: Install Tippecanoe
         run: |
@@ -106,5 +118,6 @@ jobs:
             output/shahrud-market-pilot.pmtiles
             output/NOTICE.txt
             output/source-qa-report.json
+            output/pilot-preparation-qa.json
           if-no-files-found: error
           retention-days: 7
