@@ -5,8 +5,8 @@ A mobile-first Persian (RTL) city map and local-commerce application for Shahrud
 ## Current deployed stage
 
 - Cloudflare Worker and static application are deployed.
-- The web app has a MapLibre + PMTiles vector-overlay path, with Leaflet as a fallback and OpenStreetMap raster as the base layer.
-- A small experimental market-area PMTiles archive is committed under `public/data/` and is served by the deployed Worker through a byte-range endpoint.
+- The web app has a MapLibre + PMTiles vector-overlay path, with Leaflet as a fallback. Third-party OSM raster tiles are not used as a background, so unmanaged OSM shop labels cannot leak into the map.
+- The previous market-area PMTiles archive was disabled because it contained OSM shop POIs. A replacement archive is being rebuilt without shop features; until that passes QA, the pilot overlay remains disabled.
 - Map pan, zoom and browser geolocation are enabled.
 - OpenStreetMap attribution is retained.
 
@@ -16,7 +16,7 @@ Not implemented yet:
 - Persian place/street search
 - Store, product, merchant and moderation APIs
 
-The live OSM raster layer is a temporary base-map preview beneath the experimental PMTiles overlay. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package. The PMTiles endpoint serves only the small pilot archive; do not assume the same in-memory Worker implementation is suitable for a large citywide archive.
+The map canvas uses a neutral background until a clean vector archive is available. The PMTiles endpoint currently serves only the previous small pilot archive; it is not assumed to be suitable for the full citywide archive.
 
 ## Full-city extraction: spatial QA status (2026-12-18)
 
@@ -40,7 +40,7 @@ The earlier successful citywide QA build [run 50322900492](https://github.com/ja
 
 ## Store-location governance\n\nStore locations are not imported, inferred, extracted or displayed from OpenStreetMap. OSM shop features are excluded from the city extraction and PMTiles build. Every store must be created or entered by an administrator, assigned its verified map location by an administrator, and approved before it becomes visible. Merchant-submitted information may enter a pending-review queue later, but it does not appear publicly until admin approval. The future store layer is a separate application dataset, not part of the OSM base-map archive.\n\n## Pilot vector-tile prototype
 
-A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, converts the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. The resulting 568,344-byte archive is committed under `public/data/` and is served by the Cloudflare Worker at `/data/shahrud-market-pilot.pmtiles`. The Worker implements byte-range responses required by PMTiles; six automated tests cover range, suffix-range, full-file, invalid-range, HEAD and unsupported-method behavior. The Worker deployment for commit `694aef30a9f055eafe6b9ad8bdad295aa324a253` completed successfully on 2026-12-18 (version `feac6c9c-6c13-4d41-b2f6-1c42faf097c4`). Browser-side visual rendering has not yet been independently verified. This is still only a market-area pilot, not citywide coverage or approved production GIS data.
+A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, converts the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. The previous 568,344-byte archive was committed under `public/data/` and served by the Cloudflare Worker at `/data/shahrud-market-pilot.pmtiles`; it is now disabled because it included OSM shop POIs. A clean replacement will be rebuilt from the revised extraction that excludes `shop` tags. The Worker implements byte-range responses required by PMTiles; six automated tests cover range, suffix-range, full-file, invalid-range, HEAD and unsupported-method behavior. The Worker deployment for commit `694aef30a9f055eafe6b9ad8bdad295aa324a253` completed successfully on 2026-12-18 (version `feac6c9c-6c13-4d41-b2f6-1c42faf097c4`). Browser-side visual rendering has not yet been independently verified. This is still only a market-area pilot, not citywide coverage or approved production GIS data.
 
 Pilot extraction run: [50312784861](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50312784861). The source artifact is retained for seven days.
 
