@@ -7,53 +7,42 @@ const config = JSON.parse(
   await readFile(new URL("../public/map-config.json", import.meta.url), "utf8")
 );
 
-test("2.5D map keeps north-up orientation", () => {
+test("map remains north-up in both viewing modes", () => {
   assert.match(app, /bearing:\s*0/);
-  assert.match(app, /pitch:\s*is2_5DView\s*\?\s*\(isCityMap\s*\?\s*52\s*:\s*32\)\s*:\s*0/);
+  assert.match(app, /pitch:\s*is2_5DView/);
 });
 
-test("building extrusion is restricted to footprints with height metadata", () => {
-  assert.match(app, /type:\s*"fill-extrusion"/);
-  assert.match(app, /"source-layer":\s*"buildings"/);
-  assert.match(app, /\["any",\s*\["has",\s*"height"\],\s*\["has",\s*"building:levels"\]\]/);
+test("current city renderer contains road-network layers and mapped street furniture only", () => {
+  for (const id of ["city-roads-casing", "city-roads", "city-sidewalks", "city-curb-edges",
+    "city-lane-markings", "city-bridge-deck-edges", "city-pedestrian-crossings"]) {
+    assert.ok(app.includes('id: "' + id + '"') || app.includes('layer("' + id + '"'), "missing " + id);
+  }
+  assert.match(app, /id: "city-tree-canopies"/);
 });
 
-test("building heights have conservative lower and upper bounds", () => {
-  assert.match(app, /"min",\s*60,\s*\[\s*"max",\s*3/);
-  assert.match(app, /"fill-extrusion-vertical-gradient":\s*true/);
+test("buildings and public-place overlays are not rendered in the current map phase", () => {
+  assert.doesNotMatch(app, /id: "city-buildings-2-5d"/);
+  assert.doesNotMatch(app, /id: "city-building-shadows"/);
+  assert.doesNotMatch(app, /layer\("city-amenities"/);
+  assert.doesNotMatch(app, /layer\("city-green-polygons"/);
+  assert.doesNotMatch(app, /id: "pilot-buildings-2-5d"/);
+  assert.doesNotMatch(app, /id: "pilot-building-shadows"/);
+});
+
+test("pilot rendering is limited to highway-tagged lines", () => {
+  const pilot = app.slice(app.indexOf("function addPilotStreetLayers"), app.indexOf("function addCityLayers"));
+  assert.match(pilot, /\["has", "highway"\]/);
+  assert.match(app, /addPilotStreetLayers\(map\)/);
+  assert.doesNotMatch(app, /addPilotLayers\(map\)/);
+});
+
+test("parcel polygons are not fabricated from building footprints or landuse", () => {
+  assert.doesNotMatch(app, /source-layer":\s*"land_parcels"/);
+  assert.doesNotMatch(app, /id: "city-buildings"/);
 });
 
 test("citywide QA tiles are not silently promoted to production", () => {
   assert.equal(config.cityPmtilesUrl, "");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.coverage, "market-pilot-only");
-});
-
-test("city buildings use category-aware footprints and shared explicit height expression", () => {
-  assert.match(app, /"industrial", "#b8b2a7"/);
-  assert.match(app, /"apartments", "#c7b9a5"/);
-  assert.match(app, /const buildingHeight =/);
-  assert.match(app, /"fill-extrusion-height": buildingHeight/);
-  assert.match(app, /id: "city-buildings-2-5d"/);
-});
-
-test("building shadows are subtle, offset, and limited to explicit height data", () => {
-  const shadowStart = app.indexOf('id: "city-building-shadows"');
-  const shadowEnd = app.indexOf('id: "city-buildings-2-5d"', shadowStart);
-  const shadow = app.slice(shadowStart, shadowEnd);
-  assert.ok(shadowStart >= 0 && shadowEnd > shadowStart);
-  assert.match(shadow, /\["has", "height"\]/);
-  assert.match(shadow, /\["has", "building:levels"\]/);
-  assert.match(shadow, /"fill-extrusion-opacity": 0\.2/);
-  assert.match(shadow, /"fill-extrusion-translate": \[2, 3\]/);
-});
-
-test("live pilot buildings use the same height metadata filter and subtle shadow cue", () => {
-  const pilot = app.slice(app.indexOf("function addPilotLayers"), app.indexOf("function addPilotStreetLayers"));
-  assert.match(pilot, /id: "pilot-building-shadows"/);
-  assert.match(pilot, /id: "pilot-buildings-2-5d"/);
-  assert.match(pilot, /const pilotBuildingHeight =/);
-  assert.match(pilot, /const pilotBuildingFilter =/);
-  assert.match(pilot, /"fill-extrusion-translate": \[2, 3\]/);
-  assert.match(pilot, /"apartments", "#c7b9a5"/);
 });
