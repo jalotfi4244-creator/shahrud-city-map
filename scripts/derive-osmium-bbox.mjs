@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
-import booleanValid from "@turf/boolean-valid";
-import kinks from "@turf/kinks";
 
 const input = process.argv[2] ?? "output/shahrud-city-boundary-candidate.geojson";
 const output = process.argv[3] ?? "output/shahrud-city-extract-bbox.json";
 const bufferKm = Number(process.argv[4] ?? 1.5);
+const qaPath = process.argv[5];
 if (!Number.isFinite(bufferKm) || bufferKm < 0 || bufferKm > 20) {
   throw new Error("Buffer must be between 0 and 20 kilometres");
 }
-const collection = JSON.parse(await readFile(input, "utf8"));
+if (!qaPath) throw new Error("A validated boundary QA JSON path is required");
+const [collectionText, qaText] = await Promise.all([
+  readFile(input, "utf8"),
+  readFile(qaPath, "utf8")
+]);
+const collection = JSON.parse(collectionText);
+const qa = JSON.parse(qaText);
 if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features) || collection.features.length !== 1) {
   throw new Error("Expected a FeatureCollection containing exactly one boundary feature");
 }
@@ -17,9 +22,24 @@ const feature = collection.features[0];
 if (!["Polygon", "MultiPolygon"].includes(feature.geometry?.type)) {
   throw new Error("Boundary geometry must be Polygon or MultiPolygon");
 }
-if (!booleanValid(feature)) throw new Error("Boundary GeoJSON is not valid");
-const selfIntersections = kinks(feature).features.length;
-if (selfIntersections > 0) throw new Error(`Boundary contains ${selfIntersections} self-intersections`);
+
+// The boundary workflow already ran Turf validity/kinks checks and recorded
+// their results in this QA artifact. Reuse those validated results here rather
+// than running the same topology checks a second time during bbox derivation.
+if (
+  qa.status !== "candidate_geometry_assembled" ||
+  qa.geometryTopologyValid !== true ||
+  qa.turfBooleanValid !== true ||
+  qa.allRingsClosed !== true ||
+  qa.selfIntersectionCount !== 0 ||
+  qa.innerMemberCount !== 0
+) {
+  throw new Error("Boundary QA does not certify a closed, valid, hole-free outer geometry");
+}
+const q = qa.bounds;
+if (!q || ![q.minLon, q.minLat, q.maxLon, q.maxLat].every(Number.isFinite)) {
+  throw new Error("Boundary QA is missing finite WGS84 bounds");
+}
 
 const bounds = { west: Infinity, south: Infinity, east: -Infinity, north: -Infinity };
 function visit(value) {
@@ -39,6 +59,16 @@ function visit(value) {
 }
 visit(feature.geometry.coordinates);
 if (!Number.isFinite(bounds.west)) throw new Error("Boundary has no coordinates");
+const tolerance = 1e-7;
+if (
+  Math.abs(bounds.west - q.minLon) > tolerance ||
+  Math.abs(bounds.south - q.minLat) > tolerance ||
+  Math.abs(bounds.east - q.maxLon) > tolerance ||
+  Math.abs(bounds.north - q.maxLat) > tolerance
+) {
+  throw new Error("Boundary GeoJSON bounds do not match the validated QA artifact");
+}
+
 const meanLat = (bounds.south + bounds.north) / 2;
 const latBuffer = bufferKm / 110.574;
 const lonBuffer = bufferKm / (111.320 * Math.cos(meanLat * Math.PI / 180));
@@ -50,6 +80,7 @@ const buffered = {
 };
 const result = {
   source: input,
+  qaSource: qaPath,
   bufferKm,
   boundaryBounds: bounds,
   bufferedBounds: buffered,
