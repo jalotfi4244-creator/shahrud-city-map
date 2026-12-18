@@ -154,7 +154,7 @@ jobs:
             output/shahrud-city-boundary-qa.json
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
-          jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true' \
+          jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true and .selfIntersectionCount == 0 and .geometryTopologyValid == true' \
             output/shahrud-city-boundary-qa.json >/dev/null
 
       - name: Validate Geofabrik-exported boundary GeoJSON
@@ -169,7 +169,7 @@ jobs:
             output/shahrud-city-boundary-qa.json
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
-          jq -e '.turfBooleanValid == true' output/shahrud-city-boundary-qa.json >/dev/null
+          jq -e '.turfBooleanValid == true and .selfIntersectionCount == 0 and .geometryTopologyValid == true' output/shahrud-city-boundary-qa.json >/dev/null
 
       - name: Summarize whichever boundary data source succeeded
         shell: bash
