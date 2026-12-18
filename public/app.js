@@ -91,13 +91,14 @@ function addCityLayers(mapInstance) {
         "#cbbda7"
       ],
       "fill-extrusion-height": [
-        "coalesce",
-        ["min", 60, ["max", 3, [
-          "coalesce",
-          ["to-number", ["get", "height"]],
-          ["*", ["to-number", ["get", "building:levels"], 1], 3],
-          3
-        ]]]
+        "min", 60, [
+          "max", 3, [
+            "coalesce",
+            ["to-number", ["get", "height"]],
+            ["*", ["to-number", ["get", "building:levels"]], 3],
+            3
+          ]
+        ]
       ],
       "fill-extrusion-base": 0,
       "fill-extrusion-opacity": 0.96,
