@@ -4,6 +4,9 @@ import { readFile } from "node:fs/promises";
 
 const config = JSON.parse(await readFile(new URL("../public/map-config.json", import.meta.url), "utf8"));
 const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../.github/workflows/city-vector-tiles.yml", import.meta.url), "utf8");
+const extractWorkflow = await readFile(new URL("../.github/workflows/city-data-extract.yml", import.meta.url), "utf8");
+const prepare = await readFile(new URL("../scripts/prepare-city-layers.py", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -11,10 +14,23 @@ test("citywide archive stays disabled until production hosting is configured", (
   assert.ok(config.pilotPmtilesUrl.endsWith("/shahrud-market-pilot.pmtiles"));
 });
 
-test("renderer supports all six named city vector source layers", () => {
-  for (const layer of ["roads", "buildings", "osm_shops", "amenities", "waterways", "green_open"]) {
+test("city map contains only five public base layers and no OSM shops", () => {
+  for (const layer of ["roads", "buildings", "amenities", "waterways", "green_open"]) {
     assert.ok(app.includes('"'+layer+'"'), "Missing source-layer name " + layer);
+    assert.ok(config.citywideBuild.layers.includes(layer));
   }
+  assert.equal(config.citywideBuild.layers.includes("osm_shops"), false);
+  assert.equal(app.includes('"osm_shops"'), false);
+  assert.equal(app.includes('id: "city-shops"'), false);
+  assert.equal(prepare.includes('"osm_shops"'), false);
+  assert.equal(workflow.includes("-L osm_shops:"), false);
+  assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
+  assert.equal(extractWorkflow.includes("tags=building,landuse,leisure,natural,amenity,shop"), false);
+});
+
+test("store locations are explicitly admin-managed, not inferred from OSM", () => {
+  assert.match(config.citywideBuild.businessPolicy, /administrators create, locate and approve/i);
+  assert.match(app, /فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند/);
 });
 
 test("city archive takes precedence only when a URL is explicitly configured", () => {
