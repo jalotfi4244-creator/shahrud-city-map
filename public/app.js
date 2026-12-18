@@ -120,11 +120,14 @@ function addPilotStreetLayers(mapInstance) {
     id: "pilot-road-asphalt", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
     filter: line,
     paint: {
-      "line-color": ["match", ["get", "highway"],
-        "motorway", "#a9a49a", "trunk", "#b4aea2", "primary", "#4d5351",
-        "secondary", "#555b58", "tertiary", "#626864",
-        "residential", "#747975", "service", "#858a84",
-        "footway", "#c7c1b4", "#777d77"],
+      "line-color": ["match", ["get", "surface"],
+        "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
+        "concrete:plates", "#929187", "paving_stones", "#aaa394",
+        "sett", "#8d887d", "compacted", "#b0a58e", "gravel", "#b9ad96",
+        "ground", "#b8aa8e", "dirt", "#b9a17f", "sand", "#c7b58f",
+        ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2",
+          "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
+          "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
       "line-width": roadPx
     }
   });
@@ -154,6 +157,15 @@ function addPilotStreetLayers(mapInstance) {
     paint: {
       "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25],
       "line-dasharray": [3, 3], "line-opacity": 0.88
+    }
+  });
+  mapInstance.addLayer({
+    id: "pilot-pedestrian-crossings", type: "line", source, "source-layer": sourceLayer, minzoom: 16,
+    filter: ["all", line, ["any", ["==", ["get", "footway"], "crossing"], ["has", "crossing"]]],
+    paint: {
+      "line-color": "#f8f5e9",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 1.4, 19, 3.2],
+      "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
     }
   });
   mapInstance.addLayer({
@@ -288,6 +300,15 @@ function addCityLayers(mapInstance) {
     id: "city-lane-markings", type: "line", source, "source-layer": "roads", minzoom: 16,
     filter: ["all", line, [">", ["to-number", ["get", "lanes"], 0], 1]],
     paint: { "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25], "line-dasharray": [3, 3], "line-opacity": 0.88 }
+  });
+  mapInstance.addLayer({
+    id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 16,
+    filter: ["all", line, ["any", ["==", ["get", "footway"], "crossing"], ["has", "crossing"]]],
+    paint: {
+      "line-color": "#f8f5e9",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 1.4, 19, 3.2],
+      "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
+    }
   });
   layer("city-amenities", "amenities", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
