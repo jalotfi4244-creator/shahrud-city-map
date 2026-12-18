@@ -129,7 +129,7 @@ jobs:
           config.pilotBuild.runId = Number(process.env.GITHUB_RUN_ID);
           config.pilotBuild.shopFeatures = 0;
           config.note = "The market pilot vector layer is published and contains no OSM shop features. Store locations will be supplied only by administrator-approved records. Full-city vector coverage remains a separate QA artifact until production hosting is ready.";
-          fs.writeFileSync(path, JSON.stringify(config, null, 2) + "\\n");
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + "\n");
           NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
