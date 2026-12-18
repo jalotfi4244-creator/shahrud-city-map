@@ -39,6 +39,7 @@ jobs:
           osmium extract \
             --bbox 54.955,36.415,54.975,36.430 \
             --strategy complete_ways \
+            --option tags=highway,building,leisure,landuse,natural,waterway,amenity,public_transport \
             --set-bounds \
             iran-latest.osm.pbf \
             --output output/shahrud-market-pilot.osm.pbf
