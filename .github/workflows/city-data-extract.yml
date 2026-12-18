@@ -39,7 +39,7 @@ jobs:
       - name: Run geometry regression tests
         run: npm test
 
-      - name: Locate latest successful boundary artifact
+      - name: Locate latest successful boundary artifact with geometry
         id: boundary
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,34 +51,34 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "${API}/actions/runs?per_page=100")
-          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+          RUN_IDS=$(printf '%s' "${RUNS}" | jq -r '
             [.workflow_runs[]
               | select(.name == "Fetch Shahrud boundary candidates from Overpass")
               | select(.conclusion == "success")]
-            | sort_by(.created_at) | last | .id // empty
+            | sort_by(.created_at) | reverse | .[].id
           ')
-          if [ -z "${RUN_ID}" ]; then
-            echo "No successful Shahrud boundary workflow run was found."
-            exit 1
-          fi
-          ARTIFACTS=$(curl --fail --silent --show-error \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
-          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
-            [.artifacts[]
-              | select(.name == "shahrud-boundary-candidates")
-              | select(.expired == false)
-              | select(.size_in_bytes > 10000)]
-            | first | .id // empty
-          ')
-          if [ -z "${ARTIFACT_ID}" ]; then
-            echo "The latest successful boundary run has no unexpired boundary artifact."
-            exit 1
-          fi
-          echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
-          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
-          echo "Using boundary run ${RUN_ID}, artifact ${ARTIFACT_ID}."
+          while IFS= read -r RUN_ID; do
+            [ -n "${RUN_ID}" ] || continue
+            ARTIFACTS=$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+            ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+              [.artifacts[]
+                | select(.name == "shahrud-boundary-candidates")
+                | select(.expired == false)
+                | select(.size_in_bytes > 10000)]
+              | first | .id // empty
+            ')
+            if [ -n "${ARTIFACT_ID}" ]; then
+              echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+              echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+              echo "Using validated boundary run ${RUN_ID}, artifact ${ARTIFACT_ID}."
+              exit 0
+            fi
+          done <<< "${RUN_IDS}"
+          echo "No unexpired boundary artifact containing validated geometry was found."
+          exit 1
 
       - name: Download validated boundary artifact
         uses: actions/download-artifact@v4
