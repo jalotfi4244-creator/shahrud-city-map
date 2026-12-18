@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
+import booleanValid from "@turf/boolean-valid";
 
 const input = process.argv[2] ?? "output/shahrud-city-relation-detail.json";
 const geojsonPath = process.argv[3] ?? "output/shahrud-city-boundary-candidate.geojson";
