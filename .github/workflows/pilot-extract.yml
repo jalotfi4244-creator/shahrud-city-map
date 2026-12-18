@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pilot-extract.yml'
-      - 'scripts/**'
+      - 'scripts/report-pilot-qa.mjs'
   workflow_dispatch:
 
 permissions:
