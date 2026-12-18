@@ -12,6 +12,7 @@ const pilotExtract = await readFile(new URL("../.github/workflows/pilot-extract.
 const pilotBuild = await readFile(new URL("../.github/workflows/pilot-vector-tiles.yml", import.meta.url), "utf8");
 const pilotPrepare = await readFile(new URL("../scripts/prepare-pilot-tiles.mjs", import.meta.url), "utf8");
 const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.meta.url), "utf8");
+const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -72,4 +73,14 @@ test("published pilot asset is the shop-free admin-governed map layer", async ()
     assert.equal(config.pilotBuild.status, "qa-artifact-only");
     await assert.rejects(access(assetPath));
   }
+});
+
+test("store database schema exposes only admin-approved records to public map reads", () => {
+  assert.match(storeSchema, /created_by_admin_id TEXT NOT NULL/);
+  assert.match(storeSchema, /approved_by_admin_id TEXT/);
+  assert.match(storeSchema, /CREATE TABLE IF NOT EXISTS store_audit_log/);
+  assert.match(storeSchema, /CREATE VIEW IF NOT EXISTS public_approved_stores/);
+  assert.match(storeSchema, /WHERE status = 'approved'/);
+  assert.match(storeSchema, /AND retired_at IS NULL/);
+  assert.doesNotMatch(storeSchema, /CREATE TRIGGER.*public/i);
 });
