@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Prepare non-commercial OSM base layers for city PMTiles."""
+"""Prepare clipped, non-commercial OSM base layers for city PMTiles."""
 import json
 from collections import Counter
 from pathlib import Path
-from shapely.geometry import box, shape
+from shapely.geometry import (
+    GeometryCollection, LineString, MultiLineString, MultiPoint,
+    MultiPolygon, Point, Polygon, box, mapping, shape,
+)
 
 ROOT = Path(".")
 INPUT = ROOT / "input"
@@ -17,6 +20,38 @@ LAYERS = {
     "green_open": "shahrud-green-and-open-space.geojson",
 }
 
+def matching_parts(geometry, dimension):
+    """Return only non-empty primitive parts matching the source dimension."""
+    primitive_types = {
+        0: Point,
+        1: LineString,
+        2: Polygon,
+    }
+    multi_types = {
+        0: MultiPoint,
+        1: MultiLineString,
+        2: MultiPolygon,
+    }
+    if isinstance(geometry, primitive_types[dimension]):
+        return [geometry]
+    if isinstance(geometry, multi_types[dimension]):
+        return list(geometry.geoms)
+    if isinstance(geometry, GeometryCollection):
+        parts = []
+        for child in geometry.geoms:
+            parts.extend(matching_parts(child, dimension))
+        return parts
+    return []
+
+def preserve_source_dimension(clipped, source_dimension):
+    parts = matching_parts(clipped, source_dimension)
+    if not parts:
+        return None
+    if len(parts) == 1:
+        return parts[0]
+    multi_type = {0: MultiPoint, 1: MultiLineString, 2: MultiPolygon}[source_dimension]
+    return multi_type(parts)
+
 def main():
     extent_doc = json.loads((INPUT / "shahrud-city-extract-bbox.json").read_text())
     b = extent_doc["bufferedBounds"]
@@ -25,7 +60,7 @@ def main():
     QA.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "extent": b,
-        "policy": "retain all features intersecting extraction envelope without clipping; exclude only wholly-outside features from display layers",
+        "policy": "exclude wholly-outside features and clip intersecting geometries to the buffered extraction envelope; preserve the source geometry dimension",
         "business_policy": "OSM shop/business features are not extracted into display layers; stores are created and geolocated only by administrators",
         "layers": {},
     }
@@ -54,12 +89,29 @@ def main():
                 if not extent.intersects(geom):
                     stats["wholly_outside_excluded"] += 1
                     continue
-                if extent.covers(geom):
-                    stats["fully_inside"] += 1
+
+                source_dimension = (0 if geom.geom_type in ("Point", "MultiPoint") else
+                                    1 if geom.geom_type in ("LineString", "MultiLineString") else 2)
+                clipped = geom.intersection(extent)
+                clipped = preserve_source_dimension(clipped, source_dimension)
+                if clipped is None or clipped.is_empty:
+                    stats["empty_after_clip"] += 1
+                    continue
+                if not clipped.is_valid:
+                    stats["invalid_after_clip"] += 1
+                    errors.append(f"{layer}:{feature.get('id', 'unknown')}: invalid geometry after clipping")
+                    continue
+                if not extent.covers(clipped):
+                    errors.append(f"{layer}:{feature.get('id', 'unknown')}: clipped geometry exceeds extraction envelope")
+                    continue
+                if not extent.covers(geom):
+                    stats["clipped_to_extent"] += 1
                 else:
-                    stats["intersects_boundary_retained_unclipped"] += 1
+                    stats["fully_inside"] += 1
+
                 feature = dict(feature)
                 feature.pop("id", None)
+                feature["geometry"] = mapping(clipped)
                 out.write(json.dumps(feature, ensure_ascii=False, separators=(",", ":")) + "\n")
                 stats["written"] += 1
         report["layers"][layer] = dict(stats)
