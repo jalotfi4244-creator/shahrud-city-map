@@ -36,7 +36,8 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(app.includes("tile.openstreetmap.org"), false);
   assert.equal(pilotQuery.includes('["shop"]'), false);
   assert.equal(pilotExtract.includes("shop,public_transport"), false);
-  assert.ok(pilotExtract.includes("select(.properties.shop == null)"));
+  assert.ok(pilotExtract.includes("del(.shop)"));
+  assert.ok(pilotExtract.includes(".properties.shop != null"));
   assert.ok(pilotExtract.includes("shahrud-city-osm-data"));
   assert.equal(pilotExtract.includes("download.geofabrik.de"), false);
   assert.ok(pilotPrepare.includes("feature?.properties?.shop != null"));
@@ -51,7 +52,8 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.ok(extractWorkflow.includes("properties |= del(.shop)"));
   assert.ok(extractWorkflow.includes(".properties.building != null"));
   assert.equal(extractWorkflow.includes("output/shahrud-city.osm.pbf\n            output/shahrud-city.geojson"), false);
-  assert.ok(extractWorkflow.includes("select(.properties.shop == null)"));
+  assert.ok(extractWorkflow.includes("del(.shop)"));
+  assert.ok(extractWorkflow.includes(".properties.shop != null"));
   assert.ok(workflow.includes('workflows: ["Extract Shahrud city OSM data"]'));
   assert.equal(extractWorkflow.includes("tags=building,landuse,leisure,natural,amenity,shop"), false);
 });
