@@ -34,7 +34,6 @@ function initLeaflet() {
   setTimeout(() => map.invalidateSize(), 150);
 }
 
-function addPilotLayers(mapInstance) {
 function addPilotStreetLayers(mapInstance) {
   const source = "pilot";
   const sourceLayer = "pilot";
@@ -84,10 +83,15 @@ function addPilotStreetLayers(mapInstance) {
     filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
     paint: {
       "line-color": "#a79f91",
-      "line-width": ["+", roadPx, ["*", 1.2, metresToPixels]],
+      "line-width": ["+", roadPx, ["*", 2.8, metresToPixels]],
       "line-gap-width": roadPx,
-      "line-opacity": 0.9
+      "line-opacity": 0.96
     }
+  });
+  mapInstance.addLayer({
+    id: "pilot-tunnel-portals", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
+    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-opacity": 0.95 }
   });
   mapInstance.addLayer({
     id: "pilot-tunnel-centerline", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
@@ -163,7 +167,6 @@ function addCityLayers(mapInstance) {
   const layer = (id, sourceLayer, type, filter, paint, minzoom = 9) => {
     mapInstance.addLayer({ id, type, source, "source-layer": sourceLayer, filter, minzoom, paint });
   };
-  const polygon = ["==", ["geometry-type"], "Polygon"];
   const line = ["==", ["geometry-type"], "LineString"];
   const point = ["==", ["geometry-type"], "Point"];
 
@@ -207,10 +210,15 @@ function addCityLayers(mapInstance) {
     filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
     paint: {
       "line-color": "#a79f91",
-      "line-width": ["+", roadPx, ["*", 1.2, metresToPixels]],
+      "line-width": ["+", roadPx, ["*", 2.8, metresToPixels]],
       "line-gap-width": roadPx,
-      "line-opacity": 0.9
+      "line-opacity": 0.96
     }
+  });
+  mapInstance.addLayer({
+    id: "city-tunnel-portals", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
+    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-opacity": 0.95 }
   });
   mapInstance.addLayer({
     id: "city-tunnel-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
@@ -269,8 +277,6 @@ function addCityLayers(mapInstance) {
       "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
     }
   });
-  layer("city-amenities", "amenities", "circle", point,
-    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
   // Only individually mapped OSM trees are rendered; no synthetic rows are invented.
   mapInstance.addLayer({
     id: "city-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
