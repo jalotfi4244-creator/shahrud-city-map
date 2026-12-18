@@ -34,7 +34,7 @@ const has = (key) => lineFeatures.filter((f) => {
 const pct = (n, d) => d ? Number((100 * n / d).toFixed(2)) : 0;
 
 const coverage = {};
-for (const key of ["width", "lanes", "surface", "sidewalk", "bridge", "tunnel", "layer", "lit", "maxspeed", "junction"]) {
+for (const key of ["width", "width:carriageway", "lanes", "lanes:forward", "lanes:backward", "oneway", "turn:lanes", "change:lanes", "surface", "sidewalk", "parking:lane:both", "crossing", "footway", "bridge", "tunnel", "layer", "lit", "maxspeed", "junction"]) {
   const count = has(key);
   coverage[key] = { taggedLineFeatures: count, untaggedLineFeatures: lineFeatures.length - count, coveragePercent: pct(count, lineFeatures.length), values: histogram(lineFeatures, key) };
 }
