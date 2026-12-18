@@ -25,6 +25,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install geometry QA dependency
+        run: npm install --ignore-scripts --no-audit --no-fund
+
       - name: Query Overpass API with validated fallback
         id: candidate_query
         continue-on-error: true
@@ -140,7 +148,7 @@ jobs:
             output/shahrud-city-boundary-qa.json
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
-          jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true' \
+          jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true' \
             output/shahrud-city-boundary-qa.json >/dev/null
 
       - name: Summarize whichever boundary data source succeeded
