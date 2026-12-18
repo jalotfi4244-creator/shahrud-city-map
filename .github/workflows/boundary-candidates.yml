@@ -89,11 +89,11 @@ jobs:
           set -euo pipefail
           QUERY=data/queries/shahrud-city-relation-detail.ql
           ENDPOINTS=(
-            "https://overpass.kumi.systems/api/interpreter"
-            "https://overpass.nchc.org.tw/api/interpreter"
-            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
             "https://overpass-api.de/api/interpreter"
             "https://overpass.private.coffee/api/interpreter"
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+            "https://overpass.kumi.systems/api/interpreter"
+            "https://overpass.nchc.org.tw/api/interpreter"
           )
           SUCCESS=0
           for ENDPOINT in "${ENDPOINTS[@]}"; do
@@ -127,7 +127,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y osmium-tool
-          curl --fail --location --retry 3 --retry-delay 5 \
+          curl --fail --location --retry 4 --retry-delay 8 --connect-timeout 30 --max-time 900 \
             https://download.geofabrik.de/asia/iran-latest.osm.pbf \
             --output iran-latest.osm.pbf
           osmium fileinfo -e iran-latest.osm.pbf
