@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pilot-extract.yml'
       - 'scripts/report-pilot-qa.mjs'
+      - 'scripts/extract-pilot-from-city.mjs'
       - 'data/queries/shahrud-market-pilot.ql'
   workflow_dispatch:
 
@@ -24,10 +25,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Install Osmium and tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y osmium-tool jq
       - name: Locate latest successful full-city OSM artifact
         id: source
         env:
@@ -73,33 +70,20 @@ jobs:
             --output city-artifact.zip
           mkdir -p input output
           unzip -q city-artifact.zip -d input
-          test -s input/shahrud-city.osm.pbf
-      - name: Extract the temporary bazaar pilot
+          test -s input/shahrud-city.geojson
+      - name: Derive the pilot area from full-city GeoJSON
         run: |
           set -euo pipefail
-          osmium fileinfo -e input/shahrud-city.osm.pbf
-          osmium extract \
-            --bbox 54.955,36.415,54.975,36.430 \
-            --strategy complete_ways \
-            --set-bounds \
-            input/shahrud-city.osm.pbf \
-            --output output/shahrud-market-pilot.osm.pbf
-          osmium check-refs output/shahrud-market-pilot.osm.pbf
-      - name: Export GeoJSON and basic report
-        run: |
-          osmium export \
-            --add-unique-id=type_id \
-            --attributes=type,id,version,timestamp \
-            --output-format=geojson \
-            --output output/shahrud-market-pilot.geojson \
-            output/shahrud-market-pilot.osm.pbf
-          jq '{type:"FeatureCollection",features:[.features[] | if .properties.shop != null then (if (.properties.building != null or .properties.highway != null or .properties.amenity != null or .properties.waterway != null or .properties.leisure != null or .properties.landuse != null or .properties.natural != null) then (.properties |= del(.shop)) else empty end) else . end]}' \
-            output/shahrud-market-pilot.geojson > output/shahrud-market-pilot.filtered.geojson
-          mv output/shahrud-market-pilot.filtered.geojson output/shahrud-market-pilot.geojson
+          node --check scripts/extract-pilot-from-city.mjs
+          node scripts/extract-pilot-from-city.mjs \
+            input/shahrud-city.geojson \
+            output/shahrud-market-pilot.geojson \
+            output/pilot-extract-qa.json
           jq -r '
-            "Feature count: \(.features | length)",
-            "Road features: \([.features[] | select(.properties.highway != null)] | length)",
-            "Building features: \([.features[] | select(.properties.building != null)] | length)"
+            "Feature count: (.features | length)",
+            "Road features: ([.features[] | select(.properties.highway != null)] | length)",
+            "Building features: ([.features[] | select(.properties.building != null)] | length)",
+            "Shop features: ([.features[] | select(.properties.shop != null)] | length)"
           ' output/shahrud-market-pilot.geojson > output/report.txt
           printf '\n© OpenStreetMap contributors\n' >> output/report.txt
           cat output/report.txt
@@ -115,5 +99,6 @@ jobs:
             output/shahrud-market-pilot.geojson
             output/report.txt
             output/qa-report.json
+            output/pilot-extract-qa.json
           if-no-files-found: error
           retention-days: 7
