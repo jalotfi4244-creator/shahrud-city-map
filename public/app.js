@@ -70,3 +70,20 @@ document.querySelector("#locate-button").addEventListener("click", () => {
 
 initMap();
 checkService();
+
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // The app remains usable online if service-worker registration is unavailable.
+    });
+  });
+}
+
+window.addEventListener("offline", () => {
+  showNotice("اتصال اینترنت قطع شد", "پوستهٔ برنامه از حافظهٔ محلی در دسترس است؛ نقشهٔ پایه و داده‌های آنلاین بارگذاری نمی‌شوند.");
+});
+
+window.addEventListener("online", () => {
+  showNotice("اتصال اینترنت برقرار شد", "برای دریافت آخرین اطلاعات نقشه، صفحه را دوباره بارگذاری کن.");
+});
