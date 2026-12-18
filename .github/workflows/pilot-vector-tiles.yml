@@ -14,7 +14,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
   group: shahrud-pilot-vector-tiles
@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Check out tile preparation script
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Locate latest successful pilot extraction artifact
         id: artifact
         env:
@@ -109,6 +111,35 @@ jobs:
           ls -lh output/shahrud-market-pilot.pmtiles
           printf 'Experimental pilot vector tiles; not production city coverage.\n© OpenStreetMap contributors\n' > output/NOTICE.txt
           cp input/qa-report.json output/source-qa-report.json
+
+      - name: Publish shop-free pilot asset to Worker static assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p public/data
+          cp output/shahrud-market-pilot.pmtiles public/data/shahrud-market-pilot.pmtiles
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const path = "public/map-config.json";
+          const config = JSON.parse(fs.readFileSync(path, "utf8"));
+          config.pilotPmtilesUrl = "/data/shahrud-market-pilot.pmtiles";
+          config.coverage = "market-pilot-only";
+          config.pilotBuild.status = "published-worker-asset";
+          config.pilotBuild.runId = Number(process.env.GITHUB_RUN_ID);
+          config.pilotBuild.shopFeatures = 0;
+          config.note = "The market pilot vector layer is published and contains no OSM shop features. Store locations will be supplied only by administrator-approved records. Full-city vector coverage remains a separate QA artifact until production hosting is ready.";
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + "\\n");
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/shahrud-market-pilot.pmtiles public/map-config.json
+          if git diff --cached --quiet; then
+            echo "Pilot asset and map config are already current."
+            exit 0
+          fi
+          git commit -m "build: publish shop-free Shahrud pilot vector tiles"
+          git push origin HEAD:main
 
       - name: Upload experimental vector tile artifact
         uses: actions/upload-artifact@v4
