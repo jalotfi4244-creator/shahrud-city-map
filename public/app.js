@@ -35,82 +35,10 @@ function initLeaflet() {
 }
 
 function addPilotLayers(mapInstance) {
-  mapInstance.addLayer({
-    id: "pilot-polygons", type: "fill", source: "pilot",
-    "source-layer": "pilot",
-    filter: ["==", ["geometry-type"], "Polygon"],
-    paint: { "fill-color": "#9eaf91", "fill-opacity": 0.28, "fill-outline-color": "#667b65" }
-  });
-
-  const pilotBuildingHeight = [
-    "min", 60, ["max", 3, ["coalesce",
-      ["to-number", ["get", "height"]],
-      ["*", ["to-number", ["get", "building:levels"]], 3],
-      3
-    ]]
-  ];
-  const pilotBuildingFilter = ["all", ["==", ["geometry-type"], "Polygon"], ["has", "building"],
-    ["any", ["has", "height"], ["has", "building:levels"]]];
-
-  // A low-opacity displaced extrusion gives the live pilot the same depth cue as the city style.
-  mapInstance.addLayer({
-    id: "pilot-building-shadows",
-    type: "fill-extrusion",
-    source: "pilot",
-    "source-layer": "pilot",
-    minzoom: 16,
-    filter: pilotBuildingFilter,
-    paint: {
-      "fill-extrusion-color": "#665e52",
-      "fill-extrusion-height": pilotBuildingHeight,
-      "fill-extrusion-base": 0,
-      "fill-extrusion-opacity": 0.2,
-      "fill-extrusion-vertical-gradient": false,
-      "fill-extrusion-translate": [2, 3],
-      "fill-extrusion-translate-anchor": "viewport"
-    }
-  });
-
-  mapInstance.addLayer({
-    id: "pilot-buildings-2-5d",
-    type: "fill-extrusion",
-    source: "pilot",
-    "source-layer": "pilot",
-    minzoom: 16,
-    filter: pilotBuildingFilter,
-    paint: {
-      "fill-extrusion-color": [
-        "match", ["get", "building"],
-        "commercial", "#c5b49b",
-        "industrial", "#b8b2a7",
-        "apartments", "#c7b9a5",
-        "house", "#d0c2ac",
-        "#cbbda7"
-      ],
-      "fill-extrusion-height": pilotBuildingHeight,
-      "fill-extrusion-base": 0,
-      "fill-extrusion-opacity": 0.96,
-      "fill-extrusion-vertical-gradient": true
-    }
-  });
-  mapInstance.addLayer({
-    id: "pilot-lines", type: "line", source: "pilot",
-    "source-layer": "pilot",
-    filter: ["==", ["geometry-type"], "LineString"],
-    paint: { "line-color": "#527467", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 18, 3] }
-  });
-  mapInstance.addLayer({
-    id: "pilot-points", type: "circle", source: "pilot",
-    "source-layer": "pilot",
-    filter: ["==", ["geometry-type"], "Point"],
-    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 2, 18, 5], "circle-color": "#b18b4a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }
-  });
-}
-
 function addPilotStreetLayers(mapInstance) {
   const source = "pilot";
   const sourceLayer = "pilot";
-  const line = ["==", ["geometry-type"], "LineString"];
+  const line = ["all", ["==", ["geometry-type"], "LineString"], ["has", "highway"]];
   const point = ["==", ["geometry-type"], "Point"];
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width"]],
@@ -239,96 +167,9 @@ function addCityLayers(mapInstance) {
   const line = ["==", ["geometry-type"], "LineString"];
   const point = ["==", ["geometry-type"], "Point"];
 
-  layer("city-green-polygons", "green_open", "fill", polygon,
-    { "fill-color": "#91aa83", "fill-opacity": 0.34, "fill-outline-color": "#6d8d68" }, 10);
-  layer("city-green-lines", "green_open", "line", line,
-    { "line-color": "#77966f", "line-width": 1.4, "line-opacity": 0.8 }, 12);
-  layer("city-water-polygons", "waterways", "fill", polygon,
-    { "fill-color": "#8bb9c8", "fill-opacity": 0.62, "fill-outline-color": "#679cad" }, 9);
-  layer("city-water-lines", "waterways", "line", line,
-    { "line-color": "#6fa9bf", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1, 17, 3.5] }, 9);
-  layer("city-buildings", "buildings", "fill", polygon,
-    {
-      "fill-color": [
-        "match", ["get", "building"],
-        "industrial", "#b8b2a7",
-        "commercial", "#c5b49b",
-        "retail", "#cbb89c",
-        "warehouse", "#b7ad9e",
-        "house", "#d0c2ac",
-        "apartments", "#c7b9a5",
-        "school", "#b9c0b1",
-        "hospital", "#b7c1bd",
-        "yes", "#c8bda8",
-        "#c8bda8"
-      ],
-      "fill-opacity": 0.82,
-      "fill-outline-color": "#958875"
-    }, 14);
-
-  // Use only explicit height or level tags; the same bounded expression drives
-  // both the soft offset shadow and the actual building extrusion.
-  const buildingHeight = [
-    "min", 60, [
-      "max", 3, [
-        "coalesce",
-        ["to-number", ["get", "height"]],
-        ["*", ["to-number", ["get", "building:levels"]], 3],
-        3
-      ]
-    ]
-  ];
-
-  // A subtle displaced volume creates depth without changing north-up bearing.
-  mapInstance.addLayer({
-    id: "city-building-shadows",
-    type: "fill-extrusion",
-    source,
-    "source-layer": "buildings",
-    minzoom: 15.5,
-    filter: ["all", polygon, ["any", ["has", "height"], ["has", "building:levels"]]],
-    paint: {
-      "fill-extrusion-color": "#665e52",
-      "fill-extrusion-height": buildingHeight,
-      "fill-extrusion-base": 0,
-      "fill-extrusion-opacity": 0.2,
-      "fill-extrusion-vertical-gradient": false,
-      "fill-extrusion-translate": [2, 3],
-      "fill-extrusion-translate-anchor": "viewport"
-    }
-  });
-
-  // 2.5D building massing: extrude only footprints with explicit height/level data.
-  // Footprints without reliable vertical attributes remain flat rather than inventing height.
-  mapInstance.addLayer({
-    id: "city-buildings-2-5d",
-    type: "fill-extrusion",
-    source,
-    "source-layer": "buildings",
-    minzoom: 15.5,
-    filter: ["all", polygon, ["any", ["has", "height"], ["has", "building:levels"]]],
-    paint: {
-      "fill-extrusion-color": [
-        "match", ["get", "building"],
-        "industrial", "#b9ad9b",
-        "commercial", "#c8b79e",
-        "yes", "#d0c3ad",
-        "#cbbda7"
-      ],
-      "fill-extrusion-height": buildingHeight,
-      "fill-extrusion-base": 0,
-      "fill-extrusion-opacity": 0.96,
-      "fill-extrusion-vertical-gradient": true
-    }
-  });
-  layer("city-building-footprint-edges", "buildings", "line", polygon,
-    { "line-color": "#8f806b", "line-width": 0.65, "line-opacity": 0.48 }, 15.5);
-  layer("city-building-points", "buildings", "circle", point,
-    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.4, 19, 3.2], "circle-color": "#b9aa91", "circle-stroke-color": "#8f826e", "circle-stroke-width": 0.6 }, 16);
-  layer("city-amenity-polygons", "amenities", "fill", polygon,
-    { "fill-color": "#7897aa", "fill-opacity": 0.22, "fill-outline-color": "#577e9a" }, 13);
-  layer("city-amenity-lines", "amenities", "line", line,
-    { "line-color": "#577e9a", "line-width": 1.4, "line-opacity": 0.7 }, 13);
+  // This phase intentionally renders only the street network. Building,
+  // public-place and generic green/water overlays stay hidden until manually
+  // curated tile-by-tile. Verified tree points remain a separate street layer.
   // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width"]],
@@ -430,8 +271,6 @@ function addCityLayers(mapInstance) {
   });
   layer("city-amenities", "amenities", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
-  layer("city-green-points", "green_open", "circle", point,
-    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 18, 4], "circle-color": "#64875d", "circle-opacity": 0.8 }, 13);
   // Only individually mapped OSM trees are rendered; no synthetic rows are invented.
   mapInstance.addLayer({
     id: "city-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
@@ -503,11 +342,10 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("لایه‌های نقشهٔ شاهرود متصل شد", "معابر، ساختمان‌ها، خدمات شهری، آبراهه‌ها و فضای سبز؛ فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
+          showNotice("شبکهٔ معابر شاهرود متصل شد", "این مرحله روی خیابان‌ها، کوچه‌ها، پیاده‌روها، بلوارها و میدان‌ها متمرکز است؛ ساختمان‌ها و مکان‌های عمومی بعداً به‌صورت تایل‌به‌تایل ساخته می‌شوند.");
         } else {
-          addPilotLayers(map);
           addPilotStreetLayers(map);
-          showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
+          showNotice("شبکهٔ معابر آزمایشی متصل شد", "در این مرحله فقط خیابان‌ها و کوچه‌ها نمایش داده می‌شوند؛ قطعات زمین پس از دریافت هندسهٔ معتبر ثبتی اضافه خواهند شد.");
         }
       });
       map.on("error", (event) => {
