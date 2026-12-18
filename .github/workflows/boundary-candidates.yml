@@ -9,6 +9,7 @@ on:
       - 'data/queries/shahrud-city-relation-detail.ql'
       - 'scripts/build-city-boundary.mjs'
       - 'scripts/validate-boundary-export.mjs'
+      - 'scripts/geojson-to-osmium-poly.mjs'
       - 'test/build-city-boundary.test.mjs'
       - 'package.json'
   workflow_dispatch:
