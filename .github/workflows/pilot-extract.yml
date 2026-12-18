@@ -6,7 +6,6 @@ on:
     paths:
       - '.github/workflows/pilot-extract.yml'
       - 'scripts/**'
-      - 'data/queries/**'
   workflow_dispatch:
 
 permissions:
