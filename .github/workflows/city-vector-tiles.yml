@@ -1,0 +1,139 @@
+name: Build Shahrud citywide multi-layer PMTiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/city-vector-tiles.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: shahrud-citywide-vector-tiles
+  cancel-in-progress: false
+
+jobs:
+  build-city-tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Find latest successful full-city extraction
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+            [.workflow_runs[]
+              | select(.name == "Extract Shahrud city OSM data")
+              | select(.conclusion == "success")]
+            | sort_by(.created_at) | reverse | first | .id // empty
+          ')
+          test -n "${RUN_ID}"
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+            [.artifacts[]
+              | select(.name == "shahrud-city-osm-data")
+              | select(.expired == false)]
+            | first | .id // empty
+          ')
+          test -n "${ARTIFACT_ID}"
+          echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using full-city extraction run ${RUN_ID}, artifact ${ARTIFACT_ID}."
+
+      - name: Download full-city GIS dataset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.source.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" \
+            --output city-data.zip
+          mkdir -p input output
+          unzip -q city-data.zip -d input
+          for file in shahrud-roads.geojson shahrud-buildings.geojson shahrud-shops.geojson shahrud-amenities.geojson shahrud-waterways.geojson shahrud-green-and-open-space.geojson shahrud-city-qa.json shahrud-city-extract-bbox.json; do
+            test -s "input/${file}"
+          done
+
+      - name: Validate source layers and report counts
+        run: |
+          set -euo pipefail
+          for file in input/*.geojson; do
+            jq -e '.type == "FeatureCollection" and (.features | type == "array")' "${file}" >/dev/null
+          done
+          jq -n \
+            --slurpfile roads input/shahrud-roads.geojson \
+            --slurpfile buildings input/shahrud-buildings.geojson \
+            --slurpfile shops input/shahrud-shops.geojson \
+            --slurpfile amenities input/shahrud-amenities.geojson \
+            --slurpfile waterways input/shahrud-waterways.geojson \
+            --slurpfile green input/shahrud-green-and-open-space.geojson \
+            '{
+              roads: ($roads[0].features|length),
+              buildings: ($buildings[0].features|length),
+              osm_shops: ($shops[0].features|length),
+              amenities: ($amenities[0].features|length),
+              waterways: ($waterways[0].features|length),
+              green_and_open_space: ($green[0].features|length)
+            }' > output/layer-counts.json
+          cat output/layer-counts.json
+          cp input/shahrud-city-qa.json output/source-city-qa.json
+          cp input/shahrud-city-extract-bbox.json output/extraction-envelope.json
+
+      - name: Install Tippecanoe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tippecanoe
+          tippecanoe --version
+
+      - name: Build multi-layer city PMTiles
+        run: |
+          set -euo pipefail
+          tippecanoe \
+            --output=output/shahrud-city-multilayer.pmtiles \
+            --force \
+            --minimum-zoom=9 \
+            --maximum-zoom=18 \
+            --drop-densest-as-needed \
+            --extend-zooms-if-still-dropping \
+            --read-parallel \
+            --layer=roads:input/shahrud-roads.geojson \
+            --layer=buildings:input/shahrud-buildings.geojson \
+            --layer=osm_shops:input/shahrud-shops.geojson \
+            --layer=amenities:input/shahrud-amenities.geojson \
+            --layer=waterways:input/shahrud-waterways.geojson \
+            --layer=green_open:input/shahrud-green-and-open-space.geojson
+          test -s output/shahrud-city-multilayer.pmtiles
+          stat -c 'Citywide PMTiles size: %s bytes' output/shahrud-city-multilayer.pmtiles
+          printf 'Derived from OpenStreetMap data. © OpenStreetMap contributors.\\n' > output/NOTICE.txt
+          printf 'This is an experimental city extraction, not a cadastral or legal boundary dataset. OSM shop features are mapped OSM objects, not a complete business directory.\\n' >> output/NOTICE.txt
+          printf 'This artifact is for QA only and is not deployed to production hosting.\\n' >> output/NOTICE.txt
+
+      - name: Upload citywide vector tiles for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-city-multilayer-pmtiles
+          path: |
+            output/shahrud-city-multilayer.pmtiles
+            output/layer-counts.json
+            output/source-city-qa.json
+            output/extraction-envelope.json
+            output/NOTICE.txt
+          if-no-files-found: error
+          retention-days: 7
