@@ -29,25 +29,24 @@ jobs:
           set -euo pipefail
           mkdir -p output
           QUERY=data/queries/shahrud-admin-boundary-candidates.ql
-          if curl --fail --location --retry 2 --retry-delay 4 --max-time 240 \
+          curl --fail --show-error --location --retry 2 --retry-delay 5 --max-time 240 \
+            --user-agent 'ShahrudCityMap/0.1 (+https://github.com/jalotfi4244-creator/shahrud-city-map)' \
+            --header 'Accept: application/json' \
             --header 'Content-Type: application/x-www-form-urlencoded' \
             --data-urlencode "data@${QUERY}" \
-            https://overpass-api.de/api/interpreter \
-            --output output/shahrud-boundary-candidates.json; then
-            echo "Overpass endpoint: overpass-api.de" > output/source.txt
-          else
-            curl --fail --location --retry 2 --retry-delay 4 --max-time 240 \
-              --header 'Content-Type: application/x-www-form-urlencoded' \
-              --data-urlencode "data@${QUERY}" \
-              https://overpass.kumi.systems/api/interpreter \
-              --output output/shahrud-boundary-candidates.json
-            echo "Overpass endpoint: overpass.kumi.systems" > output/source.txt
+            https://overpass.private.coffee/api/interpreter \
+            --output output/shahrud-boundary-candidates.json
+          echo "Overpass endpoint: overpass.private.coffee" > output/source.txt
+          if ! jq -e '.elements | type == "array"' output/shahrud-boundary-candidates.json >/dev/null; then
+            echo "Overpass response was not valid JSON with an elements array."
+            head -c 2000 output/shahrud-boundary-candidates.json || true
+            exit 1
           fi
 
       - name: Summarize candidate tags
         run: |
           jq -r '
-            "OSM elements: \(.elements | length)",
+            "OSM elements: (.elements | length)",
             "",
             "Candidates:",
             (.elements[]? |
