@@ -21,3 +21,7 @@ test("directional sidewalk tags are considered independently for both map source
   assert.equal(occurrences("sidewalkOnSide(side)"), 4);
   assert.ok(source.includes('"yes", "separate", "raised", "flush", "lane"'));
 });
+
+test("both-sidewalk tag is rendered for both city and pilot layers", () => {
+  assert.equal(occurrences('["get", "sidewalk:both"]'), 2);
+});
