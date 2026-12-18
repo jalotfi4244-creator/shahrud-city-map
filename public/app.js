@@ -79,6 +79,94 @@ function addPilotLayers(mapInstance) {
   });
 }
 
+function addPilotStreetLayers(mapInstance) {
+  const source = "pilot";
+  const sourceLayer = "pilot";
+  const line = ["==", ["geometry-type"], "LineString"];
+  const point = ["==", ["geometry-type"], "Point"];
+  const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width"]],
+    ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["match", ["get", "highway"],
+      "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
+      "tertiary", 7, "unclassified", 6, "residential", 5.5,
+      "living_street", 5, "service", 4, "track", 3.2,
+      "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
+    ]
+  ];
+  const metresToPixels = ["interpolate", ["linear"], ["zoom"],
+    12, 0.051, 14, 0.205, 16, 0.82, 18, 3.28, 19, 6.56
+  ];
+  const roadPx = ["*", asphaltWidthM, metresToPixels];
+  const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+
+  mapInstance.addLayer({
+    id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, bothSidewalks],
+    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, bothSidewalks],
+    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
+  });
+  for (const [side, sign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      paint: {
+        "line-color": "#d8d2c4", "line-width": ["*", 2.8, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
+        "line-opacity": 0.98
+      }
+    });
+    mapInstance.addLayer({
+      id: "pilot-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      paint: {
+        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
+        "line-opacity": 0.95
+      }
+    });
+  }
+  mapInstance.addLayer({
+    id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
+    filter: line,
+    paint: { "line-color": "#b9b3a8", "line-width": ["+", roadPx, ["*", 0.55, metresToPixels]] }
+  });
+  mapInstance.addLayer({
+    id: "pilot-road-asphalt", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
+    filter: line,
+    paint: {
+      "line-color": ["match", ["get", "highway"],
+        "motorway", "#a9a49a", "trunk", "#b4aea2", "primary", "#4d5351",
+        "secondary", "#555b58", "tertiary", "#626864",
+        "residential", "#747975", "service", "#858a84",
+        "footway", "#c7c1b4", "#777d77"],
+      "line-width": roadPx
+    }
+  });
+  mapInstance.addLayer({
+    id: "pilot-lane-markings", type: "line", source, "source-layer": sourceLayer, minzoom: 16,
+    filter: ["all", line, [">", ["to-number", ["get", "lanes"], 0], 1]],
+    paint: {
+      "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25],
+      "line-dasharray": [3, 3], "line-opacity": 0.88
+    }
+  });
+  mapInstance.addLayer({
+    id: "pilot-tree-canopies", type: "circle", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.5],
+      "circle-color": "#557b50", "circle-stroke-color": "#365c3b",
+      "circle-stroke-width": 1.1, "circle-opacity": 0.96,
+      "circle-translate": [1.2, 1.8], "circle-translate-anchor": "viewport"
+    }
+  });
+}
+
 function addCityLayers(mapInstance) {
   const source = "city";
   const layer = (id, sourceLayer, type, filter, paint, minzoom = 9) => {
@@ -276,6 +364,7 @@ async function initMap() {
           showNotice("لایه‌های نقشهٔ شاهرود متصل شد", "معابر، ساختمان‌ها، خدمات شهری، آبراهه‌ها و فضای سبز؛ فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
         } else {
           addPilotLayers(map);
+          addPilotStreetLayers(map);
           showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
         }
       });
