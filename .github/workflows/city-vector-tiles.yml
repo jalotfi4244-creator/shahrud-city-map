@@ -113,12 +113,12 @@ jobs:
             --drop-densest-as-needed \
             --extend-zooms-if-still-dropping \
             --read-parallel \
-            --layer=roads:input/shahrud-roads.geojson \
-            --layer=buildings:input/shahrud-buildings.geojson \
-            --layer=osm_shops:input/shahrud-shops.geojson \
-            --layer=amenities:input/shahrud-amenities.geojson \
-            --layer=waterways:input/shahrud-waterways.geojson \
-            --layer=green_open:input/shahrud-green-and-open-space.geojson
+            -L roads:input/shahrud-roads.geojson \
+            -L buildings:input/shahrud-buildings.geojson \
+            -L osm_shops:input/shahrud-shops.geojson \
+            -L amenities:input/shahrud-amenities.geojson \
+            -L waterways:input/shahrud-waterways.geojson \
+            -L green_open:input/shahrud-green-and-open-space.geojson
           test -s output/shahrud-city-multilayer.pmtiles
           stat -c 'Citywide PMTiles size: %s bytes' output/shahrud-city-multilayer.pmtiles
           printf 'Derived from OpenStreetMap data. © OpenStreetMap contributors.\\n' > output/NOTICE.txt
