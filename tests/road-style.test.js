@@ -35,3 +35,22 @@ test("the live pilot uses the same road-width and streetscape rendering", () => 
   assert.match(app, /id: "pilot-road-asphalt"/);
   assert.match(app, /id: "pilot-sidewalks"/);
 });
+
+test("ground-width scale is calibrated to Shahrud latitude", () => {
+  assert.match(app, /12, 0\.04211, 14, 0\.16844, 16, 0\.67376, 18, 2\.69503, 19, 5\.39005/);
+});
+
+test("directional sidewalks and curbs are rendered after asphalt", () => {
+  const pilotAsphalt = app.indexOf('id: "pilot-road-asphalt"');
+  const pilotSidewalk = app.indexOf('id: "pilot-sidewalk-" + side');
+  const cityAsphalt = app.indexOf('layer("city-roads", "roads"');
+  const citySidewalk = app.indexOf('id: "city-sidewalk-" + side');
+  assert.ok(pilotSidewalk > pilotAsphalt);
+  assert.ok(citySidewalk > cityAsphalt);
+});
+
+test("mapped surface materials control the road surface appearance", () => {
+  assert.match(app, /"asphalt", "#555a58"/);
+  assert.match(app, /"paving_stones", "#aaa394"/);
+  assert.match(app, /"gravel", "#b9ad96"/);
+});
