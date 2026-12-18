@@ -207,8 +207,8 @@ jobs:
             "Features with bounding box disjoint from envelope: \(.extentQA.featuresWithBoundingBoxDisjointFromEnvelope)",
             "Untagged dependency points wholly outside: \(.extentQA.untaggedDependencyPointsOutside)",
             "Tagged map points wholly outside: \(.extentQA.taggedMapPointsOutside)",
-            "Bounding-box-disjoint features by geometry type: \\(.extentQA.boundingBoxDisjointFeaturesByGeometryType)",
-            "Disjoint non-point feature samples: \\(.extentQA.disjointNonPointFeatureSamples)",
+            "Bounding-box-disjoint features by geometry type: \(.extentQA.boundingBoxDisjointFeaturesByGeometryType)",
+            "Disjoint non-point feature samples: \(.extentQA.disjointNonPointFeatureSamples)",
             "Outside coordinates: \(.extentQA.outsideCoordinateCount)",
             "Outside-envelope feature samples: \(.extentQA.outsideFeatureSamples)",
             "Geometry types: \(.geometryTypes)"
