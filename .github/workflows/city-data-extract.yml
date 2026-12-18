@@ -152,6 +152,7 @@ jobs:
           node scripts/report-pilot-qa.mjs \
             output/shahrud-city.geojson \
             output/shahrud-city-qa.json
+            output/shahrud-city-extract-bbox.json
           jq -e '
             .counts.total > 0 and
             .counts.roads > 0 and
