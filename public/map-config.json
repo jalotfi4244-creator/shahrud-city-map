@@ -10,11 +10,11 @@
     "layers": [
       "roads",
       "buildings",
-      "osm_shops",
       "amenities",
       "waterways",
       "green_open"
-    ]
+    ],
+    "businessPolicy": "OSM shop features are excluded; administrators create, locate and approve every store."
   },
   "note": "The citywide PMTiles file is a QA artifact and is not deployed to production hosting. The visible map remains the market-area pilot until the citywide archive passes review and a suitable object-storage URL is configured."
 }
