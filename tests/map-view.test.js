@@ -8,7 +8,7 @@ const css = await readFile(new URL("../public/styles.css", import.meta.url), "ut
 
 test("map UI exposes a working 2D and 2.5D toggle", () => {
   assert.match(html, /id="view-mode-button"/);
-  assert.match(app, /viewModeButton\.addEventListener\("click"/);
+  assert.match(app, /querySelector\("#view-mode-button"\)\.addEventListener\("click"/);
   assert.match(app, /map\.easeTo\(\{ pitch:/);
   assert.match(app, /viewModeButton\.setAttribute\("aria-pressed"/);
 });
