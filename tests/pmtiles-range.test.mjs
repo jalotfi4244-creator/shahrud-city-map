@@ -1,38 +1,38 @@
+// Cloudflare Workers Cache performs byte slicing after this Worker returns a full 200.
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
 
 const payload = Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+let assetRequestHeaders;
 const env = {
   ASSETS: {
-    async fetch() {
+    async fetch(request) {
+      assetRequestHeaders = new Headers(request.headers);
       return new Response(payload, {
         status: 200,
-        headers: { "content-type": "application/octet-stream", etag: '"fixture"' }
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-length": String(payload.length),
+          etag: '"fixture"'
+        }
       });
     }
   }
 };
 
-test("PMTiles byte range returns 206 and the requested bytes", async () => {
+test("PMTiles Range requests return a cacheable full response for edge slicing", async () => {
   const request = new Request("https://map.example/data/test.pmtiles", {
-    headers: { Range: "bytes=2-5" }
+    headers: { Range: "bytes=2-5", "If-Range": '"fixture"' }
   });
   const response = await worker.fetch(request, env);
-  assert.equal(response.status, 206);
-  assert.equal(response.headers.get("content-range"), "bytes 2-5/10");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-range"), null);
   assert.equal(response.headers.get("accept-ranges"), "bytes");
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [2, 3, 4, 5]);
-});
-
-test("PMTiles suffix byte range returns the final bytes", async () => {
-  const request = new Request("https://map.example/data/test.pmtiles", {
-    headers: { Range: "bytes=-3" }
-  });
-  const response = await worker.fetch(request, env);
-  assert.equal(response.status, 206);
-  assert.equal(response.headers.get("content-range"), "bytes 7-9/10");
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [7, 8, 9]);
+  assert.equal(response.headers.get("cache-control"), "public, max-age=3600");
+  assert.equal(assetRequestHeaders.has("range"), false);
+  assert.equal(assetRequestHeaders.has("if-range"), false);
+  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [...payload]);
 });
 
 test("PMTiles without Range returns the complete archive", async () => {
@@ -40,15 +40,6 @@ test("PMTiles without Range returns the complete archive", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-length"), "10");
   assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [...payload]);
-});
-
-test("unsatisfiable PMTiles range returns 416", async () => {
-  const request = new Request("https://map.example/data/test.pmtiles", {
-    headers: { Range: "bytes=20-25" }
-  });
-  const response = await worker.fetch(request, env);
-  assert.equal(response.status, 416);
-  assert.equal(response.headers.get("content-range"), "bytes */10");
 });
 
 test("PMTiles HEAD returns headers without a body", async () => {
