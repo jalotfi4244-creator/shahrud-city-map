@@ -22,6 +22,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # workflow_run defaults to the upstream workflow's SHA; extraction must use current main code.
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
