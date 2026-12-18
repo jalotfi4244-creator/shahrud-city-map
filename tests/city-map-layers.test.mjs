@@ -12,8 +12,10 @@ const pilotExtract = await readFile(new URL("../.github/workflows/pilot-extract.
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
-  assert.equal(config.coverage, "market-pilot-only");
-  assert.ok(config.pilotPmtilesUrl.endsWith("/shahrud-market-pilot.pmtiles"));
+  assert.equal(config.coverage, "citywide-qa-artifact-only");
+  assert.equal(config.pilotPmtilesUrl, "");
+  assert.equal(config.citywideBuild.status, "qa-artifact-only");
+  assert.equal(config.citywideBuild.layers.length, 5);
 });
 
 test("city map contains only five public base layers and no OSM shops", () => {
@@ -42,4 +44,5 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
   assert.ok(app.includes("addCityLayers(map)"));
+  assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
 });
