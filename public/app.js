@@ -72,6 +72,12 @@ function addCityLayers(mapInstance) {
     { "line-color": "#6fa9bf", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1, 17, 3.5] }, 9);
   layer("city-buildings", "buildings", "fill", polygon,
     { "fill-color": "#c8bda8", "fill-opacity": 0.76, "fill-outline-color": "#9c907d" }, 14);
+  layer("city-building-points", "buildings", "circle", point,
+    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.4, 19, 3.2], "circle-color": "#b9aa91", "circle-stroke-color": "#8f826e", "circle-stroke-width": 0.6 }, 16);
+  layer("city-amenity-polygons", "amenities", "fill", polygon,
+    { "fill-color": "#7897aa", "fill-opacity": 0.22, "fill-outline-color": "#577e9a" }, 13);
+  layer("city-amenity-lines", "amenities", "line", line,
+    { "line-color": "#577e9a", "line-width": 1.4, "line-opacity": 0.7 }, 13);
   layer("city-roads-casing", "roads", "line", line,
     { "line-color": "#fffdf8", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 16, 5.2, 18, 8], "line-opacity": 0.92 }, 10);
   layer("city-roads", "roads", "line", line,
