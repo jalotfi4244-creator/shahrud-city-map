@@ -228,7 +228,19 @@ jobs:
           if [ -f output/source.txt ]; then cat output/source.txt >> output/candidate-report.txt; fi
           cat output/candidate-report.txt
 
+      - name: Require validated geometry for a successful boundary run
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s output/shahrud-city-boundary-candidate.geojson ] || [ ! -s output/shahrud-city-boundary-qa.json ]; then
+            echo "No validated boundary geometry was produced; this run is not eligible as the latest successful boundary source."
+            exit 1
+          fi
+          jq -e '.selfIntersectionCount == 0 and .geometryTopologyValid == true' output/shahrud-city-boundary-qa.json >/dev/null
+
       - name: Upload boundary candidate data
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shahrud-boundary-candidates
