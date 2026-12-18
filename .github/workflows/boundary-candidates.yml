@@ -65,6 +65,8 @@ jobs:
           fi
 
       - name: Fetch complete Shahrud city relation members and geometry
+        id: overpass_detail
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -99,6 +101,29 @@ jobs:
             echo "Could not retrieve full city relation geometry."
             exit 1
           fi
+
+      - name: Fallback to Geofabrik PBF and extract relation recursively
+        if: steps.overpass_detail.outcome == 'failure'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          curl --fail --location --retry 3 --retry-delay 5 \
+            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
+            --output iran-latest.osm.pbf
+          osmium fileinfo -e iran-latest.osm.pbf
+          osmium getid --recursive iran-latest.osm.pbf r11506311 \
+            --output output/shahrud-city-relation.osm.pbf
+          osmium check-refs output/shahrud-city-relation.osm.pbf
+          osmium export --add-unique-id=type_id \
+            --attributes=type,id,version,timestamp \
+            --output-format=geojson \
+            --output output/shahrud-city-relation-detail.geojson \
+            output/shahrud-city-relation.osm.pbf
+          jq -e '.features | type == "array" and length > 0' \
+            output/shahrud-city-relation-detail.geojson >/dev/null
+          printf 'Full relation geometry source: Geofabrik Iran PBF via osmium getid --recursive\\n' >> output/source.txt
 
       - name: Summarize candidate tags
         shell: bash
