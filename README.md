@@ -42,7 +42,7 @@ This is a test area around the previously selected central-market reference poin
 
 The GitHub Actions extraction completed successfully. The archived output contains the GeoJSON, a short report and a structured QA report:
 
-[Open successful extraction run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50291308578)
+[Open successful extraction run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50301349055)
 
 - 1,250 total features: 1,019 with `highway`, 48 with `building`, 43 with `shop`, and 97 with `amenity` tags.
 - Geometry types: 141 Points, 1,054 LineStrings and 55 MultiPolygons.
@@ -56,13 +56,13 @@ This is **structural GeoJSON QA only**. It does not validate polygon self-inters
 
 A separate successful boundary-candidate workflow retrieved OSM relation `11506311` (tagged `boundary=administrative`, `place=city`, `admin_level=7`, `name=شهر شاهرود`, `name:en=Shahrud`, and `source=shahrood.ir`).
 
-[Open the successful boundary-candidate workflow run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50301239066)
+[Open the successful boundary-candidate workflow run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50303951011)
 
 The downloaded relation detail contains 13 outer way members and one `admin_centre` node. A geometry review assembled the 13 outer segments into one closed ring containing 424 coordinates. All segment endpoints connected; the resulting polygon passed the Shapely validity check (`Valid Geometry`). Its coordinate bounds are 54.9173659–55.0235438 longitude and 36.3755086–36.4465952 latitude. The rough degree-based area estimate (about 33.58 km²) is not a survey-grade area measurement.
 
 **Interpretation limit:** this confirms that the retrieved OSM relation geometry is structurally connected, closed and valid as a polygon. It does not independently establish the legal or cadastral municipal boundary. The relation's `source=shahrood.ir` tag is provenance metadata, not independent legal verification. Keep it labeled as a *city-boundary candidate* until compared with an authoritative municipal or national boundary source.
 
-The relation detail has been retrieved and reviewed, but a normalized city-boundary GeoJSON and a machine-readable boundary QA report have **not yet been committed**. Do not treat this relation as the final production boundary or clip the complete city dataset to it until that verification is complete.
+The latest successful boundary-candidate run is `50303951011`. It uploaded the candidate JSON, relation detail JSON, candidate report and source report as a GitHub Actions artifact. The relation detail is still raw OSM JSON; a normalized city-boundary GeoJSON and a machine-readable boundary QA report have **not yet been committed**. Do not treat this relation as the final production boundary or clip the complete city dataset to it until that verification is complete.
 
 ### Run the pilot query
 
