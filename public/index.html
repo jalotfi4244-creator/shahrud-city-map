@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#29443d">
+  <meta name="description" content="نقشه شهری و راهنمای فروشگاه‌های شاهرود">
+  <title>نقشه شاهرود</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="نقشه شاهرود">
+      <span class="brand-mark">ش</span>
+      <span><strong>شاهرود</strong><small>نقشه شهر و بازار</small></span>
+    </a>
+    <span class="status" id="service-status">در حال اتصال</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">SHahrud city map</p>
+      <h1>شهر را بهتر پیدا کن.</h1>
+      <p>خیابان‌ها، مکان‌ها و فروشگاه‌های شاهرود در یک نقشه.</p>
+    </section>
+
+    <form class="search" id="search-form" role="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="search-input" type="search" placeholder="نام خیابان، مکان یا فروشگاه..." autocomplete="off">
+      <button type="submit">جستجو</button>
+    </form>
+
+    <nav class="categories" aria-label="دسته‌بندی‌ها">
+      <button class="category active" data-category="all" type="button">همه</button>
+      <button class="category" data-category="shopping" type="button">خرید</button>
+      <button class="category" data-category="food" type="button">خوراکی</button>
+      <button class="category" data-category="services" type="button">خدمات</button>
+      <button class="category" data-category="public" type="button">مکان‌های عمومی</button>
+    </nav>
+
+    <section class="map-panel" aria-label="نمای نقشه شاهرود">
+      <div class="map-toolbar">
+        <span>نقشه شاهرود</span>
+        <button id="locate-button" type="button" class="locate">موقعیت من</button>
+      </div>
+      <div class="map-canvas" id="map-canvas">
+        <div class="map-placeholder">
+          <span class="map-symbol">⌖</span>
+          <strong>بستر نقشه آماده‌سازی شده است</strong>
+          <p>در حال آماده‌سازی داده‌های واقعی خیابان‌ها و ساختمان‌های شاهرود هستیم. این بخش فعلاً نقشهٔ جغرافیایی واقعی را نمایش نمی‌دهد.</p>
+        </div>
+        <div class="map-attribution">© OpenStreetMap contributors · داده‌ها هنوز بارگذاری نشده‌اند</div>
+      </div>
+    </section>
+
+    <section class="notice" id="notice" aria-live="polite">
+      <strong>نسخهٔ اولیه</strong>
+      <p>زیرساخت وب آماده شده؛ مرحلهٔ بعد، ورود و کنترل کیفیت داده‌های واقعی شهر است.</p>
+    </section>
+  </main>
+
+  <footer>نقشه مستقل شهر شاهرود <span>نسخه آزمایشی</span></footer>
+</body>
+</html>
