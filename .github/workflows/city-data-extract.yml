@@ -134,6 +134,7 @@ jobs:
             --attributes=type,id,version,timestamp \
             --output-format=geojson \
             --output output/shahrud-city.geojson \
+            output/shahrud-city.osm.pbf
           jq '{type:"FeatureCollection",features:[.features[] | if .properties.shop != null then (if (.properties.building != null or .properties.highway != null or .properties.amenity != null or .properties.waterway != null or .properties.leisure != null or .properties.landuse != null or .properties.natural != null) then (.properties |= del(.shop)) else empty end) else . end]}' \
             output/shahrud-city.geojson > output/shahrud-city.filtered.geojson
           mv output/shahrud-city.filtered.geojson output/shahrud-city.geojson
@@ -204,7 +205,6 @@ jobs:
         with:
           name: shahrud-city-osm-data
           path: |
-            output/shahrud-city.osm.pbf
             output/shahrud-city.geojson
             output/shahrud-city-qa.json
             output/shahrud-city-extract-bbox.json
