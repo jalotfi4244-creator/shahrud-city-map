@@ -135,7 +135,7 @@ jobs:
           osmium extract \
             --bbox="${BBOX}" \
             --strategy smart \
-            --option tags=building,landuse,leisure,natural,amenity,shop \
+            --option tags=building,landuse,leisure,natural,amenity \
             --set-bounds \
             iran-latest.osm.pbf \
             --output output/shahrud-city.osm.pbf
@@ -170,8 +170,6 @@ jobs:
             output/shahrud-city.geojson > output/shahrud-roads.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.building != null)]}' \
             output/shahrud-city.geojson > output/shahrud-buildings.geojson
-          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.shop != null)]}' \
-            output/shahrud-city.geojson > output/shahrud-shops.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.amenity != null)]}' \
             output/shahrud-city.geojson > output/shahrud-amenities.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.waterway != null)]}' \
@@ -228,7 +226,6 @@ jobs:
             output/shahrud-city-boundary.poly
             output/shahrud-roads.geojson
             output/shahrud-buildings.geojson
-            output/shahrud-shops.geojson
             output/shahrud-amenities.geojson
             output/shahrud-waterways.geojson
             output/shahrud-green-and-open-space.geojson
