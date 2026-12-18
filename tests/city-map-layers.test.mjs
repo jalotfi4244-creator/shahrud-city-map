@@ -15,6 +15,7 @@ const pilotExtractScript = await readFile(new URL("../scripts/extract-pilot-from
 const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.meta.url), "utf8");
 const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
 const storeHardening = await readFile(new URL("../database/migrations/0002_store_audit_immutability.sql", import.meta.url), "utf8");
+const adminAuthSchema = await readFile(new URL("../database/migrations/0003_admin_auth.sql", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -101,4 +102,19 @@ test("store database schema exposes only admin-approved records to public map re
   assert.match(storeHardening, /stores_creation_identity_immutable/);
   assert.match(storeHardening, /stores_no_hard_delete/);
   assert.match(storeHardening, /must be retired, not deleted/);
+});
+
+test("administrator auth stores only token digests and keeps security events immutable", () => {
+  assert.match(adminAuthSchema, /CREATE TABLE IF NOT EXISTS admin_users/);
+  assert.match(adminAuthSchema, /CREATE TABLE IF NOT EXISTS admin_sessions/);
+  assert.match(adminAuthSchema, /token_hash TEXT NOT NULL UNIQUE/);
+  assert.match(adminAuthSchema, /csrf_hash TEXT NOT NULL/);
+  assert.match(adminAuthSchema, /CREATE TABLE IF NOT EXISTS admin_login_limits/);
+  assert.match(adminAuthSchema, /limit_key_hash TEXT PRIMARY KEY/);
+  assert.match(adminAuthSchema, /CREATE TABLE IF NOT EXISTS admin_security_events/);
+  assert.match(adminAuthSchema, /admin_security_events_no_update/);
+  assert.match(adminAuthSchema, /admin_security_events_no_delete/);
+  assert.match(adminAuthSchema, /admin_users_no_hard_delete/);
+  assert.match(adminAuthSchema, /admin_sessions_no_hard_delete/);
+  assert.doesNotMatch(adminAuthSchema, /INSERT INTO admin_users/i);
 });
