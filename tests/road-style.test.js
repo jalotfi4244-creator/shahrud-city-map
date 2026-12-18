@@ -54,3 +54,13 @@ test("mapped surface materials control the road surface appearance", () => {
   assert.match(app, /"paving_stones", "#aaa394"/);
   assert.match(app, /"gravel", "#b9ad96"/);
 });
+
+test("pilot and city map include mapped pedestrian crossing markings", () => {
+  assert.match(app, /id: "pilot-pedestrian-crossings"/);
+  assert.match(app, /id: "city-pedestrian-crossings"/);
+});
+
+test("pilot surface material tags affect the asphalt and paving appearance", () => {
+  assert.match(app, /"asphalt", "#555a58"/);
+  assert.match(app, /"paving_stones", "#aaa394"/);
+});
