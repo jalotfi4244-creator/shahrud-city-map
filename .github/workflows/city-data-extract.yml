@@ -185,6 +185,9 @@ jobs:
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.leisure != null or .properties.landuse != null or .properties.natural != null)]}' \
             output/shahrud-city.geojson > output/shahrud-green-and-open-space.geojson
 
+      - name: Report road attribute coverage
+        run: node scripts/report-road-attributes-qa.mjs output/shahrud-roads.geojson output/shahrud-road-attributes-qa.json
+
       - name: Write dataset summary and OSM attribution
         if: always()
         run: |
@@ -236,6 +239,7 @@ jobs:
             output/shahrud-amenities.geojson
             output/shahrud-waterways.geojson
             output/shahrud-green-and-open-space.geojson
+            output/shahrud-road-attributes-qa.json
             output/geofabrik-fileinfo.txt
             output/source.txt
             output/report.txt
