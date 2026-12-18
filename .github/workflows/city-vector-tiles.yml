@@ -70,7 +70,7 @@ jobs:
             --output city-data.zip
           mkdir -p input output
           unzip -q city-data.zip -d input
-          for file in shahrud-roads.geojson shahrud-buildings.geojson shahrud-shops.geojson shahrud-amenities.geojson shahrud-waterways.geojson shahrud-green-and-open-space.geojson shahrud-city-qa.json shahrud-city-extract-bbox.json; do
+          for file in shahrud-roads.geojson shahrud-buildings.geojson shahrud-amenities.geojson shahrud-waterways.geojson shahrud-green-and-open-space.geojson shahrud-city-qa.json shahrud-city-extract-bbox.json; do
             test -s "input/${file}"
           done
 
@@ -83,14 +83,12 @@ jobs:
           jq -n \
             --slurpfile roads input/shahrud-roads.geojson \
             --slurpfile buildings input/shahrud-buildings.geojson \
-            --slurpfile shops input/shahrud-shops.geojson \
             --slurpfile amenities input/shahrud-amenities.geojson \
             --slurpfile waterways input/shahrud-waterways.geojson \
             --slurpfile green input/shahrud-green-and-open-space.geojson \
             '{
               roads: ($roads[0].features|length),
               buildings: ($buildings[0].features|length),
-              osm_shops: ($shops[0].features|length),
               amenities: ($amenities[0].features|length),
               waterways: ($waterways[0].features|length),
               green_and_open_space: ($green[0].features|length)
@@ -126,14 +124,13 @@ jobs:
             --read-parallel \
             -L roads:ndjson/roads.geojsonl \
             -L buildings:ndjson/buildings.geojsonl \
-            -L osm_shops:ndjson/osm_shops.geojsonl \
             -L amenities:ndjson/amenities.geojsonl \
             -L waterways:ndjson/waterways.geojsonl \
             -L green_open:ndjson/green_open.geojsonl
           test -s output/shahrud-city-multilayer.pmtiles
           stat -c 'Citywide PMTiles size: %s bytes' output/shahrud-city-multilayer.pmtiles
           printf 'Derived from OpenStreetMap data. © OpenStreetMap contributors.\\n' > output/NOTICE.txt
-          printf 'This is an experimental city extraction, not a cadastral or legal boundary dataset. OSM shop features are mapped OSM objects, not a complete business directory.\\n' >> output/NOTICE.txt
+          printf 'This is an experimental city extraction, not a cadastral or legal boundary dataset. Store locations are not sourced from OSM; administrators create, locate and approve stores.\\n' >> output/NOTICE.txt
           printf 'This artifact is for QA only and is not deployed to production hosting.\\n' >> output/NOTICE.txt
 
       - name: Upload citywide vector tiles for review
