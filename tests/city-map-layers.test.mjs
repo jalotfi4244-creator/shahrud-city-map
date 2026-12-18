@@ -49,6 +49,8 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(workflow.includes("-L osm_shops:"), false);
   assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
   assert.ok(extractWorkflow.includes("properties |= del(.shop)"));
+  assert.ok(extractWorkflow.includes(".properties.building != null"));
+  assert.equal(extractWorkflow.includes("output/shahrud-city.osm.pbf\n            output/shahrud-city.geojson"), false);
   assert.ok(extractWorkflow.includes("select(.properties.shop == null)"));
   assert.ok(workflow.includes('workflows: ["Extract Shahrud city OSM data"]'));
   assert.equal(extractWorkflow.includes("tags=building,landuse,leisure,natural,amenity,shop"), false);
