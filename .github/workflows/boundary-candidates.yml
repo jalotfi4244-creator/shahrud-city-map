@@ -87,7 +87,7 @@ jobs:
               --output output/relation-response.tmp; then
               if jq -e '.elements | type == "array" and length > 0' output/relation-response.tmp >/dev/null 2>&1; then
                 mv output/relation-response.tmp output/shahrud-city-relation-detail.json
-                printf 'Full relation geometry endpoint: %s\\n' "${ENDPOINT}" >> output/source.txt
+                printf 'Full relation geometry endpoint: %s\n' "${ENDPOINT}" >> output/source.txt
                 SUCCESS=1
                 break
               fi
@@ -125,6 +125,7 @@ jobs:
           name: shahrud-boundary-candidates
           path: |
             output/shahrud-boundary-candidates.json
+            output/shahrud-city-relation-detail.json
             output/candidate-report.txt
             output/source.txt
           if-no-files-found: error
