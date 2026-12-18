@@ -40,8 +40,14 @@ function addPilotStreetLayers(mapInstance) {
   const line = ["all", ["==", ["geometry-type"], "LineString"], ["has", "highway"]];
   const point = ["==", ["geometry-type"], "Point"];
   const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
     ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["case",
+      [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
+      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.2],
+      null
+    ],
     ["match", ["get", "highway"],
       "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
       "tertiary", 7, "unclassified", 6, "residential", 5.5,
@@ -55,6 +61,10 @@ function addPilotStreetLayers(mapInstance) {
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const sidewalkOnSide = (side) => ["in",
+    ["coalesce", ["get", "sidewalk:" + side], ["get", "sidewalk"]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side, "both"]]
+  ];
 
   mapInstance.addLayer({
     id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
@@ -126,7 +136,7 @@ function addPilotStreetLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#d8d2c4", "line-width": ["*", 2.8, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
@@ -135,7 +145,7 @@ function addPilotStreetLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "pilot-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
@@ -177,8 +187,14 @@ function addCityLayers(mapInstance) {
   // curated tile-by-tile. Verified tree points remain a separate street layer.
   // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
   const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
     ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["case",
+      [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
+      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.2],
+      null
+    ],
     ["match", ["get", "highway"],
       "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
       "tertiary", 7, "unclassified", 6, "residential", 5.5,
@@ -192,6 +208,10 @@ function addCityLayers(mapInstance) {
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const sidewalkOnSide = (side) => ["in",
+    ["coalesce", ["get", "sidewalk:" + side], ["get", "sidewalk"]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side, "both"]]
+  ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-roads-casing", "roads", "line", line,
@@ -255,7 +275,7 @@ function addCityLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#d8d2c4",
         "line-width": ["*", 2.8, metresToPixels],
@@ -265,7 +285,7 @@ function addCityLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "city-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#aaa397",
         "line-width": ["*", 0.35, metresToPixels],
