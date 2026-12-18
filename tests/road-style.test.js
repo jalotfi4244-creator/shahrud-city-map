@@ -109,8 +109,14 @@ test("mapped bridges and tunnels receive distinct street treatments", () => {
 });
 
 test("two-sided sidewalk bands leave the carriageway visible and place curbs at the outside edge", () => {
-  const broadSidewalks = (app.match(/"line-gap-width": roadPx/g) || []).length;
-  const outerCurbEdges = (app.match(/"line-gap-width": \["\+", roadPx, \["\*", 3\.2, metresToPixels\]\]/g) || []).length;
-  assert.equal(broadSidewalks, 2, "pilot and city sidewalks must preserve the asphalt center");
-  assert.equal(outerCurbEdges, 2, "pilot and city curb strokes must sit outside the sidewalk band");
+  const sidewalkPaints = [...app.matchAll(/id: "(?:pilot|city)-sidewalks"[\s\S]*?paint: \{([\s\S]*?)\}/g)];
+  const curbPaints = [...app.matchAll(/id: "(?:pilot|city)-curb-edges"[\s\S]*?paint: \{([\s\S]*?)\}/g)];
+  assert.equal(sidewalkPaints.length, 2, "pilot and city sidewalk layers must both exist");
+  assert.equal(curbPaints.length, 2, "pilot and city curb layers must both exist");
+  for (const [, paint] of sidewalkPaints) {
+    assert.match(paint, /"line-gap-width": roadPx/, "sidewalk bands must leave the asphalt center visible");
+  }
+  for (const [, paint] of curbPaints) {
+    assert.match(paint, /"line-gap-width": \["\+", roadPx, \["\*", 3\.2, metresToPixels\]\]/, "curb strokes must sit at the outside edge of the sidewalk band");
+  }
 });
