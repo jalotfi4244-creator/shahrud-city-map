@@ -36,3 +36,10 @@ test("schematic lane markings render on both city and pilot motor-road layers", 
   assert.ok(source.includes("Synthetic lane markings are a deliberate cartographic aid"));
   assert.ok(source.includes('"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"'));
 });
+
+test("schematic lane markings render on both city and pilot motor-road layers", () => {
+  assert.equal(occurrences("synthetic-centerline"), 2);
+  assert.equal(occurrences("synthetic-lane-divider-"), 2);
+  assert.equal(occurrences('"line-dasharray": [3.2, 3.2]'), 4);
+  assert.ok(source.includes("Synthetic lane markings are a deliberate cartographic aid"));
+});
