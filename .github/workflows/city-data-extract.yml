@@ -135,7 +135,7 @@ jobs:
             --output-format=geojson \
             --output output/shahrud-city.geojson \
             output/shahrud-city.osm.pbf
-          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.shop == null)]}' \
+          jq '{type:"FeatureCollection",features:[.features[] | if .properties.shop != null then (.properties |= del(.shop)) else . end]}' \
             output/shahrud-city.geojson > output/shahrud-city.filtered.geojson
           mv output/shahrud-city.filtered.geojson output/shahrud-city.geojson
           node scripts/report-pilot-qa.mjs \
