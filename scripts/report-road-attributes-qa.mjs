@@ -33,13 +33,28 @@ const has = (key) => lineFeatures.filter((f) => {
 }).length;
 const pct = (n, d) => d ? Number((100 * n / d).toFixed(2)) : 0;
 
+// Attribute coverage is reported independently: related tags are not interchangeable.
+// In particular, turn:lanes describes lane use, not painted lane-line geometry.
+const attributeKeys = [
+  "width", "width:carriageway", "lanes", "lanes:forward", "lanes:backward",
+  "surface", "sidewalk", "sidewalk:left", "sidewalk:right", "sidewalk:both",
+  "lane_markings", "centreline", "turn:lanes", "change:lanes",
+  "parking:lane:left", "parking:lane:right", "crossing", "footway",
+  "cycleway", "bridge", "tunnel", "layer", "junction", "traffic_calming",
+  "lit", "maxspeed", "oneway"
+];
 const coverage = {};
-for (const key of ["width", "lanes", "surface", "sidewalk", "bridge", "tunnel", "layer", "lit", "maxspeed", "junction"]) {
+for (const key of attributeKeys) {
   const count = has(key);
-  coverage[key] = { taggedLineFeatures: count, untaggedLineFeatures: lineFeatures.length - count, coveragePercent: pct(count, lineFeatures.length), values: histogram(lineFeatures, key) };
+  coverage[key] = {
+    taggedLineFeatures: count,
+    untaggedLineFeatures: lineFeatures.length - count,
+    coveragePercent: pct(count, lineFeatures.length),
+    values: histogram(lineFeatures, key)
+  };
 }
 const result = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   source: "OpenStreetMap extract; tags describe mapped completeness, not surveyed ground truth",
   totals: {
     allHighwayFeatures: features.length,
@@ -49,6 +64,12 @@ const result = {
     geometryTypes: geometryCounts
   },
   lineTagCoverage: coverage,
+  interpretation: {
+    width: "Explicit width tags are the only mapped width measurements; lane-count and highway-class fallbacks are estimates.",
+    laneMarkings: "lane_markings and centreline are reported separately. turn:lanes and change:lanes describe lane semantics and do not prove painted markings.",
+    sidewalks: "sidewalk and directional sidewalk tags are reported separately; missing tags do not prove a sidewalk is absent.",
+    parking: "Parking-lane tags are not treated as sidewalk or carriageway width."
+  },
   roundabouts: {
     taggedFeatures: features.filter((f) => f.properties?.junction === "roundabout").length,
     polygonFeatures: features.filter((f) => f.properties?.junction === "roundabout" && ["Polygon", "MultiPolygon"].includes(f.geometry?.type)).length,
@@ -59,6 +80,7 @@ const result = {
   warnings: [
     "Missing width tags must not be interpreted as measured road width.",
     "Missing sidewalk tags do not prove that a sidewalk is absent.",
+    "turn:lanes and change:lanes are not lane-marking geometry.",
     "Bridge and tunnel counts reflect explicit OSM tags only.",
     "This report measures tag coverage, not positional accuracy or legal road boundaries."
   ]
