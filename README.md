@@ -25,6 +25,7 @@ Queries are saved under `data/queries/`:
 - `shahrud-boundary-candidates.ql` — initial broad search for possible administrative/place boundary candidates.
 - `shahrud-boundary-review.ql` — focused candidate search around Shahrud, including administrative boundary relations/ways and city/town place nodes.
 - `shahrud-admin-boundary-candidates.ql` — scans Iranian administrative levels 5–11, including the city-level convention (`admin_level=8`) and lower urban subdivisions.
+- `.github/workflows/boundary-candidates.yml` — runs that query directly against Overpass and uploads the raw OSM JSON plus a tag summary as a 7-day GitHub Actions artifact; it does not download the full Iran PBF.
 
 Boundary queries return **candidates only**. A matching name or a bounding-box overlap does not prove that a relation is the correct municipal boundary. In the Iranian JOSM preset, `admin_level=8` is used for both large and small city boundaries; `admin_level=6` is county and `admin_level=7` is district. Levels 9–11 include village and urban subdivision/neighbourhood conventions, while level 5 is retained as broader administrative context and must be interpreted from its tags. This is a tagging convention, not proof that Shahrud's boundary is present or complete. Inspect names, `ref:sci`, admin level, member roles, geometry closure and relation completeness before accepting any candidate. Do not substitute the county or district boundary for the municipal boundary.
 
