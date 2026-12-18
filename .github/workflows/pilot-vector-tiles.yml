@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/pilot-vector-tiles.yml'
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Extract Shahrud pilot OSM data"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   actions: read
@@ -17,6 +21,7 @@ concurrency:
 
 jobs:
   build-pilot-tiles:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
