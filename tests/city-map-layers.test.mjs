@@ -9,6 +9,8 @@ const extractWorkflow = await readFile(new URL("../.github/workflows/city-data-e
 const prepare = await readFile(new URL("../scripts/prepare-city-layers.py", import.meta.url), "utf8");
 const pilotQuery = await readFile(new URL("../data/queries/shahrud-market-pilot.ql", import.meta.url), "utf8");
 const pilotExtract = await readFile(new URL("../.github/workflows/pilot-extract.yml", import.meta.url), "utf8");
+const pilotBuild = await readFile(new URL("../.github/workflows/pilot-vector-tiles.yml", import.meta.url), "utf8");
+const pilotPrepare = await readFile(new URL("../scripts/prepare-pilot-tiles.mjs", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -32,6 +34,10 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.ok(pilotExtract.includes("select(.properties.shop == null)"));
   assert.ok(pilotExtract.includes("shahrud-city-osm-data"));
   assert.equal(pilotExtract.includes("download.geofabrik.de"), false);
+  assert.ok(pilotPrepare.includes("feature?.properties?.shop != null"));
+  assert.ok(pilotPrepare.includes("invalidGeometryExcluded"));
+  assert.ok(pilotBuild.includes("input/shahrud-market-pilot.ndjson"));
+  assert.ok(pilotBuild.includes("prepare-pilot-tiles.mjs"));
   assert.equal(prepare.includes('"osm_shops"'), false);
   assert.equal(workflow.includes("-L osm_shops:"), false);
   assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
