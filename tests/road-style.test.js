@@ -102,10 +102,13 @@ test("broad city sidewalks and curb bands are painted above city roads", () => {
 test("mapped bridges and tunnels receive distinct street treatments", () => {
   assert.match(app, /id: "pilot-bridge-deck-edges"/);
   assert.match(app, /id: "city-bridge-deck-edges"/);
-  assert.match(app, /id: "pilot-tunnel-edge-casing"/);\n  assert.match(app, /id: "pilot-tunnel-centerline"/);
-  assert.match(app, /id: "city-tunnel-edge-casing"/);\n  assert.match(app, /id: "city-tunnel-centerline"/);
+  assert.match(app, /id: "pilot-tunnel-edge-casing"/);
+  assert.match(app, /id: "pilot-tunnel-centerline"/);
+  assert.match(app, /id: "city-tunnel-edge-casing"/);
+  assert.match(app, /id: "city-tunnel-centerline"/);
   assert.match(app, /\["has", "bridge"\]/);
   assert.match(app, /\["has", "tunnel"\]/);
+  assert.equal((app.match(/"line-gap-width": roadPx/g) || []).length, 4, "bridge deck edges and tunnel edge casings must preserve the road surface");
 });
 
 test("two-sided sidewalk bands leave the carriageway visible and place curbs at the outside edge", () => {
