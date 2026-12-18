@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/pilot-extract.yml'
       - 'scripts/report-pilot-qa.mjs'
-      - 'scripts/extract-pilot-from-city.mjs'
+      - 'scripts/extract-pilot-from-city.py'
       - 'data/queries/shahrud-market-pilot.ql'
   workflow_dispatch:
   workflow_run:
@@ -78,11 +78,11 @@ jobs:
           test -s input/shahrud-city.geojson
           test -s input/shahrud-city-qa.json
           jq -e '.counts.shops == 0' input/shahrud-city-qa.json >/dev/null
-      - name: Derive the pilot area from full-city GeoJSON
+      - name: Derive the pilot area using exact geometry intersection
         run: |
           set -euo pipefail
-          node --check scripts/extract-pilot-from-city.mjs
-          node scripts/extract-pilot-from-city.mjs \
+          python -m pip install --disable-pip-version-check shapely
+          python scripts/extract-pilot-from-city.py \
             input/shahrud-city.geojson \
             output/shahrud-market-pilot.geojson \
             output/pilot-extract-qa.json
