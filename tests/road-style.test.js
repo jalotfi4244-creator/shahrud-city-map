@@ -28,3 +28,10 @@ test("tree symbols are limited to individually mapped tree points", () => {
   assert.match(app, /id: "city-tree-canopies"/);
   assert.match(app, /\["get", "natural"\], "tree"/);
 });
+
+test("the live pilot uses the same road-width and streetscape rendering", () => {
+  assert.match(app, /function addPilotStreetLayers/);
+  assert.match(app, /addPilotStreetLayers\(map\)/);
+  assert.match(app, /id: "pilot-road-asphalt"/);
+  assert.match(app, /id: "pilot-sidewalks"/);
+});
