@@ -3,6 +3,11 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const input = process.argv[2] ?? "output/shahrud-market-pilot.geojson";
 const output = process.argv[3] ?? "output/qa-report.json";
+const envelopePath = process.argv[4] ?? null;
+const envelope = envelopePath ? JSON.parse(await readFile(envelopePath, "utf8")).bufferedBounds : null;
+if (envelope && !["west", "south", "east", "north"].every((key) => Number.isFinite(envelope[key]))) {
+  throw new Error("Extraction envelope must contain finite west/south/east/north bounds");
+}
 
 const collection = JSON.parse(await readFile(input, "utf8"));
 if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features)) {
@@ -32,6 +37,7 @@ const geometryTypes = {};
 const tagValues = { highway: {}, building: {}, shop: {}, amenity: {}, landuse: {}, natural: {}, waterway: {} };
 const ids = new Map();
 const bounds = { minLon: Infinity, minLat: Infinity, maxLon: -Infinity, maxLat: -Infinity };
+const extentQA = { envelope, outsideCoordinateCount: 0, outsideFeatureCount: 0, outsideFeatureSamples: [] };
 
 function visitCoordinates(value, callback) {
   if (!Array.isArray(value)) return;
@@ -89,6 +95,7 @@ for (const feature of features) {
   if (!["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"].includes(g.type)) {
     counts.unsupportedGeometry++;
   }
+  let featureOutsideEnvelope = false;
   visitCoordinates(g.coordinates, (coord) => {
     const [lon, lat] = coord;
     if (!Number.isFinite(lon) || !Number.isFinite(lat) || lon < -180 || lon > 180 || lat < -90 || lat > 90) {
@@ -99,7 +106,25 @@ for (const feature of features) {
     bounds.minLat = Math.min(bounds.minLat, lat);
     bounds.maxLon = Math.max(bounds.maxLon, lon);
     bounds.maxLat = Math.max(bounds.maxLat, lat);
+    if (envelope && (lon < envelope.west || lon > envelope.east || lat < envelope.south || lat > envelope.north)) {
+      extentQA.outsideCoordinateCount++;
+      featureOutsideEnvelope = true;
+    }
   });
+  if (featureOutsideEnvelope) {
+    extentQA.outsideFeatureCount++;
+    if (extentQA.outsideFeatureSamples.length < 25) {
+      extentQA.outsideFeatureSamples.push({
+        id: p.type_id ?? (p.type && p.id != null ? `${p.type}/${p.id}` : feature.id ?? null),
+        geometryType: g.type,
+        highway: p.highway ?? null,
+        building: p.building ?? null,
+        shop: p.shop ?? null,
+        amenity: p.amenity ?? null,
+        name: p.name ?? p["name:fa"] ?? p["name:en"] ?? null
+      });
+    }
+  }
 }
 const duplicateIdCount = [...ids.values()].filter((n) => n > 1).length;
 const report = {
@@ -109,7 +134,8 @@ const report = {
   geometryTypes,
   duplicateIdCount,
   bounds: Number.isFinite(bounds.minLon) ? bounds : null,
+  extentQA,
   tagValues
 };
 await writeFile(output, JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ counts, geometryTypes, duplicateIdCount, bounds: report.bounds }, null, 2));
+console.log(JSON.stringify({ counts, geometryTypes, duplicateIdCount, bounds: report.bounds, extentQA }, null, 2));
