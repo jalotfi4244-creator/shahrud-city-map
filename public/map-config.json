@@ -1,0 +1,5 @@
+{
+  "pilotPmtilesUrl": "",
+  "coverage": "pilot-only",
+  "note": "Set pilotPmtilesUrl to the public HTTPS URL of the experimental market PMTiles archive after publishing it to object storage."
+}
