@@ -82,7 +82,6 @@ function addCityLayers(mapInstance) {
     { "line-color": ["match", ["get", "highway"], "motorway", "#c58d62", "trunk", "#c99b6d", "primary", "#d4b17b", "secondary", "#e0c99c", "tertiary", "#eee1c8", "#f7f3e9"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.65, 16, 3.2, 18, 5.5] }, 10);
   layer("city-amenities", "amenities", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
-  layer("city-shops", "osm_shops", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6], "circle-color": "#b18b4a", "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 }, 13);
   layer("city-green-points", "green_open", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 18, 4], "circle-color": "#64875d", "circle-opacity": 0.8 }, 13);
@@ -133,7 +132,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("لایه‌های نقشهٔ شاهرود متصل شد", "معابر، ساختمان‌ها، فروشگاه‌های ثبت‌شده در OSM، خدمات، آبراه‌ها و فضای سبز؛ داده‌ها آزمایشی‌اند و کامل‌بودن آن‌ها تأیید نشده است.");
+          showNotice("لایه‌های نقشهٔ شاهرود متصل شد", "معابر، ساختمان‌ها، خدمات شهری، آبراهه‌ها و فضای سبز؛ فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
         } else {
           addPilotLayers(map);
           showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
