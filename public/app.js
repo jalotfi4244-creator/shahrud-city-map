@@ -3,6 +3,8 @@ const notice = document.querySelector("#notice");
 const noticeTitle = notice.querySelector("strong");
 const noticeText = notice.querySelector("p");
 let map;
+let mapEngine = "leaflet";
+let userMarker;
 
 function showNotice(title, message) {
   noticeTitle.textContent = title;
@@ -20,17 +22,112 @@ async function checkService() {
   }
 }
 
-function initMap() {
+function initLeaflet() {
   if (!window.L) {
     showNotice("نقشه بارگذاری نشد", "کتابخانه نقشه از شبکه دریافت نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.");
     return;
   }
+  mapEngine = "leaflet";
   map = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([36.4195, 54.965], 14);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "© OpenStreetMap contributors"
   }).addTo(map);
   setTimeout(() => map.invalidateSize(), 150);
+}
+
+function addPilotLayers(mapInstance) {
+  mapInstance.addLayer({
+    id: "pilot-polygons", type: "fill", source: "pilot",
+    "source-layer": "pilot",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: { "fill-color": "#9eaf91", "fill-opacity": 0.28, "fill-outline-color": "#667b65" }
+  });
+  mapInstance.addLayer({
+    id: "pilot-lines", type: "line", source: "pilot",
+    "source-layer": "pilot",
+    filter: ["==", ["geometry-type"], "LineString"],
+    paint: { "line-color": "#527467", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 18, 3] }
+  });
+  mapInstance.addLayer({
+    id: "pilot-points", type: "circle", source: "pilot",
+    "source-layer": "pilot",
+    filter: ["==", ["geometry-type"], "Point"],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 2, 18, 5], "circle-color": "#b18b4a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }
+  });
+}
+
+async function initMap() {
+  let config = {};
+  try {
+    const response = await fetch("/map-config.json", { cache: "no-store" });
+    if (response.ok) config = await response.json();
+  } catch {
+    // A missing optional map configuration must not block the base map.
+  }
+
+  const pilotUrl = typeof config.pilotPmtilesUrl === "string" ? config.pilotPmtilesUrl.trim() : "";
+  if (pilotUrl && window.maplibregl && window.pmtiles) {
+    try {
+      mapEngine = "maplibre";
+      const protocol = new pmtiles.Protocol();
+      maplibregl.addProtocol("pmtiles", protocol.tile);
+      const archive = new pmtiles.PMTiles(pilotUrl);
+      protocol.add(archive);
+      map = new maplibregl.Map({
+        container: "map",
+        center: [54.965, 36.4195],
+        zoom: 14,
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: "raster",
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              attribution: "© OpenStreetMap contributors"
+            },
+            pilot: { type: "vector", url: "pmtiles://" + pilotUrl, attribution: "© OpenStreetMap contributors" }
+          },
+          layers: [
+            { id: "osm-base", type: "raster", source: "osm" }
+          ]
+        },
+        maxZoom: 19
+      });
+      map.addControl(new maplibregl.NavigationControl(), "top-left");
+      map.on("load", () => {
+        addPilotLayers(map);
+        showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
+      });
+      map.on("error", (event) => {
+        if (event?.error) console.warn("MapLibre map error:", event.error.message);
+      });
+      return;
+    } catch (error) {
+      console.warn("PMTiles initialization failed; falling back to Leaflet.", error);
+    }
+  }
+
+  initLeaflet();
+  if (pilotUrl) {
+    showNotice("نقشهٔ پایه فعال است", "اتصال لایهٔ برداری آزمایشی ممکن نشد؛ نقشهٔ پایه نمایش داده می‌شود.");
+  } else {
+    showNotice("نقشهٔ پایه فعال است", "نقشهٔ پایهٔ شاهرود فعال است. پس از انتشار فایل PMTiles، نشانی آن از طریق تنظیمات نقشه متصل خواهد شد.");
+  }
+}
+
+function moveTo(longitude, latitude, zoom) {
+  if (!map) return;
+  if (mapEngine === "maplibre") {
+    map.flyTo({ center: [longitude, latitude], zoom, duration: 1200 });
+  } else {
+    map.flyTo([latitude, longitude], zoom, { duration: 1.2 });
+    if (userMarker) userMarker.remove();
+    userMarker = L.circleMarker([latitude, longitude], {
+      radius: 8, color: "#ffffff", weight: 3, fillColor: "#2675d8", fillOpacity: 1
+    }).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();
+  }
 }
 
 document.querySelector("#search-form").addEventListener("submit", (event) => {
@@ -55,12 +152,7 @@ document.querySelector("#locate-button").addEventListener("click", () => {
   }
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
-      if (map) {
-        map.flyTo([coords.latitude, coords.longitude], 16, { duration: 1.2 });
-        L.circleMarker([coords.latitude, coords.longitude], {
-          radius: 8, color: "#ffffff", weight: 3, fillColor: "#2675d8", fillOpacity: 1
-        }).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();
-      }
+      moveTo(coords.longitude, coords.latitude, 16);
       showNotice("موقعیت دریافت شد", "نقشه به موقعیت فعلی منتقل شد. موقعیت شما در سرور ذخیره نمی‌شود.");
     },
     () => showNotice("موقعیت دریافت نشد", "اجازهٔ دسترسی به موقعیت را بررسی کن و دوباره تلاش کن."),
@@ -70,7 +162,6 @@ document.querySelector("#locate-button").addEventListener("click", () => {
 
 initMap();
 checkService();
-
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
