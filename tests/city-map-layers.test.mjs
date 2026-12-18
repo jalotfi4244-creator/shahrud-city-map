@@ -7,6 +7,8 @@ const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8")
 const workflow = await readFile(new URL("../.github/workflows/city-vector-tiles.yml", import.meta.url), "utf8");
 const extractWorkflow = await readFile(new URL("../.github/workflows/city-data-extract.yml", import.meta.url), "utf8");
 const prepare = await readFile(new URL("../scripts/prepare-city-layers.py", import.meta.url), "utf8");
+const pilotQuery = await readFile(new URL("../data/queries/shahrud-market-pilot.ql", import.meta.url), "utf8");
+const pilotExtract = await readFile(new URL("../.github/workflows/pilot-extract.yml", import.meta.url), "utf8");
 
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
@@ -22,6 +24,9 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(config.citywideBuild.layers.includes("osm_shops"), false);
   assert.equal(app.includes('"osm_shops"'), false);
   assert.equal(app.includes('id: "city-shops"'), false);
+  assert.equal(app.includes("tile.openstreetmap.org"), false);
+  assert.equal(pilotQuery.includes('["shop"]'), false);
+  assert.equal(pilotExtract.includes("shop,public_transport"), false);
   assert.equal(prepare.includes('"osm_shops"'), false);
   assert.equal(workflow.includes("-L osm_shops:"), false);
   assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
