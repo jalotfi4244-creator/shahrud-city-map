@@ -4,9 +4,9 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50328604263,
-    "artifactId": 17239184528,
-    "artifactZipBytes": 5540427,
+    "artifactRunId": 50329082987,
+    "artifactId": 17240817057,
+    "artifactZipBytes": 5540425,
     "pmtilesBytes": 6195279,
     "layers": [
       "roads",
@@ -15,16 +15,23 @@
       "waterways",
       "green_open"
     ],
-    "featureCounts": {
+    "sourceLayerCounts": {
       "roads": 5744,
       "buildings": 562,
       "amenities": 361,
       "waterways": 127,
       "green_open": 518
     },
+    "tileFeatureCounts": {
+      "roads": 5744,
+      "buildings": 562,
+      "amenities": 361,
+      "waterways": 126,
+      "green_open": 518
+    },
     "businessPolicy": "OSM shop POIs are not included in the public map layers; administrators create, locate and approve every store.",
-    "sourceExtractionRunId": 50327949494,
-    "sourceArtifactId": 17241092932,
+    "sourceExtractionRunId": 50328147087,
+    "sourceArtifactId": 17239429696,
     "pmtilesHeader": {
       "version": 3,
       "minZoom": 9,
@@ -51,7 +58,7 @@
       "shops": 0
     }
   },
-  "note": "Live market-area pilot remains the currently published Worker asset. The newest 1,209-feature shop-free pilot QA archive and five-layer citywide QA archive were rebuilt from the latest successful city extraction and are review artifacts only; neither is automatically published. Citywide PMTiles metadata and layer counts have been inspected, but visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
+  "note": "Live market-area pilot remains the currently published Worker asset. The newest 1,209-feature shop-free pilot QA archive and five-layer citywide QA archive were rebuilt from the latest successful city extraction and are review artifacts only; neither is automatically published. Citywide PMTiles header, vector-layer metadata, tile counts, and geometry QA have been inspected. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
@@ -62,8 +69,8 @@
     "shopFeatures": 0,
     "invalidGeometryExcluded": 0,
     "latestQa": {
-      "runId": 50328686979,
-      "artifactId": 17240907254,
+      "runId": 50329164309,
+      "artifactId": 17240768079,
       "artifactZipBytes": 835972,
       "pmtilesBytes": 876886,
       "features": 1209,
