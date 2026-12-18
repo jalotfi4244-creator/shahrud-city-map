@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from shapely.geometry import MultiPolygon, Polygon, box, shape
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, mapping, shape
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "prepare-city-layers.py"
@@ -19,7 +19,6 @@ LAYERS = {
 
 
 def feature(geometry, name):
-    from shapely.geometry import mapping
     return {"type": "Feature", "properties": {"name": name}, "geometry": mapping(geometry)}
 
 
@@ -36,13 +35,13 @@ class PrepareCityLayersTests(unittest.TestCase):
 
             datasets = {
                 "roads": [
-                    feature(__import__("shapely").geometry.LineString([(-5, 5), (15, 5)]), "crossing-road")
+                    feature(LineString([(-5, 5), (15, 5)]), "crossing-road")
                 ],
                 "buildings": [
                     feature(Polygon([(-2, 2), (4, 2), (4, 6), (-2, 6), (-2, 2)]), "crossing-building")
                 ],
                 "amenities": [
-                    feature(__import__("shapely").geometry.Point(5, 5), "inside-amenity")
+                    feature(Point(5, 5), "inside-amenity")
                 ],
                 "waterways": [
                     feature(__import__("shapely").geometry.LineString([(2, 8), (12, 8)]), "crossing-waterway"),
