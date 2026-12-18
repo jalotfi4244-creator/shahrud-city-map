@@ -108,7 +108,10 @@ test("mapped bridges and tunnels receive distinct street treatments", () => {
   assert.match(app, /id: "city-tunnel-centerline"/);
   assert.match(app, /\["has", "bridge"\]/);
   assert.match(app, /\["has", "tunnel"\]/);
-  assert.equal((app.match(/"line-gap-width": roadPx/g) || []).length, 4, "bridge deck edges and tunnel edge casings must preserve the road surface");
+  for (const id of ["pilot-bridge-deck-edges", "pilot-tunnel-edge-casing", "city-bridge-deck-edges", "city-tunnel-edge-casing"]) {
+    assert.match(app, new RegExp('id: "' + id + '"[\\\\s\\\\S]*?"line-gap-width": roadPx'),
+      id + " must preserve the road surface");
+  }
 });
 
 test("two-sided sidewalk bands leave the carriageway visible and place curbs at the outside edge", () => {
