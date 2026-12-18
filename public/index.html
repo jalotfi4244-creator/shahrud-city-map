@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#29443d">
-  <meta name="description" content="نقشه شهری و راهنمای فروشگاه‌های شاهرود">
+  <meta name="description" content="نقشه معابر و قطعات زمین شهر شاهرود">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,31 +22,24 @@
   <header class="topbar">
     <a class="brand" href="/" aria-label="نقشه شاهرود">
       <span class="brand-mark">ش</span>
-      <span><strong>شاهرود</strong><small>نقشه شهر و بازار</small></span>
+      <span><strong>شاهرود</strong><small>شبکه معابر و قطعات زمین</small></span>
     </a>
     <span class="status" id="service-status">در حال اتصال</span>
   </header>
   <main>
     <section class="intro">
       <p class="eyebrow">SHAHRUD CITY MAP</p>
-      <h1>شهر را بهتر پیدا کن.</h1>
-      <p>خیابان‌ها و مکان‌های شاهرود را روی نقشه ببین.</p>
+      <h1>نقشهٔ واقعی شاهرود</h1>
+      <p>خیابان‌ها، کوچه‌ها، پیاده‌روها و قطعات زمین؛ ساختمان‌ها در مراحل بعدی ساخته می‌شوند.</p>
     </section>
     <form class="search" id="search-form" role="search">
       <span aria-hidden="true">⌕</span>
-      <input id="search-input" type="search" placeholder="نام خیابان، مکان یا فروشگاه..." autocomplete="off">
+      <input id="search-input" type="search" placeholder="نام خیابان یا محدوده..." autocomplete="off">
       <button type="submit">جستجو</button>
     </form>
-    <nav class="categories" aria-label="دسته‌بندی‌ها">
-      <button class="category active" data-category="all" type="button">همه</button>
-      <button class="category" data-category="shopping" type="button">خرید</button>
-      <button class="category" data-category="food" type="button">خوراکی</button>
-      <button class="category" data-category="services" type="button">خدمات</button>
-      <button class="category" data-category="public" type="button">مکان‌های عمومی</button>
-    </nav>
-    <section class="map-panel" aria-label="نقشه تعاملی شاهرود">
+   <section class="map-panel" aria-label="نقشه تعاملی شاهرود">
       <div class="map-toolbar">
-        <span>نقشهٔ تعاملی شاهرود</span>
+        <span>شبکهٔ معابر شاهرود</span>
         <div class="map-actions">
           <button id="view-mode-button" type="button" class="view-mode" aria-pressed="true">نمای ۲٫۵بعدی</button>
           <button id="locate-button" type="button" class="locate">موقعیت من</button>
@@ -57,10 +50,10 @@
       </div>
     </section>
     <section class="notice" id="notice" aria-live="polite">
-      <strong>در حال آماده‌سازی نقشه</strong>
-      <p>نقشهٔ پایه و لایهٔ برداری آزمایشی محدودهٔ بازار در حال بارگذاری هستند.</p>
+      <strong>در حال آماده‌سازی شبکهٔ معابر</strong>
+      <p>در این مرحله فقط معابر و قطعات زمینِ دارای دادهٔ معتبر نمایش داده می‌شوند.</p>
     </section>
   </main>
-  <footer><a href="/import.html">ابزار بررسی داده‌های GeoJSON</a> · نقشه مستقل شهر شاهرود <span>نسخه آزمایشی</span></footer>
+  <footer>نقشهٔ مستقل شهر شاهرود <span>نسخهٔ آزمایشی</span></footer>
 </body>
 </html>
