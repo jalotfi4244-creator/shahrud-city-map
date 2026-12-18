@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+import { readFile, writeFile } from "node:fs/promises";
+
+const input = process.argv[2] ?? "output/shahrud-market-pilot.geojson";
+const output = process.argv[3] ?? "output/qa-report.json";
+
+const collection = JSON.parse(await readFile(input, "utf8"));
+if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features)) {
+  throw new Error("Input is not a valid GeoJSON FeatureCollection");
+}
+
+const features = collection.features;
+const counts = {
+  total: features.length,
+  roads: 0,
+  buildings: 0,
+  shops: 0,
+  amenities: 0,
+  landuse: 0,
+  natural: 0,
+  waterways: 0,
+  named: 0,
+  missingGeometry: 0,
+  unsupportedGeometry: 0,
+  invalidCoordinate: 0
+};
+const geometryTypes = {};
+const tagValues = { highway: {}, building: {}, shop: {}, amenity: {}, landuse: {}, natural: {}, waterway: {} };
+const ids = new Map();
+const bounds = { minLon: Infinity, minLat: Infinity, maxLon: -Infinity, maxLat: -Infinity };
+
+function visitCoordinates(value, callback) {
+  if (!Array.isArray(value)) return;
+  if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
+    callback(value);
+    return;
+  }
+  for (const child of value) visitCoordinates(child, callback);
+}
+function countTag(key, value) {
+  if (value === undefined || value === null || value === false || value === "") return;
+  const label = String(value);
+  tagValues[key][label] = (tagValues[key][label] ?? 0) + 1;
+}
+
+for (const feature of features) {
+  const p = feature?.properties ?? {};
+  const g = feature?.geometry;
+  if (p.highway != null) counts.roads++;
+  if (p.building != null) counts.buildings++;
+  if (p.shop != null) counts.shops++;
+  if (p.amenity != null) counts.amenities++;
+  if (p.landuse != null) counts.landuse++;
+  if (p.natural != null) counts.natural++;
+  if (p.waterway != null) counts.waterways++;
+  if (p.name || p["name:fa"] || p["name:en"]) counts.named++;
+  for (const key of Object.keys(tagValues)) countTag(key, p[key]);
+
+  const id = p.type_id ?? feature.id;
+  if (id !== undefined && id !== null) ids.set(String(id), (ids.get(String(id)) ?? 0) + 1);
+
+  if (!g || !g.type || !g.coordinates) {
+    counts.missingGeometry++;
+    continue;
+  }
+  geometryTypes[g.type] = (geometryTypes[g.type] ?? 0) + 1;
+  if (!["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"].includes(g.type)) {
+    counts.unsupportedGeometry++;
+  }
+  visitCoordinates(g.coordinates, (coord) => {
+    const [lon, lat] = coord;
+    if (!Number.isFinite(lon) || !Number.isFinite(lat) || lon < -180 || lon > 180 || lat < -90 || lat > 90) {
+      counts.invalidCoordinate++;
+      return;
+    }
+    bounds.minLon = Math.min(bounds.minLon, lon);
+    bounds.minLat = Math.min(bounds.minLat, lat);
+    bounds.maxLon = Math.max(bounds.maxLon, lon);
+    bounds.maxLat = Math.max(bounds.maxLat, lat);
+  });
+}
+const duplicateIdCount = [...ids.values()].filter((n) => n > 1).length;
+const report = {
+  generatedAt: new Date().toISOString(),
+  source: input,
+  counts,
+  geometryTypes,
+  duplicateIdCount,
+  bounds: Number.isFinite(bounds.minLon) ? bounds : null,
+  tagValues
+};
+await writeFile(output, JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify({ counts, geometryTypes, duplicateIdCount, bounds: report.bounds }, null, 2));
