@@ -14,7 +14,8 @@ Not implemented yet:
 - Public deployment of the five-layer citywide PMTiles archive (a QA artifact exists, but is not yet hosted for public use)
 - The final 2.5D map style and multi-layer cartographic hierarchy
 - Persian place/street search
-- Store, product, merchant and moderation APIs
+- Admin-authenticated store CRUD, product, merchant and moderation APIs
+- D1 database binding and applied migration (the proposed schema is in `database/migrations/0001_store_admin.sql`, but no database has been provisioned)
 
 The Worker currently serves the clean market-pilot PMTiles archive through its byte-range endpoint. That small-file implementation is suitable only for the pilot; the full-city archive remains a separate QA artifact pending visual review and production object storage.
 
