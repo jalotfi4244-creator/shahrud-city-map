@@ -4,9 +4,9 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50330289004,
-    "artifactId": 17240363657,
-    "artifactZipBytes": 4953556,
+    "artifactRunId": 50395957321,
+    "artifactId": 17268699554,
+    "artifactZipBytes": 4953558,
     "pmtilesBytes": 5251312,
     "layers": [
       "roads",
@@ -30,8 +30,8 @@
       "green_open": 518
     },
     "businessPolicy": "OSM shop/business features are not extracted into display layers; administrators create, locate and approve every store.",
-    "sourceExtractionRunId": 50328147087,
-    "sourceArtifactId": 17239429696,
+    "sourceExtractionRunId": 50395588212,
+    "sourceArtifactId": 17270956444,
     "pmtilesHeader": {
       "version": 3,
       "minZoom": 9,
@@ -69,10 +69,11 @@
       },
       "whollyOutsideExcluded": {
         "waterways": 1
-      }
+      },
+      "extentErrors": 0
     }
   },
-  "note": "Live market-area pilot remains the currently published Worker asset. The latest five-layer citywide PMTiles archive is a QA artifact only and has been rebuilt with every intersecting geometry clipped to the buffered extraction envelope. PMTiles header bounds now match that envelope; the remote Tepal reserve geometry no longer expands the archive bounds. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
+  "note": "Live market-area pilot remains the currently published Worker asset. The latest five-layer citywide PMTiles archive is a QA artifact only, rebuilt from the validated OSM boundary candidate and clipped to its 1.5 km buffered extraction envelope. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
