@@ -11,6 +11,7 @@ const pilotQuery = await readFile(new URL("../data/queries/shahrud-market-pilot.
 const pilotExtract = await readFile(new URL("../.github/workflows/pilot-extract.yml", import.meta.url), "utf8");
 const pilotBuild = await readFile(new URL("../.github/workflows/pilot-vector-tiles.yml", import.meta.url), "utf8");
 const pilotPrepare = await readFile(new URL("../scripts/prepare-pilot-tiles.mjs", import.meta.url), "utf8");
+const pilotExtractScript = await readFile(new URL("../scripts/extract-pilot-from-city.mjs", import.meta.url), "utf8");
 const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.meta.url), "utf8");
 const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
 
@@ -40,8 +41,13 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.ok(pilotExtract.includes(".properties.shop != null"));
   assert.ok(pilotExtract.includes("shahrud-city-osm-data"));
   assert.equal(pilotExtract.includes("download.geofabrik.de"), false);
+  assert.ok(pilotExtract.includes("extract-pilot-from-city.mjs"));
+  assert.equal(pilotExtract.includes("shahrud-city.osm.pbf"), false);
+  assert.equal(pilotExtract.includes("osmium extract"), false);
   assert.ok(pilotPrepare.includes("feature?.properties?.shop != null"));
   assert.ok(pilotPrepare.includes("invalidGeometryExcluded"));
+  assert.ok(pilotExtractScript.includes("outsideEnvelopeExcluded"));
+  assert.ok(pilotExtractScript.includes("delete p.shop"));
   assert.ok(pilotPrepare.includes("delete normalized.id"));
   assert.ok(pilotQa.includes("function containsEmptyArray(value)"));
   assert.ok(pilotBuild.includes("input/shahrud-market-pilot.ndjson"));
