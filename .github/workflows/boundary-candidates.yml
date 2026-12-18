@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Query Overpass API with validated fallback
+        id: candidate_query
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -125,23 +127,46 @@ jobs:
             output/shahrud-city-relation-detail.geojson >/dev/null
           printf 'Full relation geometry source: Geofabrik Iran PBF via osmium getid --recursive\n' >> output/source.txt
 
-      - name: Summarize candidate tags
+      - name: Summarize whichever boundary data source succeeded
         shell: bash
         run: |
           set -euo pipefail
-          jq -r '
-            "OSM elements: \(.elements | length)",
-            "",
-            "Candidates:",
-            (.elements[]? |
-              [.type, (.id|tostring),
-               (.tags.admin_level // "-"),
-               (.tags["name:fa"] // .tags.name // "-"),
-               (.tags.boundary // "-"),
-               (.tags.place // "-"),
-               (.tags["ref:sci"] // "-")] | @tsv)
-          ' output/shahrud-boundary-candidates.json > output/candidate-report.txt
-          cat output/source.txt >> output/candidate-report.txt
+          if [ -s output/shahrud-boundary-candidates.json ]; then
+            jq -r '
+              "OSM elements: \(.elements | length)",
+              "",
+              "Candidates:",
+              (.elements[]? |
+                [.type, (.id|tostring),
+                 (.tags.admin_level // "-"),
+                 (.tags["name:fa"] // .tags.name // "-"),
+                 (.tags.boundary // "-"),
+                 (.tags.place // "-"),
+                 (.tags["ref:sci"] // "-")] | @tsv)
+            ' output/shahrud-boundary-candidates.json > output/candidate-report.txt
+          elif [ -s output/shahrud-city-relation-detail.json ]; then
+            jq -r '
+              .elements[]? | select(.type == "relation" and .id == 11506311) |
+              "Candidate relation: \(.type)/\(.id)",
+              "Name: \(.tags["name:fa"] // .tags.name // "-")",
+              "Admin level: \(.tags.admin_level // "-")",
+              "Boundary: \(.tags.boundary // "-")",
+              "Place: \(.tags.place // "-")",
+              "Source tag: \(.tags.source // "-")"
+            ' output/shahrud-city-relation-detail.json > output/candidate-report.txt
+          elif [ -s output/shahrud-city-relation-detail.geojson ]; then
+            jq -r '
+              "Fallback GeoJSON features: \(.features | length)",
+              (.features[]? | select(.properties.type == "relation" and .properties.id == 11506311) |
+                "Candidate relation: relation/11506311",
+                "Name: \(.properties.name // "-")",
+                "Boundary: \(.properties.boundary // "-")",
+                "Place: \(.properties.place // "-")")
+            ' output/shahrud-city-relation-detail.geojson > output/candidate-report.txt
+          else
+            echo "No valid candidate response or relation geometry was produced." > output/candidate-report.txt
+          fi
+          if [ -f output/source.txt ]; then cat output/source.txt >> output/candidate-report.txt; fi
           cat output/candidate-report.txt
 
       - name: Upload boundary candidate data
