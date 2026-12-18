@@ -139,14 +139,66 @@ function addCityLayers(mapInstance) {
     { "fill-color": "#7897aa", "fill-opacity": 0.22, "fill-outline-color": "#577e9a" }, 13);
   layer("city-amenity-lines", "amenities", "line", line,
     { "line-color": "#577e9a", "line-width": 1.4, "line-opacity": 0.7 }, 13);
+  // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
+  const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width"]],
+    ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["match", ["get", "highway"],
+      "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
+      "tertiary", 7, "unclassified", 6, "residential", 5.5,
+      "living_street", 5, "service", 4, "track", 3.2,
+      "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
+    ]
+  ];
+  const metresToPixels = ["interpolate", ["linear"], ["zoom"],
+    12, 0.051, 14, 0.205, 16, 0.82, 18, 3.28, 19, 6.56
+  ];
+  const roadPx = ["*", asphaltWidthM, metresToPixels];
+  const hasMappedSidewalk = ["in", ["get", "sidewalk"], ["literal", ["both", "left", "right", "yes"]]];
+
+  mapInstance.addLayer({
+    id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, hasMappedSidewalk],
+    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, hasMappedSidewalk],
+    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
+  });
   layer("city-roads-casing", "roads", "line", line,
-    { "line-color": "#fffdf8", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 16, 5.2, 18, 8], "line-opacity": 0.92 }, 10);
+    { "line-color": "#b9b3a8", "line-width": ["+", roadPx, ["*", 0.55, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
-    { "line-color": ["match", ["get", "highway"], "motorway", "#c58d62", "trunk", "#c99b6d", "primary", "#d4b17b", "secondary", "#e0c99c", "tertiary", "#eee1c8", "#f7f3e9"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.65, 16, 3.2, 18, 5.5] }, 10);
+    { "line-color": ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2", "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864", "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"], "line-width": roadPx }, 10);
+  mapInstance.addLayer({
+    id: "city-lane-markings", type: "line", source, "source-layer": "roads", minzoom: 16,
+    filter: ["all", line, [">", ["to-number", ["get", "lanes"], 0], 1]],
+    paint: { "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25], "line-dasharray": [3, 3], "line-opacity": 0.88 }
+  });
   layer("city-amenities", "amenities", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
   layer("city-green-points", "green_open", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 18, 4], "circle-color": "#64875d", "circle-opacity": 0.8 }, 13);
+  // Only individually mapped OSM trees are rendered; no synthetic rows are invented.
+  mapInstance.addLayer({
+    id: "city-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
+    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.5],
+      "circle-color": "#557b50", "circle-stroke-color": "#365c3b",
+      "circle-stroke-width": 1.1, "circle-opacity": 0.96,
+      "circle-translate": [1.2, 1.8], "circle-translate-anchor": "viewport"
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-tree-highlights", type: "circle", source, "source-layer": "green_open", minzoom: 15,
+    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.6, 18, 4.1],
+      "circle-color": "#82a56d", "circle-opacity": 0.94,
+      "circle-translate": [-0.8, -1.2], "circle-translate-anchor": "viewport"
+    }
+  });
 }
 
 async function initMap() {
