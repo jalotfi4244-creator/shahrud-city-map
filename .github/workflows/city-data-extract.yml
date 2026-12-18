@@ -146,6 +146,7 @@ jobs:
           jq -e '
             .counts.total > 0 and
             .counts.roads > 0 and
+            .counts.shops == 0 and
             .counts.missingGeometry == 0 and
             .counts.invalidCoordinate == 0 and
             .counts.emptyCoordinates == 0 and
