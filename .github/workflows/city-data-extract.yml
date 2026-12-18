@@ -97,7 +97,8 @@ jobs:
             output/shahrud-city-boundary.poly
           node scripts/derive-osmium-bbox.mjs \
             output/shahrud-city-boundary-candidate.geojson \
-            output/shahrud-city-extract-bbox.json 1.5
+            output/shahrud-city-extract-bbox.json 1.5 \\
+            output/shahrud-city-boundary-qa.json
           BBOX=$(jq -r '.osmiumBbox' output/shahrud-city-extract-bbox.json)
           echo "bbox=${BBOX}" >> "${GITHUB_OUTPUT}"
           printf 'Boundary source workflow run: %s\n' '${{ steps.boundary.outputs.run_id }}' > output/source.txt
