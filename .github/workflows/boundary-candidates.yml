@@ -8,6 +8,7 @@ on:
       - 'data/queries/shahrud-admin-boundary-candidates.ql'
       - 'data/queries/shahrud-city-relation-detail.ql'
       - 'scripts/build-city-boundary.mjs'
+      - 'scripts/validate-boundary-export.mjs'
       - 'test/build-city-boundary.test.mjs'
       - 'package.json'
   workflow_dispatch:
@@ -155,6 +156,20 @@ jobs:
             output/shahrud-city-boundary-candidate.geojson >/dev/null
           jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true' \
             output/shahrud-city-boundary-qa.json >/dev/null
+
+      - name: Validate Geofabrik-exported boundary GeoJSON
+        if: steps.overpass_detail.outcome == 'failure' && hashFiles('output/shahrud-city-relation-detail.geojson') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/validate-boundary-export.mjs
+          node scripts/validate-boundary-export.mjs \
+            output/shahrud-city-relation-detail.geojson \
+            output/shahrud-city-boundary-candidate.geojson \
+            output/shahrud-city-boundary-qa.json
+          jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
+            output/shahrud-city-boundary-candidate.geojson >/dev/null
+          jq -e '.turfBooleanValid == true' output/shahrud-city-boundary-qa.json >/dev/null
 
       - name: Summarize whichever boundary data source succeeded
         shell: bash
