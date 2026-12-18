@@ -1,5 +1,5 @@
 {
-  "pilotPmtilesUrl": "",
-  "coverage": "pilot-only",
-  "note": "Set pilotPmtilesUrl to the public HTTPS URL of the experimental market PMTiles archive after publishing it to object storage."
+  "pilotPmtilesUrl": "https://shahrud-city-map.ja-lotfi4244.workers.dev/data/shahrud-market-pilot.pmtiles",
+  "coverage": "market-pilot-only",
+  "note": "Experimental OpenStreetMap-derived market-area pilot. This is not complete Shahrud city coverage."
 }
