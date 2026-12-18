@@ -11,8 +11,11 @@
   <meta name="apple-mobile-web-app-title" content="نقشه شاهرود">
   <title>نقشه شاهرود</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="/styles.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@4.3.0/dist/pmtiles.js"></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -43,7 +46,7 @@
     </nav>
     <section class="map-panel" aria-label="نقشه تعاملی شاهرود">
       <div class="map-toolbar">
-        <span>نقشهٔ پایهٔ شاهرود</span>
+        <span>نقشهٔ پایه و لایهٔ برداری آزمایشی</span>
         <button id="locate-button" type="button" class="locate">موقعیت من</button>
       </div>
       <div class="map-canvas" id="map-canvas">
@@ -52,7 +55,7 @@
     </section>
     <section class="notice" id="notice" aria-live="polite">
       <strong>نقشهٔ پایه فعال است</strong>
-      <p>این نسخه، نقشهٔ واقعی OpenStreetMap را نمایش می‌دهد. لایهٔ اختصاصی، جست‌وجوی داخلی و اطلاعات فروشگاه‌ها هنوز در حال توسعه‌اند.</p>
+      <p>پس از انتشار فایل PMTiles، لایهٔ برداری آزمایشی به نقشه متصل می‌شود.</p>
     </section>
   </main>
   <footer><a href="/import.html">ابزار بررسی داده‌های GeoJSON</a> · نقشه مستقل شهر شاهرود <span>نسخه آزمایشی</span></footer>
