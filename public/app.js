@@ -144,14 +144,6 @@ function addPilotStreetLayers(mapInstance) {
     });
   }
   mapInstance.addLayer({
-    id: "pilot-lane-markings", type: "line", source, "source-layer": sourceLayer, minzoom: 16,
-    filter: ["all", line, [">", ["to-number", ["get", "lanes"], 0], 1]],
-    paint: {
-      "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25],
-      "line-dasharray": [3, 3], "line-opacity": 0.88
-    }
-  });
-  mapInstance.addLayer({
     id: "pilot-pedestrian-crossings", type: "line", source, "source-layer": sourceLayer, minzoom: 16,
     filter: ["all", line, ["==", ["get", "footway"], "crossing"]],
     paint: {
@@ -283,11 +275,6 @@ function addCityLayers(mapInstance) {
     });
   }
 
-  mapInstance.addLayer({
-    id: "city-lane-markings", type: "line", source, "source-layer": "roads", minzoom: 16,
-    filter: ["all", line, [">", ["to-number", ["get", "lanes"], 0], 1]],
-    paint: { "line-color": "#f8f5e9", "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.65, 19, 1.25], "line-dasharray": [3, 3], "line-opacity": 0.88 }
-  });
   mapInstance.addLayer({
     id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 16,
     filter: ["all", line, ["==", ["get", "footway"], "crossing"]],
