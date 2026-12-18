@@ -68,7 +68,8 @@ jobs:
           ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
             [.artifacts[]
               | select(.name == "shahrud-boundary-candidates")
-              | select(.expired == false)]
+              | select(.expired == false)
+              | select(.size_in_bytes > 10000)]
             | first | .id // empty
           ')
           if [ -z "${ARTIFACT_ID}" ]; then
