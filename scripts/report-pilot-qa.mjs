@@ -69,8 +69,13 @@ function inspectRing(ring) {
   if (!Array.isArray(ring) || ring.length < 4) counts.shortPolygonRings++;
   if (Array.isArray(ring) && ring.length >= 2 && !samePosition(ring[0], ring[ring.length - 1])) counts.unclosedPolygonRings++;
 }
+function containsEmptyArray(value) {
+  if (!Array.isArray(value)) return false;
+  if (value.length === 0) return true;
+  return value.some(containsEmptyArray);
+}
 function inspectGeometry(g) {
-  if (!Array.isArray(g.coordinates) || g.coordinates.length === 0) counts.emptyCoordinates++;
+  if (!Array.isArray(g.coordinates) || containsEmptyArray(g.coordinates)) counts.emptyCoordinates++;
   if (g.type === "LineString") inspectLine(g.coordinates);
   if (g.type === "MultiLineString") g.coordinates.forEach(inspectLine);
   if (g.type === "Polygon") g.coordinates.forEach(inspectRing);
