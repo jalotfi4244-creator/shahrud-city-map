@@ -155,7 +155,6 @@ jobs:
             output/shahrud-city-relation-detail.json \
             output/shahrud-city-boundary-candidate.geojson \
             output/shahrud-city-boundary-qa.json
-            output/shahrud-city-boundary.poly
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
           jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true and .selfIntersectionCount == 0 and .geometryTopologyValid == true' \
@@ -239,6 +238,7 @@ jobs:
             output/shahrud-city-relation-detail.geojson
             output/shahrud-city-boundary-candidate.geojson
             output/shahrud-city-boundary-qa.json
+            output/shahrud-city-boundary.poly
             output/candidate-report.txt
             output/source.txt
           if-no-files-found: error
