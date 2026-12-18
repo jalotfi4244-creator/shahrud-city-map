@@ -6,7 +6,6 @@ on:
     paths:
       - '.github/workflows/city-vector-tiles.yml'
       - 'scripts/prepare-city-layers.py'
-      - '.github/workflows/city-data-extract.yml'
   workflow_dispatch:
   workflow_run:
     workflows: ["Extract Shahrud city OSM data"]
