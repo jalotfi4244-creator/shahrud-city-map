@@ -1,10 +1,9 @@
-const CACHE_NAME = "shahrud-shell-v2";
+const CACHE_NAME = "shahrud-shell-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/styles.css",
   "/app.js",
-  "/map-config.json",
   "/manifest.webmanifest",
   "/icon.svg",
   "/offline.html"
@@ -34,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname === "/map-config.json" || url.pathname.startsWith("/data/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
