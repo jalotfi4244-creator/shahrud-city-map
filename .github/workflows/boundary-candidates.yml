@@ -7,6 +7,7 @@ on:
       - '.github/workflows/boundary-candidates.yml'
       - 'data/queries/shahrud-admin-boundary-candidates.ql'
       - 'data/queries/shahrud-city-relation-detail.ql'
+      - 'scripts/build-city-boundary.mjs'
   workflow_dispatch:
 
 permissions:
@@ -127,6 +128,21 @@ jobs:
             output/shahrud-city-relation-detail.geojson >/dev/null
           printf 'Full relation geometry source: Geofabrik Iran PBF via osmium getid --recursive\n' >> output/source.txt
 
+      - name: Assemble closed city-boundary candidate GeoJSON and QA
+        if: steps.overpass_detail.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/build-city-boundary.mjs
+          node scripts/build-city-boundary.mjs \
+            output/shahrud-city-relation-detail.json \
+            output/shahrud-city-boundary-candidate.geojson \
+            output/shahrud-city-boundary-qa.json
+          jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
+            output/shahrud-city-boundary-candidate.geojson >/dev/null
+          jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true' \
+            output/shahrud-city-boundary-qa.json >/dev/null
+
       - name: Summarize whichever boundary data source succeeded
         shell: bash
         run: |
@@ -177,6 +193,8 @@ jobs:
             output/shahrud-boundary-candidates.json
             output/shahrud-city-relation-detail.json
             output/shahrud-city-relation-detail.geojson
+            output/shahrud-city-boundary-candidate.geojson
+            output/shahrud-city-boundary-qa.json
             output/candidate-report.txt
             output/source.txt
           if-no-files-found: error
