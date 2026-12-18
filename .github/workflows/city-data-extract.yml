@@ -1,18 +1,9 @@
 name: Extract Shahrud city OSM data
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/city-data-extract.yml'
-      - 'scripts/derive-osmium-bbox.mjs'
-      - 'scripts/geojson-to-osmium-poly.mjs'
-      - 'scripts/report-pilot-qa.mjs'
-      - 'test/build-city-boundary.test.mjs'
-      - 'test/report-pilot-qa.test.mjs'
-      - 'tests/city-map-layers.test.mjs'
-      - 'tests/extract-pilot-from-city.test.mjs'
-      - 'package.json'
+  workflow_run:
+    workflows: ["Fetch Shahrud boundary candidates from Overpass"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +16,7 @@ concurrency:
 
 jobs:
   extract-city:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
