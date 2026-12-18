@@ -44,3 +44,18 @@ To make the map match the real built environment, enrich the base GIS in this or
 5. Keep each data source and confidence level separate; never silently convert a class estimate into a measured width.
 
 OSM store/business POIs remain excluded. Store placement remains administrator-created and approved.
+
+
+## Building massing and 2.5D treatment
+
+The citywide and market-pilot renderers share a conservative building-height policy:
+- extrude only polygon features tagged as buildings and carrying an explicit `height` or `building:levels` value;
+- prefer numeric `height`, otherwise estimate 3 metres per mapped level;
+- clamp display height to 3–60 metres to avoid malformed or extreme values;
+- keep footprints without height metadata flat rather than inventing storeys;
+- apply a subtle, viewport-offset, low-opacity extrusion beneath the main volume as a depth cue;
+- distinguish mapped building categories with muted roof/wall tones where a category tag exists.
+
+The offset shadow is a cartographic cue, not a physical sunlight simulation. Its screen-space offset is deliberately small and does not change the map bearing. The pilot and citywide styles use separate source layers but the same height and filter policy.
+
+The current OSM extract has 562 building features citywide, but the availability and quality of `height` and `building:levels` tags must be checked before interpreting the 2.5D view as a complete representation of building heights. Flat footprints are intentional where those attributes are missing.
