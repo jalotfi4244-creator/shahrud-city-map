@@ -46,6 +46,8 @@ const extentQA = {
   featuresWithBoundingBoxDisjointFromEnvelope: 0,
   untaggedDependencyPointsOutside: 0,
   taggedMapPointsOutside: 0,
+  boundingBoxDisjointFeaturesByGeometryType: {},
+  disjointNonPointFeatureSamples: [],
   outsideFeatureSamples: []
 };
 
@@ -148,6 +150,26 @@ for (const feature of features) {
         extentQA.untaggedDependencyPointsOutside++;
       } else if (g.type === "Point") {
         extentQA.taggedMapPointsOutside++;
+      }
+      extentQA.boundingBoxDisjointFeaturesByGeometryType[g.type] =
+        (extentQA.boundingBoxDisjointFeaturesByGeometryType[g.type] ?? 0) + 1;
+      if (g.type !== "Point" && extentQA.disjointNonPointFeatureSamples.length < 25) {
+        const diagnosticTagKeys = [
+          "highway", "building", "shop", "amenity", "landuse", "natural",
+          "waterway", "leisure", "tourism", "place", "name", "name:fa", "name:en",
+          "type", "route", "boundary", "water", "man_made", "railway"
+        ];
+        const diagnosticTags = Object.fromEntries(
+          diagnosticTagKeys
+            .filter((key) => p[key] !== undefined && p[key] !== null && p[key] !== "")
+            .map((key) => [key, p[key]])
+        );
+        extentQA.disjointNonPointFeatureSamples.push({
+          id: p.type_id ?? (p.type && p.id != null ? p.type + "/" + p.id : feature.id ?? null),
+          geometryType: g.type,
+          bounds: geometryBounds,
+          tags: diagnosticTags
+        });
       }
     }
     if (extentQA.outsideFeatureSamples.length < 25) {
