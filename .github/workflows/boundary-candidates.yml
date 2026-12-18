@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           jq -r '
-            "OSM elements: \\(.elements | length)",
+            "OSM elements: \(.elements | length)",
             "",
             "Candidates:",
             (.elements[]? |
