@@ -4,9 +4,9 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50326533318,
-    "artifactId": 17237889925,
-    "artifactZipBytes": 5542357,
+    "artifactRunId": 50327281329,
+    "artifactId": 17239313174,
+    "artifactZipBytes": 5540425,
     "pmtilesBytes": 6196858,
     "layers": [
       "roads",
@@ -22,9 +22,11 @@
       "waterways": 126,
       "green_open": 518
     },
-    "businessPolicy": "OSM shop POIs are not included in the public map layers; administrators create, locate and approve every store."
+    "businessPolicy": "OSM shop POIs are not included in the public map layers; administrators create, locate and approve every store.",
+    "sourceExtractionRunId": 50326799037,
+    "sourceArtifactId": 17239963779
   },
-  "note": "The market-area pilot vector layer is live and contains no OSM shop features. Store locations will be supplied only by administrator-created and approved records. The five-layer full-city PMTiles package is a QA artifact only and is not yet hosted for public use.",
+  "note": "The live market-area pilot vector layer is clean and contains no OSM shop features. A newer 1,209-feature shop-free pilot QA build and a five-layer citywide QA archive are available as GitHub artifacts. Neither newer QA artifact is automatically published; the full-city archive still requires visual review and production object storage. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
@@ -33,6 +35,13 @@
     "inputFeatures": 1207,
     "validFeatures": 1207,
     "shopFeatures": 0,
-    "invalidGeometryExcluded": 0
+    "invalidGeometryExcluded": 0,
+    "latestQa": {
+      "runId": 50327330905,
+      "artifactId": 17239663012,
+      "artifactZipBytes": 835972,
+      "features": 1209,
+      "shopFeatures": 0
+    }
   }
 }
