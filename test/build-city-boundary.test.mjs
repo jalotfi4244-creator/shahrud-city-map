@@ -90,5 +90,7 @@ test("flags a self-intersecting ring as invalid GeoJSON", async () => {
   const { result, files } = await runBuild(relation(bowTie));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(files.qa.allRingsClosed, true);
-  assert.equal(files.qa.turfBooleanValid, false);
+  assert.equal(files.qa.turfBooleanValid, true);
+  assert.ok(files.qa.selfIntersectionCount > 0);
+  assert.equal(files.qa.geometryTopologyValid, false);
 });
