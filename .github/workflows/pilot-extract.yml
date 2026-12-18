@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -27,20 +28,61 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y osmium-tool jq
-      - name: Download public Iran OSM extract
+      - name: Locate latest successful full-city OSM artifact
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          curl --fail --location --retry 3 --retry-delay 5 \
-            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
-            --output iran-latest.osm.pbf
-          osmium fileinfo -e iran-latest.osm.pbf
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+            [.workflow_runs[]
+              | select(.name == "Extract Shahrud city OSM data")
+              | select(.conclusion == "success")]
+            | sort_by(.created_at) | reverse | first | .id // empty
+          ')
+          test -n "${RUN_ID}"
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+            [.artifacts[]
+              | select(.name == "shahrud-city-osm-data")
+              | select(.expired == false)]
+            | first | .id // empty
+          ')
+          test -n "${ARTIFACT_ID}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using full-city extraction artifact ${ARTIFACT_ID} from run ${RUN_ID}."
+      - name: Download full-city OSM extract
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.source.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" \
+            --output city-artifact.zip
+          mkdir -p input output
+          unzip -q city-artifact.zip -d input
+          test -s input/shahrud-city.osm.pbf
       - name: Extract the temporary bazaar pilot
         run: |
-          mkdir -p output
+          set -euo pipefail
+          osmium fileinfo -e input/shahrud-city.osm.pbf
           osmium extract \
             --bbox 54.955,36.415,54.975,36.430 \
             --strategy complete_ways \
             --set-bounds \
-            iran-latest.osm.pbf \
+            input/shahrud-city.osm.pbf \
             --output output/shahrud-market-pilot.osm.pbf
           osmium check-refs output/shahrud-market-pilot.osm.pbf
       - name: Export GeoJSON and basic report
