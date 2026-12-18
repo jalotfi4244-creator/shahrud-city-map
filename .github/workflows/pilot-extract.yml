@@ -37,7 +37,7 @@ jobs:
             iran-latest.osm.pbf \
             --output output/shahrud-market-pilot.osm.pbf
           osmium check-refs output/shahrud-market-pilot.osm.pbf
-      - name: Export GeoJSON and report
+      - name: Export GeoJSON and basic report
         run: |
           osmium export \
             --add-unique-id=type_id \
@@ -50,14 +50,18 @@ jobs:
             "Road features: \([.features[] | select(.properties.highway != null)] | length)",
             "Building features: \([.features[] | select(.properties.building != null)] | length)"
           ' output/shahrud-market-pilot.geojson > output/report.txt
-          cat output/report.txt
           printf '\n© OpenStreetMap contributors\n' >> output/report.txt
-      - name: Upload pilot dataset
+          cat output/report.txt
+      - name: Generate structured geometry and tag QA report
+        run: |
+          node scripts/report-pilot-qa.mjs output/shahrud-market-pilot.geojson output/qa-report.json
+      - name: Upload pilot dataset and QA reports
         uses: actions/upload-artifact@v4
         with:
           name: shahrud-market-pilot-osm-geojson
           path: |
             output/shahrud-market-pilot.geojson
             output/report.txt
+            output/qa-report.json
           if-no-files-found: error
           retention-days: 7
