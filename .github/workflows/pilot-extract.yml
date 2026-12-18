@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pilot-extract.yml'
       - 'scripts/report-pilot-qa.mjs'
+      - 'data/queries/shahrud-market-pilot.ql'
   workflow_dispatch:
 
 permissions:
