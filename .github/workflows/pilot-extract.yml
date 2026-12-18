@@ -41,6 +41,7 @@ jobs:
         run: |
           osmium export \
             --add-unique-id=type_id \
+            --attributes=type,id,version,timestamp \
             --output-format=geojson \
             --output output/shahrud-market-pilot.geojson \
             output/shahrud-market-pilot.osm.pbf
