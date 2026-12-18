@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, access } from "node:fs/promises";
 
 const config = JSON.parse(await readFile(new URL("../public/map-config.json", import.meta.url), "utf8"));
 const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
@@ -30,6 +30,8 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(pilotQuery.includes('["shop"]'), false);
   assert.equal(pilotExtract.includes("shop,public_transport"), false);
   assert.ok(pilotExtract.includes("select(.properties.shop == null)"));
+  assert.ok(pilotExtract.includes("shahrud-city-osm-data"));
+  assert.equal(pilotExtract.includes("download.geofabrik.de"), false);
   assert.equal(prepare.includes('"osm_shops"'), false);
   assert.equal(workflow.includes("-L osm_shops:"), false);
   assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
@@ -46,4 +48,8 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
   assert.ok(app.includes("addCityLayers(map)"));
   assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
+});
+
+test("retired pilot PMTiles containing OSM shop POIs is not published as a static asset", async () => {
+  await assert.rejects(access(new URL("../public/data/shahrud-market-pilot.pmtiles", import.meta.url)));
 });
