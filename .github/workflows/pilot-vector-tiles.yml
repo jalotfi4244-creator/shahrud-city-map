@@ -1,0 +1,105 @@
+name: Build Shahrud pilot vector tiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pilot-vector-tiles.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: shahrud-pilot-vector-tiles
+  cancel-in-progress: false
+
+jobs:
+  build-pilot-tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Locate latest successful pilot extraction artifact
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+            [.workflow_runs[]
+              | select(.name == "Extract Shahrud pilot OSM data")
+              | select(.conclusion == "success")]
+            | sort_by(.created_at) | reverse | first | .id // empty
+          ')
+          test -n "${RUN_ID}"
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+            [.artifacts[]
+              | select(.name == "shahrud-market-pilot-osm-geojson")
+              | select(.expired == false)]
+            | first | .id // empty
+          ')
+          test -n "${ARTIFACT_ID}"
+          echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using pilot run ${RUN_ID}, artifact ${ARTIFACT_ID}."
+
+      - name: Download pilot GeoJSON artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" \
+            --output pilot-artifact.zip
+          mkdir -p input output
+          unzip -q pilot-artifact.zip -d input
+          test -s input/shahrud-market-pilot.geojson
+
+      - name: Install Tippecanoe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tippecanoe
+          tippecanoe --version
+
+      - name: Build experimental PMTiles package
+        run: |
+          set -euo pipefail
+          tippecanoe \
+            --output=output/shahrud-market-pilot.pmtiles \
+            --force \
+            --layer=pilot \
+            --minimum-zoom=12 \
+            --maximum-zoom=18 \
+            --drop-densest-as-needed \
+            --extend-zooms-if-still-dropping \
+            --read-parallel \
+            input/shahrud-market-pilot.geojson
+          test -s output/shahrud-market-pilot.pmtiles
+          ls -lh output/shahrud-market-pilot.pmtiles
+          printf 'Experimental pilot vector tiles; not production city coverage.\n© OpenStreetMap contributors\n' > output/NOTICE.txt
+          cp input/qa-report.json output/source-qa-report.json
+
+      - name: Upload experimental vector tile artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-market-pilot-pmtiles
+          path: |
+            output/shahrud-market-pilot.pmtiles
+            output/NOTICE.txt
+            output/source-qa-report.json
+          if-no-files-found: error
+          retention-days: 7
