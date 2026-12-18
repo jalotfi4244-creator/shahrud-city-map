@@ -55,7 +55,7 @@ jobs:
             (.elements[] |
               [.type, (.id|tostring),
                (.tags.admin_level // "-"),
-               (.tags.name:fa // .tags.name // "-"),
+               (.tags["name:fa"] // .tags.name // "-"),
                (.tags.boundary // "-"),
                (.tags.place // "-"),
                (.tags["ref:sci"] // "-")] | @tsv)
