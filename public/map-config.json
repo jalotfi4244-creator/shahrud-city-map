@@ -4,10 +4,10 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50329082987,
-    "artifactId": 17240817057,
-    "artifactZipBytes": 5540425,
-    "pmtilesBytes": 6195279,
+    "artifactRunId": 50330289004,
+    "artifactId": 17240363657,
+    "artifactZipBytes": 4953556,
+    "pmtilesBytes": 5251312,
     "layers": [
       "roads",
       "buildings",
@@ -29,21 +29,25 @@
       "waterways": 126,
       "green_open": 518
     },
-    "businessPolicy": "OSM shop POIs are not included in the public map layers; administrators create, locate and approve every store.",
+    "businessPolicy": "OSM shop/business features are not extracted into display layers; administrators create, locate and approve every store.",
     "sourceExtractionRunId": 50328147087,
     "sourceArtifactId": 17239429696,
     "pmtilesHeader": {
       "version": 3,
       "minZoom": 9,
       "maxZoom": 18,
-      "addressedTiles": 36780,
-      "tileEntries": 23562,
-      "tileContents": 9862,
+      "addressedTiles": 8759,
+      "tileEntries": 7801,
+      "tileContents": 6643,
       "bounds": [
-        54.589026,
-        36.322064,
-        55.060264,
-        36.494822
+        54.900623,
+        36.3619429,
+        55.040287,
+        36.460161
+      ],
+      "center": [
+        55.003738,
+        36.4339889
       ]
     },
     "qa": {
@@ -55,10 +59,20 @@
       "shortPolygonRings": 0,
       "unclosedPolygonRings": 0,
       "duplicateIds": 0,
-      "shops": 0
+      "shops": 0,
+      "clippedCrossingFeatures": {
+        "roads": 44,
+        "buildings": 4,
+        "amenities": 4,
+        "waterways": 14,
+        "green_open": 23
+      },
+      "whollyOutsideExcluded": {
+        "waterways": 1
+      }
     }
   },
-  "note": "Live market-area pilot remains the currently published Worker asset. The newest 1,209-feature shop-free pilot QA archive and five-layer citywide QA archive were rebuilt from the latest successful city extraction and are review artifacts only; neither is automatically published. Citywide PMTiles header, vector-layer metadata, tile counts, and geometry QA have been inspected. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
+  "note": "Live market-area pilot remains the currently published Worker asset. The latest five-layer citywide PMTiles archive is a QA artifact only and has been rebuilt with every intersecting geometry clipped to the buffered extraction envelope. PMTiles header bounds now match that envelope; the remote Tepal reserve geometry no longer expands the archive bounds. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
