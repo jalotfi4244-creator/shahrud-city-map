@@ -91,6 +91,7 @@ const collection = {
   name: "Shahrud city boundary candidate",
   features: [feature]
 };
+const turfValidity = booleanValid(feature);
 const coordinates = rings.flat();
 const bounds = coordinates.reduce((result, point) => ({
   minLon: Math.min(result.minLon, point[0]),
@@ -110,10 +111,11 @@ const qa = {
   ),
   allOuterSegmentsConnectedIntoClosedRings: true,
   allRingsClosed: rings.every((ring) => positionKey(ring[0]) === positionKey(ring.at(-1))),
+  turfBooleanValid: turfValidity,
   coordinateCount: coordinates.length,
   bounds,
   limitations: [
-    "Structural endpoint and ring-closure checks only; no self-intersection or full GIS validity test.",
+    "Turf boolean-valid check is a library-level GeoJSON validity check, not a legal boundary verification or cadastral survey.",
     "OSM city-boundary candidate; not independently verified as a legal municipal or cadastral boundary.",
     "No inner rings were accepted by this build; the workflow fails if inner members are present."
   ]
