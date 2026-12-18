@@ -105,7 +105,7 @@ jobs:
             import { deriveBufferedBbox } from "./scripts/derive-osmium-bbox-from-validated-boundary.mjs";
             const collection = JSON.parse(await readFile("output/shahrud-city-boundary-candidate.geojson", "utf8"));
             const result = deriveBufferedBbox(collection, 1.5);
-            await writeFile("output/shahrud-city-extract-bbox.json", JSON.stringify(result, null, 2) + "\\n");
+            await writeFile("output/shahrud-city-extract-bbox.json", JSON.stringify(result, null, 2) + "\n");
             console.log(JSON.stringify(result, null, 2));
           '
           test -s output/shahrud-city-extract-bbox.json
