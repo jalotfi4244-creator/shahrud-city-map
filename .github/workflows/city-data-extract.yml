@@ -10,6 +10,7 @@ on:
       - 'scripts/report-pilot-qa.mjs'
       - 'test/build-city-boundary.test.mjs'
       - 'test/report-pilot-qa.test.mjs'
+      - 'tests/city-map-layers.test.mjs'
       - 'package.json'
   workflow_dispatch:
 
