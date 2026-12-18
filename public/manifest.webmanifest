@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "نقشه شهری شاهرود",
+  "short_name": "نقشه شاهرود",
+  "description": "نقشه شهری و راهنمای فروشگاه‌های شاهرود",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#29443d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
