@@ -48,8 +48,6 @@ jobs:
         run: |
           jq -r '
             "OSM elements: \(.elements | length)",
-            "Relations: \([.elements[] | select(.type == \"relation\")] | length)",
-            "Ways: \([.elements[] | select(.type == \"way\")] | length)",
             "",
             "Candidates:",
             (.elements[]? |
