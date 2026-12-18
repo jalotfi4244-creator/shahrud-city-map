@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-18T14:18:15.917Z",
+  "source": "output/shahrud-market-pilot.geojson",
+  "counts": {
+    "total": 1250,
+    "roads": 1019,
+    "buildings": 48,
+    "shops": 43,
+    "amenities": 97,
+    "landuse": 8,
+    "natural": 5,
+    "waterways": 0,
+    "named": 698,
+    "missingGeometry": 0,
+    "unsupportedGeometry": 0,
+    "invalidCoordinate": 0,
+    "emptyCoordinates": 0,
+    "shortLines": 0,
+    "shortPolygonRings": 0,
+    "unclosedPolygonRings": 0
+  },
+  "geometryTypes": {
+    "Point": 141,
+    "LineString": 1054,
+    "MultiPolygon": 55
+  },
+  "duplicateIdCount": 0,
+  "bounds": {
+    "minLon": 54.9500678,
+    "minLat": 36.4102314,
+    "maxLon": 54.9787295,
+    "maxLat": 36.4417316
+  },
+  "extentQA": {
+    "envelope": null,
+    "outsideCoordinateCount": 0,
+    "featuresWithOutsideCoordinates": 0,
+    "outsideFeatureCount": 0,
+    "featuresWithBoundingBoxOverlappingEnvelopeAndOutsideCoordinates": 0,
+    "featuresWithBoundingBoxDisjointFromEnvelope": 0,
+    "untaggedDependencyPointsOutside": 0,
+    "taggedMapPointsOutside": 0,
+    "outsideFeatureSamples": []
+  },
+  "tagValues": {
+    "highway": {
+      "traffic_signals": 19,
+      "bus_stop": 1,
+      "crossing": 1,
+      "secondary": 33,
+      "residential": 521,
+      "tertiary": 51,
+      "secondary_link": 10,
+      "footway": 364,
+      "service": 13,
+      "path": 3,
+      "tertiary_link": 3
+    },
+    "building": {
+      "parking": 2,
+      "yes": 38,
+      "commercial": 4,
+      "school": 2,
+      "public": 2
+    },
+    "shop": {
+      "florist": 3,
+      "trade": 1,
+      "stationery": 1,
+      "hardware": 3,
+      "mobile_phone": 3,
+      "clothes": 2,
+      "bakery": 1,
+      "supermarket": 4,
+      "hairdresser": 3,
+      "convenience": 1,
+      "dry_cleaning": 1,
+      "confectionery": 1,
+      "ticket": 1,
+      "appliance": 1,
+      "computer": 2,
+      "bicycle": 1,
+      "sports": 1,
+      "farm": 1,
+      "mall": 2,
+      "furniture": 3,
+      "beauty": 2,
+      "yes": 1,
+      "car_parts": 1,
+      "jewelry": 1,
+      "chemist": 2
+    },
+    "amenity": {
+      "pharmacy": 3,
+      "fire_station": 1,
+      "place_of_worship": 5,
+      "clinic": 15,
+      "bank": 14,
+      "taxi": 4,
+      "kindergarten": 1,
+      "waste_disposal": 1,
+      "school": 14,
+      "drinking_water": 1,
+      "police": 3,
+      "veterinary": 1,
+      "fuel": 1,
+      "dentist": 1,
+      "restaurant": 3,
+      "cafe": 5,
+      "doctors": 5,
+      "music_school": 1,
+      "fast_food": 1,
+      "language_school": 1,
+      "parking": 10,
+      "cinema": 2,
+      "post_office": 2,
+      "hospital": 2
+    },
+    "landuse": {
+      "grass": 6,
+      "commercial": 2
+    },
+    "natural": {
+      "scree": 2,
+      "tree_row": 3
+    },
+    "waterway": {}
+  }
+}

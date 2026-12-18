@@ -1,0 +1,2 @@
+Experimental pilot vector tiles; not production city coverage.
+© OpenStreetMap contributors
