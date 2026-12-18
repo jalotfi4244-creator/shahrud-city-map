@@ -100,9 +100,14 @@ jobs:
           # This avoids reinterpreting or rebuilding the accepted boundary geometry.
           cp boundary-artifact/shahrud-city-boundary.poly output/
           echo "Reused the Osmium polygon from the exact validated boundary artifact."
-          node scripts/derive-osmium-bbox-from-validated-boundary.mjs \
-            output/shahrud-city-boundary-candidate.geojson \
-            output/shahrud-city-extract-bbox.json 1.5
+          node --input-type=module -e '
+            import { readFile, writeFile } from "node:fs/promises";
+            import { deriveBufferedBbox } from "./scripts/derive-osmium-bbox-from-validated-boundary.mjs";
+            const collection = JSON.parse(await readFile("output/shahrud-city-boundary-candidate.geojson", "utf8"));
+            const result = deriveBufferedBbox(collection, 1.5);
+            await writeFile("output/shahrud-city-extract-bbox.json", JSON.stringify(result, null, 2) + "\\n");
+            console.log(JSON.stringify(result, null, 2));
+          '
           test -s output/shahrud-city-extract-bbox.json
           BBOX=$(jq -r '.osmiumBbox' output/shahrud-city-extract-bbox.json)
           echo "bbox=${BBOX}" >> "${GITHUB_OUTPUT}"
