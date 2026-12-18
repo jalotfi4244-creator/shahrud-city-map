@@ -18,10 +18,9 @@ test("sidewalk rendering follows mapped sidewalk tags and directional sides", ()
   assert.match(app, /id: "city-curb-" \+ side/);
 });
 
-test("lane markings require more than one mapped lane", () => {
-  assert.match(app, /id: "city-lane-markings"/);
-  assert.match(app, /\["to-number", \["get", "lanes"\], 0\]/);
-  assert.match(app, /"line-dasharray": \[3, 3\]/);
+test("lane-divider markings are not inferred from lane count", () => {
+  assert.doesNotMatch(app, /id: "(?:pilot|city)-lane-markings"/);
+  assert.doesNotMatch(app, /"line-dasharray": \[3, 3\]/);
 });
 
 test("tree symbols are limited to individually mapped tree points", () => {
