@@ -16,10 +16,10 @@ const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
   assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
-  assert.equal(config.pilotPmtilesUrl, "");
+  assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.citywideBuild.layers.length, 5);
-  assert.ok(["qa-artifact-only", "published-worker-asset"].includes(config.pilotBuild.status));
+  assert.equal(config.pilotBuild.status, "published-worker-asset");
   assert.equal(config.pilotBuild.shopFeatures, 0);
   assert.equal(config.pilotBuild.invalidGeometryExcluded, 0);
 });
