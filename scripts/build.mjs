@@ -5,7 +5,11 @@ const required = [
   "src/index.js",
   "public/index.html",
   "public/styles.css",
-  "public/app.js"
+  "public/app.js",
+  "public/manifest.webmanifest",
+  "public/sw.js",
+  "public/icon.svg",
+  "public/offline.html"
 ];
 
 for (const file of required) {
