@@ -18,33 +18,53 @@ concurrency:
 jobs:
   fetch-boundaries:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Query Overpass API
+      - name: Query Overpass API with validated fallback
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p output
           QUERY=data/queries/shahrud-admin-boundary-candidates.ql
-          curl --fail --show-error --location --retry 2 --retry-delay 5 --max-time 240 \
-            --user-agent 'ShahrudCityMap/0.1 (+https://github.com/jalotfi4244-creator/shahrud-city-map)' \
-            --header 'Accept: application/json' \
-            --header 'Content-Type: application/x-www-form-urlencoded' \
-            --data-urlencode "data@${QUERY}" \
-            https://overpass.private.coffee/api/interpreter \
-            --output output/shahrud-boundary-candidates.json
-          echo "Overpass endpoint: overpass.private.coffee" > output/source.txt
-          if ! jq -e '.elements | type == "array"' output/shahrud-boundary-candidates.json >/dev/null; then
-            echo "Overpass response was not valid JSON with an elements array."
-            head -c 2000 output/shahrud-boundary-candidates.json || true
+          ENDPOINTS=(
+            "https://overpass-api.de/api/interpreter"
+            "https://overpass.private.coffee/api/interpreter"
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+          )
+          SUCCESS=0
+          for ENDPOINT in "${ENDPOINTS[@]}"; do
+            echo "Trying ${ENDPOINT}"
+            if curl --silent --show-error --fail --location --retry 1 --retry-delay 4 --max-time 240 \
+              --user-agent 'ShahrudCityMap/0.1 (+https://github.com/jalotfi4244-creator/shahrud-city-map)' \
+              --header 'Accept: application/json' \
+              --header 'Content-Type: application/x-www-form-urlencoded' \
+              --data-urlencode "data@${QUERY}" \
+              "${ENDPOINT}" \
+              --output output/response.tmp; then
+              if jq -e '.elements | type == "array"' output/response.tmp >/dev/null 2>&1; then
+                mv output/response.tmp output/shahrud-boundary-candidates.json
+                printf 'Overpass endpoint: %s\n' "${ENDPOINT}" > output/source.txt
+                SUCCESS=1
+                break
+              fi
+              echo "Endpoint returned HTTP success but not valid Overpass JSON."
+              head -c 500 output/response.tmp || true
+            else
+              echo "Endpoint request failed."
+            fi
+          done
+          if [ "${SUCCESS}" -ne 1 ]; then
+            echo "All configured Overpass endpoints failed validation."
             exit 1
           fi
 
       - name: Summarize candidate tags
+        shell: bash
         run: |
+          set -euo pipefail
           jq -r '
             "OSM elements: (.elements | length)",
             "",
