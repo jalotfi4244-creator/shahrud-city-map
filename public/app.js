@@ -49,9 +49,9 @@ function addPilotStreetLayers(mapInstance) {
       "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
     ]
   ];
-  // Ground metres -> CSS pixels at Shahrud latitude (~36.42 N), MapLibre 512px tiles.
+  // Ground metres -> CSS pixels at Shahrud latitude (~36.42 N), MapLibre 512px tiles; calibrated to the Web Mercator ground resolution.
   const metresToPixels = ["interpolate", ["linear"], ["zoom"],
-    12, 0.04211, 14, 0.16844, 16, 0.67376, 18, 2.69503, 19, 5.39005
+    12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
@@ -186,9 +186,9 @@ function addCityLayers(mapInstance) {
       "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
     ]
   ];
-  // Ground metres -> CSS pixels at Shahrud latitude (~36.42 N), MapLibre 512px tiles.
+  // Ground metres -> CSS pixels at Shahrud latitude (~36.42 N), MapLibre 512px tiles; calibrated to the Web Mercator ground resolution.
   const metresToPixels = ["interpolate", ["linear"], ["zoom"],
-    12, 0.04211, 14, 0.16844, 16, 0.67376, 18, 2.69503, 19, 5.39005
+    12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
