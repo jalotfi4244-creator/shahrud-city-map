@@ -38,7 +38,9 @@ function validGeometry(geometry) {
 for (const feature of collection.features) {
   if (feature?.properties?.shop != null) { stats.shopsExcluded++; continue; }
   if (!validGeometry(feature?.geometry)) { stats.invalidGeometryExcluded++; continue; }
-  output.push(JSON.stringify(feature));
+  const normalized = { ...feature };
+  delete normalized.id;
+  output.push(JSON.stringify(normalized));
 }
 stats.output = output.length;
 if (stats.output === 0) throw new Error("No valid non-shop features remain for the pilot map");
