@@ -1,3 +1,4 @@
+// Cloudflare Workers Cache performs byte slicing after this Worker returns a full 200.
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
