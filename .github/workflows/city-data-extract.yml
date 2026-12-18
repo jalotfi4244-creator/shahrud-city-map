@@ -11,6 +11,7 @@ on:
       - 'test/build-city-boundary.test.mjs'
       - 'test/report-pilot-qa.test.mjs'
       - 'tests/city-map-layers.test.mjs'
+      - 'tests/extract-pilot-from-city.test.mjs'
       - 'package.json'
   workflow_dispatch:
 
