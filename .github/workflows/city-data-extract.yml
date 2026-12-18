@@ -1,0 +1,219 @@
+name: Extract Shahrud city OSM data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/city-data-extract.yml'
+      - 'scripts/derive-osmium-bbox.mjs'
+      - 'scripts/geojson-to-osmium-poly.mjs'
+      - 'scripts/report-pilot-qa.mjs'
+      - 'test/build-city-boundary.test.mjs'
+      - 'package.json'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: shahrud-city-data-extract
+  cancel-in-progress: false
+
+jobs:
+  extract-city:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install geometry and QA dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run geometry regression tests
+        run: npm test
+
+      - name: Locate latest successful boundary artifact
+        id: boundary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '
+            [.workflow_runs[]
+              | select(.name == "Fetch Shahrud boundary candidates from Overpass")
+              | select(.conclusion == "success")]
+            | sort_by(.created_at) | last | .id // empty
+          ')
+          if [ -z "${RUN_ID}" ]; then
+            echo "No successful Shahrud boundary workflow run was found."
+            exit 1
+          fi
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '
+            [.artifacts[]
+              | select(.name == "shahrud-boundary-candidates")
+              | select(.expired == false)]
+            | first | .id // empty
+          ')
+          if [ -z "${ARTIFACT_ID}" ]; then
+            echo "The latest successful boundary run has no unexpired boundary artifact."
+            exit 1
+          fi
+          echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using boundary run ${RUN_ID}, artifact ${ARTIFACT_ID}."
+
+      - name: Download validated boundary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: shahrud-boundary-candidates
+          run-id: ${{ steps.boundary.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: boundary-artifact
+
+      - name: Prepare buffered extraction envelope
+        id: envelope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s boundary-artifact/shahrud-city-boundary-candidate.geojson
+          test -s boundary-artifact/shahrud-city-boundary-qa.json
+          mkdir -p output
+          cp boundary-artifact/shahrud-city-boundary-candidate.geojson output/
+          cp boundary-artifact/shahrud-city-boundary-qa.json output/
+          node scripts/geojson-to-osmium-poly.mjs \
+            output/shahrud-city-boundary-candidate.geojson \
+            output/shahrud-city-boundary.poly
+          node scripts/derive-osmium-bbox.mjs \
+            output/shahrud-city-boundary-candidate.geojson \
+            output/shahrud-city-extract-bbox.json 1.5
+          BBOX=$(jq -r '.osmiumBbox' output/shahrud-city-extract-bbox.json)
+          echo "bbox=${BBOX}" >> "${GITHUB_OUTPUT}"
+          printf 'Boundary source workflow run: %s\n' '${{ steps.boundary.outputs.run_id }}' > output/source.txt
+          printf 'OSM extraction envelope (west,south,east,north): %s\n' "${BBOX}" >> output/source.txt
+          printf 'Buffer: 1.5 km beyond the OSM city-boundary candidate bounds.\n' >> output/source.txt
+          printf 'The extraction envelope is not a legal or cadastral municipal boundary.\n' >> output/source.txt
+
+      - name: Install Osmium Tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+
+      - name: Download latest Geofabrik Iran OSM extract
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 8 \
+            --connect-timeout 30 --max-time 1200 \
+            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
+            --output iran-latest.osm.pbf
+          osmium fileinfo -e iran-latest.osm.pbf > output/geofabrik-fileinfo.txt
+          cat output/geofabrik-fileinfo.txt
+
+      - name: Extract Shahrud envelope with complete ways and relations
+        env:
+          BBOX: ${{ steps.envelope.outputs.bbox }}
+        run: |
+          set -euo pipefail
+          osmium extract \
+            --bbox="${BBOX}" \
+            --strategy smart \
+            --set-bounds \
+            iran-latest.osm.pbf \
+            --output output/shahrud-city.osm.pbf
+          osmium check-refs output/shahrud-city.osm.pbf
+
+      - name: Export GeoJSON and run structural QA
+        run: |
+          set -euo pipefail
+          osmium export \
+            --add-unique-id=type_id \
+            --attributes=type,id,version,timestamp \
+            --output-format=geojson \
+            --output output/shahrud-city.geojson \
+            output/shahrud-city.osm.pbf
+          node scripts/report-pilot-qa.mjs \
+            output/shahrud-city.geojson \
+            output/shahrud-city-qa.json
+          jq -e '
+            .counts.total > 0 and
+            .counts.roads > 0 and
+            .counts.missingGeometry == 0 and
+            .counts.invalidCoordinate == 0 and
+            .counts.emptyCoordinates == 0 and
+            .counts.unsupportedGeometry == 0
+          ' output/shahrud-city-qa.json >/dev/null
+
+      - name: Export separate map layers
+        run: |
+          set -euo pipefail
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.highway != null)]}' \
+            output/shahrud-city.geojson > output/shahrud-roads.geojson
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.building != null)]}' \
+            output/shahrud-city.geojson > output/shahrud-buildings.geojson
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.shop != null)]}' \
+            output/shahrud-city.geojson > output/shahrud-shops.geojson
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.amenity != null)]}' \
+            output/shahrud-city.geojson > output/shahrud-amenities.geojson
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.waterway != null)]}' \
+            output/shahrud-city.geojson > output/shahrud-waterways.geojson
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.leisure != null or .properties.landuse != null or .properties.natural != null)]}' \
+            output/shahrud-green-and-open-space.geojson
+
+      - name: Write dataset summary and OSM attribution
+        run: |
+          set -euo pipefail
+          jq -r '
+            "Total features: \(.counts.total)",
+            "Roads: \(.counts.roads)",
+            "Buildings: \(.counts.buildings)",
+            "Shops: \(.counts.shops)",
+            "Amenities: \(.counts.amenities)",
+            "Landuse: \(.counts.landuse)",
+            "Natural: \(.counts.natural)",
+            "Waterways: \(.counts.waterways)",
+            "Named features: \(.counts.named)",
+            "Duplicate IDs: \(.duplicateIdCount)",
+            "Geometry types: \(.geometryTypes)"
+          ' output/shahrud-city-qa.json > output/report.txt
+          printf '\n© OpenStreetMap contributors\n' >> output/report.txt
+          cat output/report.txt
+
+      - name: Upload Shahrud city dataset and QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-city-osm-data
+          path: |
+            output/shahrud-city.osm.pbf
+            output/shahrud-city.geojson
+            output/shahrud-city-qa.json
+            output/shahrud-city-extract-bbox.json
+            output/shahrud-city-boundary-candidate.geojson
+            output/shahrud-city-boundary-qa.json
+            output/shahrud-city-boundary.poly
+            output/shahrud-roads.geojson
+            output/shahrud-buildings.geojson
+            output/shahrud-shops.geojson
+            output/shahrud-amenities.geojson
+            output/shahrud-waterways.geojson
+            output/shahrud-green-and-open-space.geojson
+            output/geofabrik-fileinfo.txt
+            output/source.txt
+            output/report.txt
+          if-no-files-found: error
+          retention-days: 7
