@@ -96,23 +96,12 @@ jobs:
           cp input/shahrud-city-qa.json output/source-city-qa.json
           cp input/shahrud-city-extract-bbox.json output/extraction-envelope.json
 
-      - name: Convert GeoJSON collections to validated newline-delimited features
+      - name: Spatial extent QA and prepare vector layers
         run: |
           set -euo pipefail
-          mkdir -p ndjson
-          for pair in \
-            "roads:shahrud-roads.geojson" \
-            "buildings:shahrud-buildings.geojson" \
-            "osm_shops:shahrud-shops.geojson" \
-            "amenities:shahrud-amenities.geojson" \
-            "waterways:shahrud-waterways.geojson" \
-            "green_open:shahrud-green-and-open-space.geojson"; do
-            layer="${pair%%:*}"
-            file="${pair#*:}"
-            jq -c '.features[] | select(.geometry != null) | select(.geometry.coordinates != null) | del(.id)' "input/${file}" > "ndjson/${layer}.geojsonl"
-            test -s "ndjson/${layer}.geojsonl"
-            echo "${layer}: $(wc -l < "ndjson/${layer}.geojsonl") valid-geometry features"
-          done
+          python -m pip install --disable-pip-version-check shapely
+          python scripts/prepare-city-layers.py
+          python -m py_compile scripts/prepare-city-layers.py
 
       - name: Install Tippecanoe
         run: |
