@@ -121,7 +121,7 @@ const qa = {
   coordinateCount: coordinates.length,
   bounds,
   limitations: [
-    "Turf boolean-valid check is a library-level GeoJSON validity check, not a legal boundary verification or cadastral survey.",
+    "Turf boolean-valid and kinks checks are library-level GeoJSON geometry checks, not legal boundary verification or cadastral survey.",
     "OSM city-boundary candidate; not independently verified as a legal municipal or cadastral boundary.",
     "No inner rings were accepted by this build; the workflow fails if inner members are present."
   ]
