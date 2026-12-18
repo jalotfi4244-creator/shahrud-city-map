@@ -195,7 +195,7 @@ test("derives a buffered Osmium bbox without changing the source boundary", asyn
   assert.ok(bbox.bufferedBounds.south < bbox.boundaryBounds.south);
   assert.ok(bbox.bufferedBounds.east > bbox.boundaryBounds.east);
   assert.ok(bbox.bufferedBounds.north > bbox.boundaryBounds.north);
-  assert.match(bbox.osmiumBbox, /^\\d+\\.\\d+,-?\\d+\\.\\d+,\\d+\\.\\d+,-?\\d+\\.\\d+$/);
+  assert.match(bbox.osmiumBbox, /^\d+\.\d+,-?\d+\.\d+,\d+\.\d+,-?\d+\.\d+$/);
 });
 
 test("rejects an excessive extraction buffer", async () => {
