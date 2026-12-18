@@ -122,6 +122,26 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
+  // Explicitly mapped bridges receive a subtle deck-edge treatment.
+  mapInstance.addLayer({
+    id: "pilot-bridge-deck-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: {
+      "line-color": "#a79f91",
+      "line-width": ["+", roadPx, ["*", 1.2, metresToPixels]],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.9
+    }
+  });
+  mapInstance.addLayer({
+    id: "pilot-tunnel-centerline", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
+    paint: {
+      "line-color": "#e4dfd4",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.55, 19, 1.1],
+      "line-dasharray": [2, 2], "line-opacity": 0.82
+    }
+  });
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
@@ -274,6 +294,25 @@ function addCityLayers(mapInstance) {
         "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
         "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
       "line-width": roadPx }, 10);
+  mapInstance.addLayer({
+    id: "city-bridge-deck-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: {
+      "line-color": "#a79f91",
+      "line-width": ["+", roadPx, ["*", 1.2, metresToPixels]],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.9
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-tunnel-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
+    paint: {
+      "line-color": "#e4dfd4",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.55, 19, 1.1],
+      "line-dasharray": [2, 2], "line-opacity": 0.82
+    }
+  });
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasMappedSidewalk],
