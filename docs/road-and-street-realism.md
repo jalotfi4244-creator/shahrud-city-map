@@ -6,7 +6,9 @@ The city map renders road corridors as separate cartographic bands:
 - asphalt carriageway, scaled in ground metres at Shahrud's latitude;
 - mapped sidewalks only where OSM has an explicit sidewalk tag;
 - directional left/right sidewalks are offset to the tagged side;
-- curb edges around mapped sidewalks;
+- curb edges around mapped sidewalks (drawn above the asphalt so they remain visible);
+- bridge-deck edge accents only on explicitly tagged bridges;
+- dashed tunnel centerlines only on explicitly tagged tunnels;
 - dashed lane markings only where more than one lane is mapped;
 - individually mapped trees as canopy symbols.
 
@@ -15,7 +17,7 @@ Road width precedence:
 2. `lanes × 3.2 m` when lane count is mapped.
 3. A road-class cartographic estimate for display only.
 
-The third case is not a measured road width and must never be described as surveyed or exact. It is a visual fallback until authoritative width data or field measurements are available. Missing sidewalks and trees are not invented.
+The third case is not a measured road width and must never be described as surveyed or exact. Sidewalk/curb bands are layered after the asphalt stroke to avoid being hidden beneath it. It is a visual fallback until authoritative width data or field measurements are available. Missing sidewalks and trees are not invented.
 
 ## Current source-data audit
 
