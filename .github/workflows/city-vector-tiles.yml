@@ -155,3 +155,5 @@ jobs:
             output/NOTICE.txt
           if-no-files-found: error
           retention-days: 7
+
+# GeoJSON is normalized to one feature per line before Tippecanoe ingestion.
