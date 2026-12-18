@@ -28,3 +28,22 @@ test("citywide QA tiles are not silently promoted to production", () => {
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.coverage, "market-pilot-only");
 });
+
+test("city buildings use category-aware footprints and shared explicit height expression", () => {
+  assert.match(app, /"industrial", "#b8b2a7"/);
+  assert.match(app, /"apartments", "#c7b9a5"/);
+  assert.match(app, /const buildingHeight =/);
+  assert.match(app, /"fill-extrusion-height": buildingHeight/);
+  assert.match(app, /id: "city-buildings-2-5d"/);
+});
+
+test("building shadows are subtle, offset, and limited to explicit height data", () => {
+  const shadowStart = app.indexOf('id: "city-building-shadows"');
+  const shadowEnd = app.indexOf('id: "city-buildings-2-5d"', shadowStart);
+  const shadow = app.slice(shadowStart, shadowEnd);
+  assert.ok(shadowStart >= 0 && shadowEnd > shadowStart);
+  assert.match(shadow, /\["has", "height"\]/);
+  assert.match(shadow, /\["has", "building:levels"\]/);
+  assert.match(shadow, /"fill-extrusion-opacity": 0\.2/);
+  assert.match(shadow, /"fill-extrusion-translate": \[2, 3\]/);
+});
