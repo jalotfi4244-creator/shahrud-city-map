@@ -19,6 +19,9 @@ test("citywide archive stays disabled until production hosting is configured", (
   assert.equal(config.pilotPmtilesUrl, "");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.citywideBuild.layers.length, 5);
+  assert.equal(config.pilotBuild.status, "qa-artifact-only");
+  assert.equal(config.pilotBuild.shopFeatures, 0);
+  assert.equal(config.pilotBuild.invalidGeometryExcluded, 0);
 });
 
 test("city map contains only five public base layers and no OSM shops", () => {
