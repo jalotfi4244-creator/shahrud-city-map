@@ -1,7 +1,7 @@
 {
   "cityPmtilesUrl": "",
-  "pilotPmtilesUrl": "",
-  "coverage": "citywide-qa-artifact-only",
+  "pilotPmtilesUrl": "/data/shahrud-market-pilot.pmtiles",
+  "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
     "artifactRunId": 50323620074,
@@ -16,10 +16,10 @@
     ],
     "businessPolicy": "OSM shop features are excluded; administrators create, locate and approve every store."
   },
-  "note": "The previous pilot archive containing OSM shop POIs was removed. A clean replacement has passed extraction, geometry validation, and PMTiles build; it remains a QA artifact only until visual review and production hosting are ready. Store locations will be supplied only by administrator-approved records.",
+  "note": "The market pilot vector layer is published and contains no OSM shop features. Store locations will be supplied only by administrator-approved records. Full-city vector coverage remains a separate QA artifact until production hosting is ready.",
   "pilotBuild": {
-    "status": "qa-artifact-only",
-    "runId": 50325264774,
+    "status": "published-worker-asset",
+    "runId": 50325702528,
     "artifactId": 17239532133,
     "artifactZipBytes": 535199,
     "inputFeatures": 1207,
