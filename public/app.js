@@ -220,7 +220,55 @@ function addCityLayers(mapInstance) {
   layer("city-water-lines", "waterways", "line", line,
     { "line-color": "#6fa9bf", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1, 17, 3.5] }, 9);
   layer("city-buildings", "buildings", "fill", polygon,
-    { "fill-color": "#c8bda8", "fill-opacity": 0.76, "fill-outline-color": "#9c907d" }, 14);
+    {
+      "fill-color": [
+        "match", ["get", "building"],
+        "industrial", "#b8b2a7",
+        "commercial", "#c5b49b",
+        "retail", "#cbb89c",
+        "warehouse", "#b7ad9e",
+        "house", "#d0c2ac",
+        "apartments", "#c7b9a5",
+        "school", "#b9c0b1",
+        "hospital", "#b7c1bd",
+        "yes", "#c8bda8",
+        "#c8bda8"
+      ],
+      "fill-opacity": 0.82,
+      "fill-outline-color": "#958875"
+    }, 14);
+
+  // Use only explicit height or level tags; the same bounded expression drives
+  // both the soft offset shadow and the actual building extrusion.
+  const buildingHeight = [
+    "min", 60, [
+      "max", 3, [
+        "coalesce",
+        ["to-number", ["get", "height"]],
+        ["*", ["to-number", ["get", "building:levels"]], 3],
+        3
+      ]
+    ]
+  ];
+
+  // A subtle displaced volume creates depth without changing north-up bearing.
+  mapInstance.addLayer({
+    id: "city-building-shadows",
+    type: "fill-extrusion",
+    source,
+    "source-layer": "buildings",
+    minzoom: 15.5,
+    filter: ["all", polygon, ["any", ["has", "height"], ["has", "building:levels"]]],
+    paint: {
+      "fill-extrusion-color": "#665e52",
+      "fill-extrusion-height": buildingHeight,
+      "fill-extrusion-base": 0,
+      "fill-extrusion-opacity": 0.2,
+      "fill-extrusion-vertical-gradient": false,
+      "fill-extrusion-translate": [2, 3],
+      "fill-extrusion-translate-anchor": "viewport"
+    }
+  });
 
   // 2.5D building massing: extrude only footprints with explicit height/level data.
   // Footprints without reliable vertical attributes remain flat rather than inventing height.
@@ -239,16 +287,7 @@ function addCityLayers(mapInstance) {
         "yes", "#d0c3ad",
         "#cbbda7"
       ],
-      "fill-extrusion-height": [
-        "min", 60, [
-          "max", 3, [
-            "coalesce",
-            ["to-number", ["get", "height"]],
-            ["*", ["to-number", ["get", "building:levels"]], 3],
-            3
-          ]
-        ]
-      ],
+      "fill-extrusion-height": buildingHeight,
       "fill-extrusion-base": 0,
       "fill-extrusion-opacity": 0.96,
       "fill-extrusion-vertical-gradient": true
