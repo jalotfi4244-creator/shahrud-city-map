@@ -99,9 +99,9 @@ function addPilotStreetLayers(mapInstance) {
     }
   });
   mapInstance.addLayer({
-    id: "pilot-tunnel-portals", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    id: "pilot-tunnel-edge-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
-    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-opacity": 0.95 }
+    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.95 }
   });
   mapInstance.addLayer({
     id: "pilot-tunnel-centerline", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
@@ -228,9 +228,9 @@ function addCityLayers(mapInstance) {
     }
   });
   mapInstance.addLayer({
-    id: "city-tunnel-portals", type: "line", source, "source-layer": "roads", minzoom: 14,
+    id: "city-tunnel-edge-casing", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
-    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-opacity": 0.95 }
+    paint: { "line-color": "#393e3d", "line-width": ["+", roadPx, ["*", 1.5, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.95 }
   });
   mapInstance.addLayer({
     id: "city-tunnel-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
