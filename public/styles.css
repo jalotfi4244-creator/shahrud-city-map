@@ -36,3 +36,8 @@ footer { border-top:1px solid var(--line); padding:18px 20px; text-align:center;
 footer span { margin-right:8px; color:#9b8353; } button { cursor:pointer; }
 button:focus-visible,input:focus-visible { outline:2px solid #b18b4a; outline-offset:2px; }
 @media (max-width:520px) { main { padding-top:22px; } .map-canvas { height:62vh; min-height:390px; } .topbar { height:64px; } }
+
+/* MapLibre controls use the existing compact map palette. */
+.maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; }
+.maplibregl-ctrl-group button { width: 32px; height: 32px; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
