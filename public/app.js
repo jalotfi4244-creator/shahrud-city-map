@@ -92,16 +92,20 @@ function addCityLayers(mapInstance) {
       ],
       "fill-extrusion-height": [
         "coalesce",
-        ["to-number", ["get", "height"]],
-        ["*", ["to-number", ["get", "building:levels"], 1], 3]
+        ["min", 60, ["max", 3, [
+          "coalesce",
+          ["to-number", ["get", "height"]],
+          ["*", ["to-number", ["get", "building:levels"], 1], 3],
+          3
+        ]]]
       ],
       "fill-extrusion-base": 0,
       "fill-extrusion-opacity": 0.96,
       "fill-extrusion-vertical-gradient": true
     }
   });
-  layer("city-building-roof-edges", "buildings", "line", polygon,
-    { "line-color": "#8f806b", "line-width": 0.8, "line-opacity": 0.7 }, 15.5);
+  layer("city-building-footprint-edges", "buildings", "line", polygon,
+    { "line-color": "#8f806b", "line-width": 0.65, "line-opacity": 0.48 }, 15.5);
   layer("city-building-points", "buildings", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.4, 19, 3.2], "circle-color": "#b9aa91", "circle-stroke-color": "#8f826e", "circle-stroke-width": 0.6 }, 16);
   layer("city-amenity-polygons", "amenities", "fill", polygon,
@@ -145,11 +149,17 @@ async function initMap() {
         center: [54.965, 36.4195],
         zoom: isCityMap ? 12.5 : 14,
         // North-up is preserved; pitch adds depth without rotating the map.
-        pitch: isCityMap ? 48 : 28,
+        pitch: isCityMap ? 52 : 32,
         bearing: 0,
         maxPitch: 55,
         style: {
           version: 8,
+          light: {
+            anchor: "viewport",
+            color: "#fff4df",
+            intensity: 0.38,
+            position: [1.35, 90, 38]
+          },
           sources: {
             [vectorSource]: { type: "vector", url: "pmtiles://" + selectedUrl, attribution: "© OpenStreetMap contributors" }
           },
