@@ -91,11 +91,10 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
-pilot
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
   mapInstance.addLayer({
@@ -267,11 +266,10 @@ function addCityLayers(mapInstance) {
         "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
         "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
       "line-width": roadPx }, 10);
-city
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
   mapInstance.addLayer({
