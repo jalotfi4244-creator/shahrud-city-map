@@ -23,6 +23,10 @@ The full-city OSM extraction workflow completed and produced 8,612 GeoJSON featu
 
 The first extraction-envelope diagnostic found 820 features containing at least one coordinate outside the buffered extraction envelope (3,031 coordinates in total). The sample list begins with untagged point features, consistent with complete-way/relation member retention during smart extraction, but the current report does not yet prove the cause or quantify the out-of-envelope counts by geometry type. This output is therefore a source dataset for further QA, not an approved display dataset. Do not treat the buffered extraction envelope as the legal city boundary, and do not clip source geometry blindly: roads and multipolygon relations may legitimately cross the envelope. A geometry-aware display clipping/selection stage and a separate review of relation completeness are required before production map publication.
 
+## Spatial QA diagnostic semantics
+
+The extraction-envelope QA is a conservative bounding-box diagnostic, not a geometry intersection or clipping operation. It reports whether a feature has any vertices outside the envelope, then compares that feature's bounding box with the envelope. A bounding-box overlap does not prove that the actual geometry intersects the envelope; a disjoint bounding box is strong evidence that the feature is wholly outside. These diagnostics are used to prioritize review only. They do not authorize clipping, dropping, or publishing source geometries.
+
 ## Progressive Web App shell
 
 The app now includes a web-app manifest, installable app metadata, a service worker, and an offline fallback page. The service worker caches only same-origin application-shell files; it deliberately does not cache OpenStreetMap raster tiles or API responses. The interface shell can reopen offline after its first successful load, but the live base map, search and location data still require a network connection. This is not an offline map package.
