@@ -1,5 +1,13 @@
 const statusEl = document.querySelector("#service-status");
 const notice = document.querySelector("#notice");
+const noticeTitle = notice.querySelector("strong");
+const noticeText = notice.querySelector("p");
+let map;
+
+function showNotice(title, message) {
+  noticeTitle.textContent = title;
+  noticeText.textContent = message;
+}
 
 async function checkService() {
   try {
@@ -12,42 +20,53 @@ async function checkService() {
   }
 }
 
+function initMap() {
+  if (!window.L) {
+    showNotice("نقشه بارگذاری نشد", "کتابخانه نقشه از شبکه دریافت نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.");
+    return;
+  }
+  map = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([36.4195, 54.965], 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenStreetMap contributors"
+  }).addTo(map);
+  setTimeout(() => map.invalidateSize(), 150);
+}
+
 document.querySelector("#search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const query = document.querySelector("#search-input").value.trim();
   if (!query) return;
-  notice.querySelector("strong").textContent = "جستجو";
-  notice.querySelector("p").textContent =
-    "جستجوی «" + query + "» پس از اتصال فهرست مکان‌ها و داده‌های واقعی نقشه فعال می‌شود.";
+  showNotice("جست‌وجوی مکان", "جست‌وجوی نام «" + query + "» هنوز به فهرست مکان‌ها متصل نشده است؛ در مرحلهٔ جست‌وجو پیاده‌سازی می‌شود.");
 });
 
 document.querySelectorAll(".category").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".category").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
-    notice.querySelector("strong").textContent = "فیلتر دسته‌بندی";
-    notice.querySelector("p").textContent =
-      "فیلتر مکان‌های این دسته پس از ورود داده‌های تأییدشده فعال خواهد شد.";
+    showNotice("فیلتر دسته‌بندی", "فیلتر «" + button.textContent.trim() + "» پس از آماده‌شدن داده‌های تأییدشدهٔ فروشگاه‌ها و مکان‌ها فعال می‌شود.");
   });
 });
 
 document.querySelector("#locate-button").addEventListener("click", () => {
   if (!("geolocation" in navigator)) {
-    notice.querySelector("p").textContent = "موقعیت‌یابی در این مرورگر در دسترس نیست.";
+    showNotice("موقعیت‌یابی در دسترس نیست", "این مرورگر امکان دریافت موقعیت را فراهم نمی‌کند.");
     return;
   }
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
-      notice.querySelector("strong").textContent = "موقعیت دریافت شد";
-      notice.querySelector("p").textContent =
-        "مختصات فعلی: " + coords.latitude.toFixed(5) + ", " + coords.longitude.toFixed(5) +
-        " — پس از اتصال نقشه، موقعیت روی آن نمایش داده می‌شود.";
+      if (map) {
+        map.flyTo([coords.latitude, coords.longitude], 16, { duration: 1.2 });
+        L.circleMarker([coords.latitude, coords.longitude], {
+          radius: 8, color: "#ffffff", weight: 3, fillColor: "#2675d8", fillOpacity: 1
+        }).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();
+      }
+      showNotice("موقعیت دریافت شد", "نقشه به موقعیت فعلی منتقل شد. موقعیت شما در سرور ذخیره نمی‌شود.");
     },
-    () => {
-      notice.querySelector("p").textContent = "دسترسی به موقعیت داده نشد یا امکان دریافت آن وجود ندارد.";
-    },
+    () => showNotice("موقعیت دریافت نشد", "اجازهٔ دسترسی به موقعیت را بررسی کن و دوباره تلاش کن."),
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
   );
 });
 
+initMap();
 checkService();
