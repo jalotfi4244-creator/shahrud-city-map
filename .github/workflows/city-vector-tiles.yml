@@ -96,6 +96,24 @@ jobs:
           cp input/shahrud-city-qa.json output/source-city-qa.json
           cp input/shahrud-city-extract-bbox.json output/extraction-envelope.json
 
+      - name: Convert GeoJSON collections to validated newline-delimited features
+        run: |
+          set -euo pipefail
+          mkdir -p ndjson
+          for pair in \
+            "roads:shahrud-roads.geojson" \
+            "buildings:shahrud-buildings.geojson" \
+            "osm_shops:shahrud-shops.geojson" \
+            "amenities:shahrud-amenities.geojson" \
+            "waterways:shahrud-waterways.geojson" \
+            "green_open:shahrud-green-and-open-space.geojson"; do
+            layer="${pair%%:*}"
+            file="${pair#*:}"
+            jq -c '.features[] | select(.geometry != null) | select(.geometry.coordinates != null)' "input/${file}" > "ndjson/${layer}.geojsonl"
+            test -s "ndjson/${layer}.geojsonl"
+            echo "${layer}: $(wc -l < "ndjson/${layer}.geojsonl") valid-geometry features"
+          done
+
       - name: Install Tippecanoe
         run: |
           sudo apt-get update
@@ -113,12 +131,12 @@ jobs:
             --drop-densest-as-needed \
             --extend-zooms-if-still-dropping \
             --read-parallel \
-            -L roads:input/shahrud-roads.geojson \
-            -L buildings:input/shahrud-buildings.geojson \
-            -L osm_shops:input/shahrud-shops.geojson \
-            -L amenities:input/shahrud-amenities.geojson \
-            -L waterways:input/shahrud-waterways.geojson \
-            -L green_open:input/shahrud-green-and-open-space.geojson
+            -L roads:ndjson/roads.geojsonl \
+            -L buildings:ndjson/buildings.geojsonl \
+            -L osm_shops:ndjson/osm_shops.geojsonl \
+            -L amenities:ndjson/amenities.geojsonl \
+            -L waterways:ndjson/waterways.geojsonl \
+            -L green_open:ndjson/green_open.geojsonl
           test -s output/shahrud-city-multilayer.pmtiles
           stat -c 'Citywide PMTiles size: %s bytes' output/shahrud-city-multilayer.pmtiles
           printf 'Derived from OpenStreetMap data. © OpenStreetMap contributors.\\n' > output/NOTICE.txt
