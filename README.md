@@ -2,24 +2,54 @@
 
 A mobile-first Persian (RTL) city map and local-commerce application for Shahrud.
 
-## Current stage
+## Current deployed stage
 
-This repository contains the initial Cloudflare Worker and static application shell.
-
-Implemented:
-- Cloudflare Worker entry point
-- `/api/health` health endpoint
-- Persian RTL mobile-first interface
-- Initial search, category and geolocation interactions
-- Build-time file validation
+- Cloudflare Worker and static application are deployed.
+- The web app displays an interactive Leaflet map using the standard OpenStreetMap raster tile service.
+- Map pan, zoom and browser geolocation are enabled.
+- OpenStreetMap attribution is visible on the map.
 
 Not implemented yet:
-- Real OpenStreetMap extracts for Shahrud
-- GIS database or tile generation
-- MapLibre map renderer and published vector tiles
+- A locally processed Shahrud vector dataset
+- Dedicated vector tiles / PMTiles and the final 2.5D map style
+- Persian place/street search
 - Store, product, merchant and moderation APIs
 
-The current map panel is explicitly a placeholder. It must not be presented as real geographic data.
+The live OSM raster layer is a temporary base-map preview. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package.
+
+## Pilot geographic extraction
+
+A small pilot query is saved at:
+
+`data/queries/shahrud-market-pilot.ql`
+
+It uses this temporary bounding box (south, west, north, east):
+
+- South: 36.415
+- West: 54.955
+- North: 36.430
+- East: 54.975
+
+This is a test area around the previously selected central-market reference point. It is **not** the official city boundary or a verified market boundary.
+
+### Run the pilot query
+
+1. Open [Overpass Turbo](https://overpass-turbo.eu/) in a browser.
+2. Copy the complete contents of `data/queries/shahrud-market-pilot.ql` into the query editor.
+3. Run the query once. Avoid repeated or parallel requests.
+4. Use Export → GeoJSON and save the result for review.
+5. Keep the original export unchanged. Any cleaned or simplified geometry must be stored as a separate derived dataset.
+
+Public Overpass servers are shared community infrastructure. Use them for a one-off small pilot only; do not make the production website depend on a public Overpass instance. For larger city-wide extraction, prefer a regional OSM extract and process it separately. See the [Overpass API guidance](https://wiki.openstreetmap.org/wiki/Overpass_API).
+
+## Data integrity rules
+
+- Preserve OSM element type and ID, tags, and source timestamp where available.
+- Do not infer missing buildings or road alignments.
+- Do not treat geometric crossings as connected road junctions without checking OSM topology, bridge, tunnel and layer tags.
+- Keep source geometry separate from display-simplified geometry.
+- Record the source date and extraction extent for every dataset.
+- OSM-derived published data must retain attribution and comply with the ODbL.
 
 ## Development
 
@@ -33,14 +63,6 @@ npm run dev
 
 ## Deploy
 
-After reviewing the Cloudflare account and Worker configuration:
-
 ```sh
 npm run deploy
 ```
-
-## Data and attribution
-
-The planned base geographic source is OpenStreetMap. Published OSM-derived data must retain the required OpenStreetMap attribution and comply with the ODbL.
-
-No geographic dataset is included in this initial commit.
