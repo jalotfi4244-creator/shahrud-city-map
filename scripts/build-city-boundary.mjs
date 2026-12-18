@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
 import booleanValid from "@turf/boolean-valid";
+import kinks from "@turf/kinks";
 
 const input = process.argv[2] ?? "output/shahrud-city-relation-detail.json";
 const geojsonPath = process.argv[3] ?? "output/shahrud-city-boundary-candidate.geojson";
@@ -93,6 +94,8 @@ const collection = {
   features: [feature]
 };
 const turfValidity = booleanValid(feature);
+const selfIntersectionCount = kinks(feature).features.length;
+const geometryTopologyValid = turfValidity && selfIntersectionCount === 0;
 const coordinates = rings.flat();
 const bounds = coordinates.reduce((result, point) => ({
   minLon: Math.min(result.minLon, point[0]),
@@ -113,6 +116,8 @@ const qa = {
   allOuterSegmentsConnectedIntoClosedRings: true,
   allRingsClosed: rings.every((ring) => positionKey(ring[0]) === positionKey(ring.at(-1))),
   turfBooleanValid: turfValidity,
+  selfIntersectionCount,
+  geometryTopologyValid,
   coordinateCount: coordinates.length,
   bounds,
   limitations: [
