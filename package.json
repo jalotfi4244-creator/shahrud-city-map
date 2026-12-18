@@ -10,7 +10,7 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0",
+    "wrangler": "^4.69.0",
     "@turf/boolean-valid": "^7.2.0",
     "@turf/kinks": "^7.2.0"
   }
