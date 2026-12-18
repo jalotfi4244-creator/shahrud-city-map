@@ -154,6 +154,7 @@ jobs:
             output/shahrud-city-relation-detail.json \
             output/shahrud-city-boundary-candidate.geojson \
             output/shahrud-city-boundary-qa.json
+            output/shahrud-city-boundary.poly
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
           jq -e '.allOuterSegmentsConnectedIntoClosedRings == true and .allRingsClosed == true and .turfBooleanValid == true and .selfIntersectionCount == 0 and .geometryTopologyValid == true' \
@@ -172,6 +173,18 @@ jobs:
           jq -e '.type == "FeatureCollection" and (.features | length == 1)' \
             output/shahrud-city-boundary-candidate.geojson >/dev/null
           jq -e '.turfBooleanValid == true and .selfIntersectionCount == 0 and .geometryTopologyValid == true' output/shahrud-city-boundary-qa.json >/dev/null
+
+      - name: Convert validated boundary to Osmium polygon format
+        if: hashFiles('output/shahrud-city-boundary-candidate.geojson') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/geojson-to-osmium-poly.mjs
+          node scripts/geojson-to-osmium-poly.mjs \
+            output/shahrud-city-boundary-candidate.geojson \
+            output/shahrud-city-boundary.poly
+          test -s output/shahrud-city-boundary.poly
+          tail -n 2 output/shahrud-city-boundary.poly
 
       - name: Summarize whichever boundary data source succeeded
         shell: bash
