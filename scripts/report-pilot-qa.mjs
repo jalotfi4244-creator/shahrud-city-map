@@ -41,6 +41,7 @@ const extentQA = {
   envelope,
   outsideCoordinateCount: 0,
   featuresWithOutsideCoordinates: 0,
+  outsideFeatureCount: 0,
   featuresIntersectingEnvelopeWithOutsideCoordinates: 0,
   featuresWhollyOutsideEnvelope: 0,
   untaggedDependencyPointsOutside: 0,
@@ -127,6 +128,7 @@ for (const feature of features) {
   });
   if (featureOutsideEnvelope && envelope) {
     extentQA.featuresWithOutsideCoordinates++;
+    extentQA.outsideFeatureCount++;
     const hasValidBounds = Number.isFinite(geometryBounds.west);
     const intersectsEnvelope = hasValidBounds &&
       geometryBounds.east >= envelope.west &&
