@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/boundary-candidates.yml'
+      - '.github/workflows/city-data-extract.yml'
       - 'data/queries/shahrud-admin-boundary-candidates.ql'
       - 'data/queries/shahrud-city-relation-detail.ql'
       - 'scripts/build-city-boundary.mjs'

@@ -1,18 +1,9 @@
 name: Extract Shahrud city OSM data
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/city-data-extract.yml'
-      - 'scripts/derive-osmium-bbox.mjs'
-      - 'scripts/geojson-to-osmium-poly.mjs'
-      - 'scripts/report-pilot-qa.mjs'
-      - 'test/build-city-boundary.test.mjs'
-      - 'test/report-pilot-qa.test.mjs'
-      - 'tests/city-map-layers.test.mjs'
-      - 'tests/extract-pilot-from-city.test.mjs'
-      - 'package.json'
+  workflow_run:
+    workflows: ["Fetch Shahrud boundary candidates from Overpass"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +16,7 @@ concurrency:
 
 jobs:
   extract-city:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,12 +48,23 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "${API}/actions/artifacts?per_page=100")
-          MATCH=$(printf '%s' "${ARTIFACTS}" | jq -c '
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
+            EXPECTED_RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUNS=$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${API}/actions/workflows/459228082/runs?status=success&branch=main&per_page=1")
+            EXPECTED_RUN_ID=$(printf '%s' "${RUNS}" | jq -r '.workflow_runs[0].id // empty')
+          fi
+          test -n "${EXPECTED_RUN_ID}"
+          MATCH=$(printf '%s' "${ARTIFACTS}" | jq -c --argjson run_id "${EXPECTED_RUN_ID}" '
             [.artifacts[]
               | select(.name == "shahrud-boundary-candidates")
               | select(.expired == false)
-              | select(.size_in_bytes > 10000)]
-            | sort_by(.created_at) | reverse | first // empty
+              | select(.size_in_bytes > 10000)
+              | select(.workflow_run.id == $run_id)]
+            | first // empty
           ')
           test -n "${MATCH}"
           ARTIFACT_ID=$(printf '%s' "${MATCH}" | jq -r '.id')
