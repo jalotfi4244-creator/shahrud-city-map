@@ -37,7 +37,9 @@ jobs:
           node-version: 22
 
       - name: Install geometry and QA dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          python -m pip install --disable-pip-version-check shapely
 
       - name: Run geometry regression tests
         run: npm test
