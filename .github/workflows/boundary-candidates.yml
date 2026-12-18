@@ -136,7 +136,7 @@ jobs:
             https://download.geofabrik.de/asia/iran-latest.osm.pbf \
             --output iran-latest.osm.pbf
           osmium fileinfo -e iran-latest.osm.pbf
-          osmium getid --recursive iran-latest.osm.pbf r11506311 \
+          osmium getid -r iran-latest.osm.pbf r11506311 \
             --output output/shahrud-city-relation.osm.pbf
           osmium check-refs output/shahrud-city-relation.osm.pbf
           osmium export --add-unique-id=type_id \
