@@ -64,3 +64,15 @@ test("pilot surface material tags affect the asphalt and paving appearance", () 
   assert.match(app, /"asphalt", "#555a58"/);
   assert.match(app, /"paving_stones", "#aaa394"/);
 });
+
+test("crossing markings are limited to explicitly mapped crossing paths", () => {
+  assert.match(app, /\["==", \["get", "footway"\], "crossing"\]/);
+  assert.doesNotMatch(app, /\["has", "crossing"\]/);
+});
+
+test("citywide roads use mapped surface materials before highway-class fallback", () => {
+  const cityRoadStyle = app.slice(app.indexOf('layer("city-roads"'), app.indexOf('layer("city-amenities"'));
+  assert.match(cityRoadStyle, /\["get", "surface"\]/);
+  assert.match(cityRoadStyle, /"asphalt", "#555a58"/);
+  assert.match(cityRoadStyle, /"gravel", "#b9ad96"/);
+});
