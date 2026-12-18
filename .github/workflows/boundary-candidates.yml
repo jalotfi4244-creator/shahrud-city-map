@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/boundary-candidates.yml'
       - 'data/queries/shahrud-admin-boundary-candidates.ql'
+      - 'data/queries/shahrud-city-relation-detail.ql'
   workflow_dispatch:
 
 permissions:
@@ -60,6 +61,42 @@ jobs:
           done
           if [ "${SUCCESS}" -ne 1 ]; then
             echo "All configured Overpass endpoints failed validation."
+            exit 1
+          fi
+
+      - name: Fetch complete Shahrud city relation members and geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          QUERY=data/queries/shahrud-city-relation-detail.ql
+          ENDPOINTS=(
+            "https://overpass.kumi.systems/api/interpreter"
+            "https://overpass.nchc.org.tw/api/interpreter"
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+            "https://overpass-api.de/api/interpreter"
+            "https://overpass.private.coffee/api/interpreter"
+          )
+          SUCCESS=0
+          for ENDPOINT in "${ENDPOINTS[@]}"; do
+            echo "Trying full relation query at ${ENDPOINT}"
+            if curl --silent --show-error --fail --location --retry 1 --retry-delay 4 --max-time 240 \
+              --user-agent 'ShahrudCityMap/0.1 (+https://github.com/jalotfi4244-creator/shahrud-city-map)' \
+              --header 'Accept: application/json' \
+              --header 'Content-Type: application/x-www-form-urlencoded' \
+              --data-urlencode "data@${QUERY}" "${ENDPOINT}" \
+              --output output/relation-response.tmp; then
+              if jq -e '.elements | type == "array" and length > 0' output/relation-response.tmp >/dev/null 2>&1; then
+                mv output/relation-response.tmp output/shahrud-city-relation-detail.json
+                printf 'Full relation geometry endpoint: %s\\n' "${ENDPOINT}" >> output/source.txt
+                SUCCESS=1
+                break
+              fi
+              echo "Response was not a non-empty Overpass JSON result."
+              head -c 500 output/relation-response.tmp || true
+            fi
+          done
+          if [ "${SUCCESS}" -ne 1 ]; then
+            echo "Could not retrieve full city relation geometry."
             exit 1
           fi
 
