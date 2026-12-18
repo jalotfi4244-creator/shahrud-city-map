@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: shahrud-pilot-extract
+  group: shahrud-pilot-extract-qa-v2
   cancel-in-progress: false
 
 jobs:
