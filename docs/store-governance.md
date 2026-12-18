@@ -62,4 +62,4 @@ Store data is a separate application layer and must not be baked into the OSM PM
 
 ## Current implementation boundary
 
-This document defines the governance and target data contract only. The repository currently has a static Worker foundation and does not yet have a configured database, administrator authentication, or store CRUD API. Do not claim that store management is implemented until persistent storage, admin authorization, audit logging, and public approved-only filtering are all in place.
+This document defines the governance and target data contract. A D1-compatible SQL migration is present at database/migrations/0001_store_admin.sql, but it has not been applied to a database. The repository still has a static Worker foundation and does not yet have a configured database, administrator authentication, or store CRUD API. Do not claim that store management is implemented until persistent storage, admin authorization, audit logging, and public approved-only filtering are all in place.
