@@ -115,12 +115,12 @@ function addPilotStreetLayers(mapInstance) {
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
+    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
@@ -244,12 +244,12 @@ function addCityLayers(mapInstance) {
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
+    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
