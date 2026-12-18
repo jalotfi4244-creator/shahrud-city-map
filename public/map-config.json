@@ -16,5 +16,15 @@
     ],
     "businessPolicy": "OSM shop features are excluded; administrators create, locate and approve every store."
   },
-  "note": "The previous pilot archive is disabled because it contained OSM shop POIs. A refreshed pilot archive without shop features must pass QA before it is re-enabled. Store locations will be supplied only by administrator-approved records."
+  "note": "The previous pilot archive containing OSM shop POIs was removed. A clean replacement has passed extraction, geometry validation, and PMTiles build; it remains a QA artifact only until visual review and production hosting are ready. Store locations will be supplied only by administrator-approved records.",
+  "pilotBuild": {
+    "status": "qa-artifact-only",
+    "runId": 50325264774,
+    "artifactId": 17239532133,
+    "artifactZipBytes": 535199,
+    "inputFeatures": 1207,
+    "validFeatures": 1207,
+    "shopFeatures": 0,
+    "invalidGeometryExcluded": 0
+  }
 }
