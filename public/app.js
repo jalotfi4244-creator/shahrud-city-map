@@ -60,7 +60,10 @@ function addPilotStreetLayers(mapInstance) {
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
-  const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const bothSidewalks = ["any",
+    ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
+    ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
+  ];
   const sidewalkOnSide = (side) => ["in",
     ["coalesce", ["get", "sidewalk:" + side],
       ["case", ["==", ["get", "sidewalk"], side], side, null]],
@@ -208,7 +211,10 @@ function addCityLayers(mapInstance) {
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
-  const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const hasBothSidewalks = ["any",
+    ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
+    ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
+  ];
   const sidewalkOnSide = (side) => ["in",
     ["coalesce", ["get", "sidewalk:" + side],
       ["case", ["==", ["get", "sidewalk"], side], side, null]],
