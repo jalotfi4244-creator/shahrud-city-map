@@ -92,3 +92,12 @@ test("broad city sidewalks and curb bands are painted above city roads", () => {
   assert.ok(sidewalks > roads);
   assert.ok(curbs > roads);
 });
+
+test("mapped bridges and tunnels receive distinct street treatments", () => {
+  assert.match(app, /id: "pilot-bridge-deck-edges"/);
+  assert.match(app, /id: "city-bridge-deck-edges"/);
+  assert.match(app, /id: "pilot-tunnel-centerline"/);
+  assert.match(app, /id: "city-tunnel-centerline"/);
+  assert.match(app, /\["has", "bridge"\]/);
+  assert.match(app, /\["has", "tunnel"\]/);
+});
