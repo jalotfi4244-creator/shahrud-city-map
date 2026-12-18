@@ -9,6 +9,7 @@ on:
       - 'scripts/geojson-to-osmium-poly.mjs'
       - 'scripts/report-pilot-qa.mjs'
       - 'test/build-city-boundary.test.mjs'
+      - 'test/report-pilot-qa.test.mjs'
       - 'package.json'
   workflow_dispatch:
 
