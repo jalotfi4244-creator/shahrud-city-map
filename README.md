@@ -6,7 +6,7 @@ A mobile-first Persian (RTL) city map and local-commerce application for Shahrud
 
 - Cloudflare Worker and static application are deployed.
 - The web app has a MapLibre + PMTiles vector-overlay path, with Leaflet as a fallback. Third-party OSM raster tiles are not used as a background, so unmanaged OSM shop labels cannot leak into the map.
-- The previous market-area PMTiles archive was disabled because it contained OSM shop POIs. A replacement archive is being rebuilt without shop features; until that passes QA, the pilot overlay remains disabled.
+- The old pilot archive containing OSM shop POIs was removed. A clean replacement is published at `/data/shahrud-market-pilot.pmtiles`; its QA confirms 1,207 valid features and zero shop POIs. The live map still covers only the small market pilot, not all of Shahrud.
 - Map pan, zoom and browser geolocation are enabled.
 - OpenStreetMap attribution is retained.
 
@@ -16,7 +16,7 @@ Not implemented yet:
 - Persian place/street search
 - Store, product, merchant and moderation APIs
 
-The map canvas uses a neutral background until a clean vector archive is available. The PMTiles endpoint currently serves only the previous small pilot archive; it is not assumed to be suitable for the full citywide archive.
+The Worker currently serves the clean market-pilot PMTiles archive through its byte-range endpoint. That small-file implementation is suitable only for the pilot; the full-city archive remains a separate QA artifact pending visual review and production object storage.
 
 ## Full-city extraction: spatial QA status (2026-12-18)
 
@@ -34,13 +34,13 @@ The extraction-envelope QA is a conservative bounding-box diagnostic, not a geom
 
 ## Citywide multi-layer vector-tile QA build — 18 December 2026
 
-The earlier successful citywide QA build [run 50322900492](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50322900492) produced a six-layer archive including OSM shop points. That archive is now superseded and must not be used for deployment. The revised pipeline removes shop extraction and generates only five base layers: `roads`, `buildings`, `amenities`, `waterways`, and `green_open`. A fresh build is required before visual review or deployment.
+The latest five-layer citywide QA build is [run 50325748305](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305), artifact [shahrud-city-multilayer-pmtiles](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305/artifacts/17240310531), ZIP size 5,542,045 bytes. It contains only `roads`, `buildings`, `amenities`, `waterways`, and `green_open`; no OSM shop layer is generated. The previous six-layer archive containing OSM shop points is superseded and must not be used.
 
-**This is a QA artifact only. It is not deployed to the public Worker.** The live map remains the market-area pilot because the citywide archive still needs binary metadata/tile inspection, browser visual review, and a suitable object-storage origin. Do not set `cityPmtilesUrl` to a nonexistent production URL or commit this archive to Worker static assets as a shortcut. Cloudflare R2 was not enabled at the time of this build.
+**This is a QA artifact only and is not deployed to the public Worker.** The live map remains the clean market-area pilot. The citywide archive still needs binary metadata/tile inspection, browser visual review, and a suitable object-storage origin. Do not set `cityPmtilesUrl` to a nonexistent production URL or commit the full-city archive to Worker static assets as a shortcut. Cloudflare R2 is not enabled.
 
 ## Store-location governance\n\nStore locations are not imported, inferred, extracted or displayed from OpenStreetMap. OSM shop features are excluded from the city extraction and PMTiles build. Every store must be created or entered by an administrator, assigned its verified map location by an administrator, and approved before it becomes visible. Merchant-submitted information may enter a pending-review queue later, but it does not appear publicly until admin approval. The future store layer is a separate application dataset, not part of the OSM base-map archive.\n\n## Pilot vector-tile prototype
 
-A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, converts the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. The previous 568,344-byte archive was committed under `public/data/` and served by the Cloudflare Worker at `/data/shahrud-market-pilot.pmtiles`; it is now disabled because it included OSM shop POIs. A clean replacement will be rebuilt from the revised extraction that excludes `shop` tags. The Worker implements byte-range responses required by PMTiles; six automated tests cover range, suffix-range, full-file, invalid-range, HEAD and unsupported-method behavior. The Worker deployment for commit `694aef30a9f055eafe6b9ad8bdad295aa324a253` completed successfully on 2026-12-18 (version `feac6c9c-6c13-4d41-b2f6-1c42faf097c4`). Browser-side visual rendering has not yet been independently verified. This is still only a market-area pilot, not citywide coverage or approved production GIS data.
+A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, converts the latest successful pilot GeoJSON artifact into PMTiles using Tippecanoe. It consumes the existing full-city OSM artifact rather than downloading the Iran PBF again. The clean pilot extraction is [run 50325164747](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325164747), artifact ID `17239213870`: 1,207 features, 1,019 roads, 46 buildings, 97 amenities, zero shops, zero invalid coordinates, zero empty coordinate arrays, and zero duplicate IDs. The normalized tile build [run 50325264774](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325264774) produced a 548 KB PMTiles archive; geometry preparation retained all 1,207 features, excluded zero shop features and zero invalid geometries. The published clean asset is `public/data/shahrud-market-pilot.pmtiles`, served at `/data/shahrud-market-pilot.pmtiles`. A later build [run 50325851233](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325851233) also completed successfully as a QA artifact. The latest repository change keeps future pilot builds as QA artifacts until reviewed; it does not automatically publish future outputs. The Worker implements byte-range responses required by PMTiles. Browser-side visual rendering of the newly cleaned archive still needs a fresh manual check. This is only a market-area pilot, not citywide coverage or approved production GIS data.
 
 Pilot extraction run: [50312784861](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50312784861). The source artifact is retained for seven days.
 
@@ -71,19 +71,11 @@ The pilot extraction uses this temporary bounding box (south, west, north, east)
 
 This is a test area around the previously selected central-market reference point. It is **not** the official city boundary or a verified market boundary. Osmium's `complete_ways` strategy may include full ways extending beyond the requested box, so the resulting GeoJSON bounds can be larger than the requested extraction box.
 
-### Pilot QA result — 18 December 2026
+### Latest clean pilot QA result — 18 December 2026
 
-The GitHub Actions extraction completed successfully. The archived output contains the GeoJSON, a short report and a structured QA report:
+The latest extraction [run 50325164747](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325164747) completed successfully from the existing full-city OSM artifact. Its report contains 1,207 features: 1,019 roads, 46 buildings, 97 amenities, 8 landuse features, 5 natural features, zero waterways and **zero shop POIs**. Geometry types are 100 Points, 1,053 LineStrings and 54 MultiPolygons. Structural QA reports zero missing geometries, unsupported geometry types, invalid coordinates, empty coordinate arrays, short lines, short polygon rings, unclosed polygon rings or duplicate IDs.
 
-[Open successful extraction run](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50301349055)
-
-- 1,250 total features: 1,019 with `highway`, 48 with `building`, 43 with `shop`, and 97 with `amenity` tags.
-- Geometry types: 141 Points, 1,054 LineStrings and 55 MultiPolygons.
-- 698 features have a `name`, `name:fa` or `name:en` value.
-- The structural checks found zero missing geometries, unsupported geometry types, invalid coordinate values, empty coordinate arrays, short lines, short polygon rings, unclosed polygon rings or duplicate IDs.
-- The exported coordinate bounds are 54.9500678–54.9787295 longitude and 36.4102314–36.4417316 latitude. These bounds extend beyond the requested box because complete ways are retained.
-
-This is **structural GeoJSON QA only**. It does not validate polygon self-intersections, road-network connectivity, the correctness of street placement, completeness of OSM coverage or the legal city boundary. The 48 mapped buildings are not sufficient evidence of complete building coverage; do not fabricate missing footprints.
+The tile-preparation QA retained all 1,207 features, excluded zero shop features and zero invalid geometries. The PMTiles build completed successfully in [run 50325264774](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325264774), artifact ID `17239532133`. The current published pilot asset is the shop-free version. The older pilot extraction with 43 OSM shop features is superseded and must not be used.
 
 ### Shahrud city-relation geometry review — 18 December 2026
 
