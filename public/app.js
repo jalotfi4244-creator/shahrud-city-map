@@ -62,8 +62,9 @@ function addPilotStreetLayers(mapInstance) {
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
   const sidewalkOnSide = (side) => ["in",
-    ["coalesce", ["get", "sidewalk:" + side], ["get", "sidewalk"]],
-    ["literal", ["yes", "separate", "raised", "flush", "lane", side, "both"]]
+    ["coalesce", ["get", "sidewalk:" + side],
+      ["case", ["==", ["get", "sidewalk"], side], side, null]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
   ];
 
   mapInstance.addLayer({
@@ -209,8 +210,9 @@ function addCityLayers(mapInstance) {
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
   const sidewalkOnSide = (side) => ["in",
-    ["coalesce", ["get", "sidewalk:" + side], ["get", "sidewalk"]],
-    ["literal", ["yes", "separate", "raised", "flush", "lane", side, "both"]]
+    ["coalesce", ["get", "sidewalk:" + side],
+      ["case", ["==", ["get", "sidewalk"], side], side, null]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
   ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
