@@ -17,6 +17,12 @@ Not implemented yet:
 
 The live OSM raster layer is a temporary base-map preview. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package.
 
+## Full-city extraction: spatial QA status (2026-12-18)
+
+The full-city OSM extraction workflow completed and produced 8,612 GeoJSON features: 5,744 roads, 562 buildings, and 141 shops, among other layers. Structural checks passed (no missing geometries, invalid coordinate ranges, empty geometries, or duplicate IDs).
+
+The first extraction-envelope diagnostic found 820 features containing at least one coordinate outside the buffered extraction envelope (3,031 coordinates in total). The sample list begins with untagged point features, consistent with complete-way/relation member retention during smart extraction, but the current report does not yet prove the cause or quantify the out-of-envelope counts by geometry type. This output is therefore a source dataset for further QA, not an approved display dataset. Do not treat the buffered extraction envelope as the legal city boundary, and do not clip source geometry blindly: roads and multipolygon relations may legitimately cross the envelope. A geometry-aware display clipping/selection stage and a separate review of relation completeness are required before production map publication.
+
 ## Progressive Web App shell
 
 The app now includes a web-app manifest, installable app metadata, a service worker, and an offline fallback page. The service worker caches only same-origin application-shell files; it deliberately does not cache OpenStreetMap raster tiles or API responses. The interface shell can reopen offline after its first successful load, but the live base map, search and location data still require a network connection. This is not an offline map package.
