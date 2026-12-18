@@ -80,9 +80,9 @@ jobs:
         run: |
           set -euo pipefail
           node --check scripts/prepare-pilot-tiles.mjs
-          node scripts/prepare-pilot-tiles.mjs \\
-            input/shahrud-market-pilot.ndjson \\
-            input/shahrud-market-pilot.ndjson \\
+          node scripts/prepare-pilot-tiles.mjs \
+            input/shahrud-market-pilot.geojson \
+            input/shahrud-market-pilot.ndjson \
             output/pilot-preparation-qa.json
           cat output/pilot-preparation-qa.json
 
@@ -104,7 +104,7 @@ jobs:
             --drop-densest-as-needed \
             --extend-zooms-if-still-dropping \
             --read-parallel \
-            input/shahrud-market-pilot.geojson
+            input/shahrud-market-pilot.ndjson
           test -s output/shahrud-market-pilot.pmtiles
           ls -lh output/shahrud-market-pilot.pmtiles
           printf 'Experimental pilot vector tiles; not production city coverage.\n© OpenStreetMap contributors\n' > output/NOTICE.txt
