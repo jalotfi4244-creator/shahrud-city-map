@@ -1,0 +1,75 @@
+name: Fetch Shahrud boundary candidates from Overpass
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/boundary-candidates.yml'
+      - 'data/queries/shahrud-admin-boundary-candidates.ql'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shahrud-boundary-candidates
+  cancel-in-progress: false
+
+jobs:
+  fetch-boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Query Overpass API
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          QUERY=data/queries/shahrud-admin-boundary-candidates.ql
+          if curl --fail --location --retry 2 --retry-delay 4 --max-time 240 \
+            --header 'Content-Type: application/x-www-form-urlencoded' \
+            --data-urlencode "data@${QUERY}" \
+            https://overpass-api.de/api/interpreter \
+            --output output/shahrud-boundary-candidates.json; then
+            echo "Overpass endpoint: overpass-api.de" > output/source.txt
+          else
+            curl --fail --location --retry 2 --retry-delay 4 --max-time 240 \
+              --header 'Content-Type: application/x-www-form-urlencoded' \
+              --data-urlencode "data@${QUERY}" \
+              https://overpass.kumi.systems/api/interpreter \
+              --output output/shahrud-boundary-candidates.json
+            echo "Overpass endpoint: overpass.kumi.systems" > output/source.txt
+          fi
+
+      - name: Summarize candidate tags
+        run: |
+          jq -r '
+            "OSM elements: \(.elements | length)",
+            "Relations: \([.elements[] | select(.type == \"relation\")] | length)",
+            "Ways: \([.elements[] | select(.type == \"way\")] | length)",
+            "",
+            "Candidates:",
+            (.elements[] |
+              [.type, (.id|tostring),
+               (.tags.admin_level // "-"),
+               (.tags.name:fa // .tags.name // "-"),
+               (.tags.boundary // "-"),
+               (.tags.place // "-"),
+               (.tags["ref:sci"] // "-")] | @tsv)
+          ' output/shahrud-boundary-candidates.json > output/candidate-report.txt
+          cat output/source.txt >> output/candidate-report.txt
+          cat output/candidate-report.txt
+
+      - name: Upload boundary candidate data
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-boundary-candidates
+          path: |
+            output/shahrud-boundary-candidates.json
+            output/candidate-report.txt
+            output/source.txt
+          if-no-files-found: error
+          retention-days: 7
