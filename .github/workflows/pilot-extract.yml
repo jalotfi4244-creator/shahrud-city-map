@@ -1,0 +1,64 @@
+name: Extract Shahrud pilot OSM data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pilot-extract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shahrud-pilot-extract
+  cancel-in-progress: false
+
+jobs:
+  extract-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install Osmium and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool jq
+      - name: Download public Iran OSM extract
+        run: |
+          curl --fail --location --retry 3 --retry-delay 5 \
+            https://download.geofabrik.de/asia/iran-latest.osm.pbf \
+            --output iran-latest.osm.pbf
+          osmium fileinfo -e iran-latest.osm.pbf
+      - name: Extract the temporary bazaar pilot
+        run: |
+          mkdir -p output
+          osmium extract \
+            --bbox 54.955,36.415,54.975,36.430 \
+            --strategy complete_ways \
+            --set-bounds \
+            iran-latest.osm.pbf \
+            --output output/shahrud-market-pilot.osm.pbf
+          osmium check-refs output/shahrud-market-pilot.osm.pbf
+      - name: Export GeoJSON and report
+        run: |
+          osmium export \
+            --add-unique-id=type_id \
+            --output-format=geojson \
+            --output output/shahrud-market-pilot.geojson \
+            output/shahrud-market-pilot.osm.pbf
+          jq -r '
+            "Feature count: \(.features | length)",
+            "Road features: \([.features[] | select(.properties.highway != null)] | length)",
+            "Building features: \([.features[] | select(.properties.building != null)] | length)"
+          ' output/shahrud-market-pilot.geojson > output/report.txt
+          cat output/report.txt
+          printf '\n© OpenStreetMap contributors\n' >> output/report.txt
+      - name: Upload pilot dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-market-pilot-osm-geojson
+          path: |
+            output/shahrud-market-pilot.geojson
+            output/report.txt
+          if-no-files-found: error
+          retention-days: 7
