@@ -2,7 +2,7 @@
 
 ## Non-negotiable source rule
 
-The public map must never discover, import, infer, or display store locations from OpenStreetMap or another third-party POI feed. OSM is used only for the public base-map layers: roads, buildings, amenities, waterways, and green/open space.
+The public map must never discover, import, infer, or display store locations from OpenStreetMap or another third-party POI feed. The current city export removes `shop` tags and standalone shop-only POIs before retaining GeoJSON, while preserving features that also carry base-map geometry tags such as `building` or `highway`. The raw PBF is only an ephemeral workflow intermediate and is not retained in the published data artifact. OSM is used for public base-map layers: roads, buildings, amenities, waterways, and green/open space.
 
 Every store point shown on the public map must originate from a record explicitly created and approved by a Shahrud map administrator. Geographic proximity to a building, road, or amenity does not establish a store-to-building relationship.
 
