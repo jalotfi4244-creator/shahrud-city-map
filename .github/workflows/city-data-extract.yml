@@ -97,7 +97,7 @@ jobs:
           # This avoids reinterpreting or rebuilding the accepted boundary geometry.
           cp boundary-artifact/shahrud-city-boundary.poly output/
           echo "Reused the Osmium polygon from the exact validated boundary artifact."
-          node --trace-uncaught scripts/derive-osmium-bbox.mjs \
+          node scripts/derive-osmium-bbox-from-validated-boundary.mjs \
             output/shahrud-city-boundary-candidate.geojson \
             output/shahrud-city-extract-bbox.json 1.5
           test -s output/shahrud-city-extract-bbox.json
