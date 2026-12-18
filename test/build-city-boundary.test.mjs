@@ -79,3 +79,16 @@ test("rejects missing member geometry", async () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /no complete geometry/);
 });
+
+test("flags a self-intersecting ring as invalid GeoJSON", async () => {
+  const bowTie = [
+    way(11, [[0, 0], [1, 1]]),
+    way(12, [[1, 1], [0, 1]]),
+    way(13, [[0, 1], [1, 0]]),
+    way(14, [[1, 0], [0, 0]])
+  ];
+  const { result, files } = await runBuild(relation(bowTie));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(files.qa.allRingsClosed, true);
+  assert.equal(files.qa.turfBooleanValid, false);
+});
