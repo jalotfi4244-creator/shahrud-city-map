@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#29443d"><title>بررسی دادهٔ نقشه | شاهرود</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/import.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="/import.js" defer></script>
+</head><body>
+<header class="topbar"><a class="brand" href="/" aria-label="بازگشت به نقشه شاهرود"><span class="brand-mark">ش</span><span><strong>شاهرود</strong><small>بررسی داده‌های جغرافیایی</small></span></a><a class="back-link" href="/">بازگشت به نقشه</a></header>
+<main><section class="intro"><p class="eyebrow">GEOJSON REVIEW TOOL</p><h1>بررسی دادهٔ واقعی شهر</h1><p>خروجی GeoJSON را از Overpass Turbo انتخاب کن تا هندسه و تعداد عوارض را روی نقشه بررسی کنیم.</p></section>
+<section class="upload-panel"><label for="geojson-file">انتخاب فایل GeoJSON</label><input id="geojson-file" type="file" accept=".geojson,.json,application/geo+json,application/json"><p class="hint">فایل فقط در مرورگر همین دستگاه خوانده می‌شود و به سرور ارسال نمی‌شود.</p><div id="file-status" class="file-status" aria-live="polite">هنوز فایلی انتخاب نشده است.</div></section>
+<section class="stats-grid" aria-live="polite"><div><strong id="total-count">۰</strong><span>کل عوارض</span></div><div><strong id="road-count">۰</strong><span>راه‌ها</span></div><div><strong id="building-count">۰</strong><span>ساختمان‌ها</span></div><div><strong id="other-count">۰</strong><span>سایر عوارض</span></div></section>
+<section class="map-panel"><div class="map-toolbar"><span>پیش‌نمایش هندسه‌ها</span><button id="fit-button" class="locate" type="button" disabled>نمایش همه</button></div><div class="map-canvas import-map-canvas"><div id="review-map" role="application" aria-label="پیش‌نمایش داده‌های جغرافیایی"></div></div></section>
+<section class="notice" id="qa-summary" aria-live="polite"><strong>آمادهٔ بررسی</strong><p>پس از انتخاب فایل، عوارض بدون هندسه، هندسه‌های نامعتبر و ویژگی‌های خارج از محدودهٔ تقریبی شاهرود گزارش می‌شوند. این گزارش جایگزین QA کامل GIS نیست.</p></section>
+<div class="export-row"><button id="export-button" type="button" disabled>دریافت GeoJSON قابل‌خواندن</button></div>
+<p class="small-note">مختصات ورودی باید WGS84 با ترتیب طول و عرض جغرافیایی (longitude, latitude) باشد. هندسهٔ منبع تغییر داده نمی‌شود.</p></main>
+<footer>ابزار بررسی محلی داده <span>نسخهٔ آزمایشی</span></footer></body></html>
