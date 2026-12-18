@@ -17,6 +17,10 @@ Not implemented yet:
 
 The live OSM raster layer is a temporary base-map preview. It is not the project's own GIS database and must not be bulk-downloaded or treated as an offline tile package.
 
+## Progressive Web App shell
+
+The app now includes a web-app manifest, installable app metadata, a service worker, and an offline fallback page. The service worker caches only same-origin application-shell files; it deliberately does not cache OpenStreetMap raster tiles or API responses. The interface shell can reopen offline after its first successful load, but the live base map, search and location data still require a network connection. This is not an offline map package.
+
 ## Pilot geographic extraction
 
 Queries are saved under `data/queries/`:
