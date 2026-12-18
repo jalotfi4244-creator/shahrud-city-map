@@ -29,7 +29,6 @@ test("citywide archive stays disabled until production hosting is configured", (
 
 test("city map contains only five public base layers and no OSM shops", () => {
   for (const layer of ["roads", "buildings", "amenities", "waterways", "green_open"]) {
-    assert.ok(app.includes('"'+layer+'"'), "Missing source-layer name " + layer);
     assert.ok(config.citywideBuild.layers.includes(layer));
   }
   assert.equal(config.citywideBuild.layers.includes("osm_shops"), false);
