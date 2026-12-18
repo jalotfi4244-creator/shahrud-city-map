@@ -29,6 +29,7 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(app.includes("tile.openstreetmap.org"), false);
   assert.equal(pilotQuery.includes('["shop"]'), false);
   assert.equal(pilotExtract.includes("shop,public_transport"), false);
+  assert.ok(pilotExtract.includes("select(.properties.shop == null)"));
   assert.equal(prepare.includes('"osm_shops"'), false);
   assert.equal(workflow.includes("-L osm_shops:"), false);
   assert.equal(extractWorkflow.includes("output/shahrud-shops.geojson"), false);
