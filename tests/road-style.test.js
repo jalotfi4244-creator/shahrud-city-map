@@ -76,3 +76,19 @@ test("citywide roads use mapped surface materials before highway-class fallback"
   assert.match(cityRoadStyle, /"asphalt", "#555a58"/);
   assert.match(cityRoadStyle, /"gravel", "#b9ad96"/);
 });
+
+test("broad pilot sidewalks and curb bands are painted above asphalt", () => {
+  const asphalt = app.indexOf('id: "pilot-road-asphalt"');
+  const sidewalks = app.indexOf('id: "pilot-sidewalks"');
+  const curbs = app.indexOf('id: "pilot-curb-edges"');
+  assert.ok(sidewalks > asphalt);
+  assert.ok(curbs > asphalt);
+});
+
+test("broad city sidewalks and curb bands are painted above city roads", () => {
+  const roads = app.indexOf('layer("city-roads", "roads"');
+  const sidewalks = app.indexOf('id: "city-sidewalks"');
+  const curbs = app.indexOf('id: "city-curb-edges"');
+  assert.ok(sidewalks > roads);
+  assert.ok(curbs > roads);
+});
