@@ -100,8 +100,9 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check shapely
-          python scripts/prepare-city-layers.py
-          python -m py_compile scripts/prepare-city-layers.py
+          git show HEAD:scripts/prepare-city-layers.py > prepare-city-layers.py
+          python prepare-city-layers.py
+          python -m py_compile prepare-city-layers.py
 
       - name: Install Tippecanoe
         run: |
