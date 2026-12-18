@@ -4,9 +4,9 @@
   "coverage": "citywide-qa-artifact-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50321323127,
-    "artifactId": 17235659759,
-    "sizeBytes": 6288669,
+    "artifactRunId": 50323620074,
+    "artifactId": 17239315303,
+    "artifactZipBytes": 5542045,
     "layers": [
       "roads",
       "buildings",
