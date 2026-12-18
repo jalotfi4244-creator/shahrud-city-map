@@ -42,9 +42,10 @@ test("ground-width scale is calibrated to Shahrud latitude", () => {
 
 test("broad city sidewalk and curb bands require both-side sidewalk metadata", () => {
   assert.match(app, /const hasBothSidewalks = \["in", \["get", "sidewalk"\], \["literal", \["both", "yes"\]\]\];/);
-  const cityBroadSidewalks = app.slice(app.indexOf('id: "city-sidewalks"'), app.indexOf('for (const [side, sign]'));
-  assert.match(cityBroadSidewalks, /filter: \["all", line, hasBothSidewalks\]/);
-  assert.doesNotMatch(cityBroadSidewalks, /hasMappedSidewalk/);
+  const citySidewalkLayer = app.slice(app.indexOf('id: "city-sidewalks"'), app.indexOf('id: "city-curb-edges"'));
+  const cityCurbLayer = app.slice(app.indexOf('id: "city-curb-edges"'), app.indexOf('for (const [side, sign] of'));
+  assert.match(citySidewalkLayer, /filter: \["all", line, hasBothSidewalks\]/);
+  assert.match(cityCurbLayer, /filter: \["all", line, hasBothSidewalks\]/);
   assert.match(app, /\["==", \["get", "sidewalk"\], side\]/);
 });
 
