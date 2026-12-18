@@ -1,5 +1,20 @@
 {
+  "cityPmtilesUrl": "",
   "pilotPmtilesUrl": "https://shahrud-city-map.ja-lotfi4244.workers.dev/data/shahrud-market-pilot.pmtiles",
   "coverage": "market-pilot-only",
-  "note": "Experimental OpenStreetMap-derived market-area pilot. This is not complete Shahrud city coverage."
+  "citywideBuild": {
+    "status": "qa-artifact-only",
+    "artifactRunId": 50321323127,
+    "artifactId": 17235659759,
+    "sizeBytes": 6288669,
+    "layers": [
+      "roads",
+      "buildings",
+      "osm_shops",
+      "amenities",
+      "waterways",
+      "green_open"
+    ]
+  },
+  "note": "The citywide PMTiles file is a QA artifact and is not deployed to production hosting. The visible map remains the market-area pilot until the citywide archive passes review and a suitable object-storage URL is configured."
 }
