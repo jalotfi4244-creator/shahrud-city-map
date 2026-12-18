@@ -72,6 +72,36 @@ function addCityLayers(mapInstance) {
     { "line-color": "#6fa9bf", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1, 17, 3.5] }, 9);
   layer("city-buildings", "buildings", "fill", polygon,
     { "fill-color": "#c8bda8", "fill-opacity": 0.76, "fill-outline-color": "#9c907d" }, 14);
+
+  // 2.5D building massing: extrude only footprints with explicit height/level data.
+  // Footprints without reliable vertical attributes remain flat rather than inventing height.
+  mapInstance.addLayer({
+    id: "city-buildings-2-5d",
+    type: "fill-extrusion",
+    source,
+    "source-layer": "buildings",
+    minzoom: 15.5,
+    filter: ["all", polygon, ["any", ["has", "height"], ["has", "building:levels"]]],
+    paint: {
+      "fill-extrusion-color": [
+        "match", ["get", "building"],
+        "industrial", "#b9ad9b",
+        "commercial", "#c8b79e",
+        "yes", "#d0c3ad",
+        "#cbbda7"
+      ],
+      "fill-extrusion-height": [
+        "coalesce",
+        ["to-number", ["get", "height"]],
+        ["*", ["to-number", ["get", "building:levels"], 1], 3]
+      ],
+      "fill-extrusion-base": 0,
+      "fill-extrusion-opacity": 0.96,
+      "fill-extrusion-vertical-gradient": true
+    }
+  });
+  layer("city-building-roof-edges", "buildings", "line", polygon,
+    { "line-color": "#8f806b", "line-width": 0.8, "line-opacity": 0.7 }, 15.5);
   layer("city-building-points", "buildings", "circle", point,
     { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.4, 19, 3.2], "circle-color": "#b9aa91", "circle-stroke-color": "#8f826e", "circle-stroke-width": 0.6 }, 16);
   layer("city-amenity-polygons", "amenities", "fill", polygon,
@@ -114,6 +144,10 @@ async function initMap() {
         container: "map",
         center: [54.965, 36.4195],
         zoom: isCityMap ? 12.5 : 14,
+        // North-up is preserved; pitch adds depth without rotating the map.
+        pitch: isCityMap ? 48 : 28,
+        bearing: 0,
+        maxPitch: 55,
         style: {
           version: 8,
           sources: {
