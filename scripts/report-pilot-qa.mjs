@@ -22,7 +22,11 @@ const counts = {
   named: 0,
   missingGeometry: 0,
   unsupportedGeometry: 0,
-  invalidCoordinate: 0
+  invalidCoordinate: 0,
+  emptyCoordinates: 0,
+  shortLines: 0,
+  shortPolygonRings: 0,
+  unclosedPolygonRings: 0
 };
 const geometryTypes = {};
 const tagValues = { highway: {}, building: {}, shop: {}, amenity: {}, landuse: {}, natural: {}, waterway: {} };
@@ -37,7 +41,7 @@ function visitCoordinates(value, callback) {
   }
   for (const child of value) visitCoordinates(child, callback);
 }
-function countTag(key, value) {
+function samePosition(a, b) {\n  return Array.isArray(a) && Array.isArray(b) && a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[1] === b[1];\n}\nfunction inspectLine(line) {\n  if (!Array.isArray(line) || line.length < 2) counts.shortLines++;\n}\nfunction inspectRing(ring) {\n  if (!Array.isArray(ring) || ring.length < 4) counts.shortPolygonRings++;\n  if (Array.isArray(ring) && ring.length >= 2 && !samePosition(ring[0], ring[ring.length - 1])) counts.unclosedPolygonRings++;\n}\nfunction inspectGeometry(g) {\n  if (!Array.isArray(g.coordinates) || g.coordinates.length === 0) counts.emptyCoordinates++;\n  if (g.type === "LineString") inspectLine(g.coordinates);\n  if (g.type === "MultiLineString") g.coordinates.forEach(inspectLine);\n  if (g.type === "Polygon") g.coordinates.forEach(inspectRing);\n  if (g.type === "MultiPolygon") g.coordinates.forEach((polygon) => polygon.forEach(inspectRing));\n}\nfunction countTag(key, value) {
   if (value === undefined || value === null || value === false || value === "") return;
   const label = String(value);
   tagValues[key][label] = (tagValues[key][label] ?? 0) + 1;
@@ -63,7 +67,7 @@ for (const feature of features) {
     counts.missingGeometry++;
     continue;
   }
-  geometryTypes[g.type] = (geometryTypes[g.type] ?? 0) + 1;
+  geometryTypes[g.type] = (geometryTypes[g.type] ?? 0) + 1;\n  inspectGeometry(g);
   if (!["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"].includes(g.type)) {
     counts.unsupportedGeometry++;
   }
