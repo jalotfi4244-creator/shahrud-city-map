@@ -24,8 +24,9 @@ Queries are saved under `data/queries/`:
 - `shahrud-market-pilot.ql` — small feature extraction around the pilot area.
 - `shahrud-boundary-candidates.ql` — initial broad search for possible administrative/place boundary candidates.
 - `shahrud-boundary-review.ql` — focused candidate search around Shahrud, including administrative boundary relations/ways and city/town place nodes.
+- `shahrud-admin-boundary-candidates.ql` — scans Iranian administrative levels 5–11, including the city-level convention (`admin_level=8`) and lower urban subdivisions.
 
-Boundary queries return **candidates only**. A matching name or a bounding-box overlap does not prove that a relation is the correct municipal boundary. Inspect its tags, admin level, member roles, geometry closure and relation completeness before using any candidate as a city boundary. Do not substitute the county or district boundary for the municipal boundary.
+Boundary queries return **candidates only**. A matching name or a bounding-box overlap does not prove that a relation is the correct municipal boundary. In Iranian OSM tagging, `admin_level=8` is used for city boundaries in the Iranian presets; levels 9–11 can represent lower urban subdivisions. Levels 5–7 provide parent county/district context. This is a tagging convention, not proof that Shahrud's boundary is present or complete. Inspect names, `ref:sci`, admin level, member roles, geometry closure and relation completeness before accepting any candidate. Do not substitute the county or district boundary for the municipal boundary.
 
 The pilot extraction uses this temporary bounding box (south, west, north, east):
 
