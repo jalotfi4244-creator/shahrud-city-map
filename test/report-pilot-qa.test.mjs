@@ -45,10 +45,10 @@ test("spatial QA distinguishes crossing ways from untagged dependencies and outs
   const qa = JSON.parse(await readFile(output, "utf8"));
   assert.equal(qa.extentQA.outsideCoordinateCount, 3);
   assert.equal(qa.extentQA.featuresWithOutsideCoordinates, 3);
-  assert.equal(qa.extentQA.featuresIntersectingEnvelopeWithOutsideCoordinates, 1);
-  assert.equal(qa.extentQA.featuresWhollyOutsideEnvelope, 2);
+  assert.equal(qa.extentQA.featuresWithBoundingBoxOverlappingEnvelopeAndOutsideCoordinates, 1);
+  assert.equal(qa.extentQA.featuresWithBoundingBoxDisjointFromEnvelope, 2);
   assert.equal(qa.extentQA.untaggedDependencyPointsOutside, 1);
   assert.equal(qa.extentQA.taggedMapPointsOutside, 1);
-  assert.equal(qa.extentQA.outsideFeatureSamples[0].relationToEnvelope, "intersects_but_has_outside_vertices");
+  assert.equal(qa.extentQA.outsideFeatureSamples[0].relationToEnvelope, "bounding_box_overlaps_envelope");
   await rm(dir, { recursive: true, force: true });
 });
