@@ -43,6 +43,33 @@ async function runBuild(data) {
   return { result, files };
 }
 
+
+async function runFallback(feature) {
+  const dir = await mkdtemp(join(tmpdir(), "shahrud-boundary-fallback-test-"));
+  const input = join(dir, "input.geojson");
+  const output = join(dir, "boundary.geojson");
+  const qa = join(dir, "qa.json");
+  await writeFile(input, JSON.stringify({ type: "FeatureCollection", features: [feature] }));
+  const result = spawnSync(process.execPath, [
+    new URL("../scripts/validate-boundary-export.mjs", import.meta.url).pathname,
+    input, output, qa
+  ], { encoding: "utf8" });
+  const files = result.status === 0
+    ? { geojson: JSON.parse(await readFile(output, "utf8")), qa: JSON.parse(await readFile(qa, "utf8")) }
+    : null;
+  await rm(dir, { recursive: true, force: true });
+  return { result, files };
+}
+
+function exportedRelation(coordinates) {
+  return {
+    type: "Feature",
+    id: "relation/11506311",
+    properties: { type: "relation", id: 11506311, name: "Shahrud", boundary: "administrative", place: "city" },
+    geometry: { type: "Polygon", coordinates: [coordinates] }
+  };
+}
+
 const square = [
   way(1, [[0, 0], [1, 0]]),
   way(2, [[1, 1], [1, 0]]), // intentionally reversed
@@ -93,4 +120,22 @@ test("flags a self-intersecting ring as invalid GeoJSON", async () => {
   assert.equal(files.qa.turfBooleanValid, true);
   assert.ok(files.qa.selfIntersectionCount > 0);
   assert.equal(files.qa.geometryTopologyValid, false);
+});
+
+test("validates a Geofabrik-exported relation polygon", async () => {
+  const { result, files } = await runFallback(exportedRelation([
+    [0, 0], [1, 0], [1, 1], [0, 1], [0, 0]
+  ]));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(files.qa.geometryTopologyValid, true);
+  assert.equal(files.qa.selfIntersectionCount, 0);
+  assert.equal(files.geojson.features[0].properties.boundary_status, "candidate_not_legally_verified");
+});
+
+test("rejects a self-intersecting Geofabrik-exported relation polygon", async () => {
+  const { result } = await runFallback(exportedRelation([
+    [0, 0], [1, 1], [0, 1], [1, 0], [0, 0]
+  ]));
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Turf rejected the exported boundary or found self-intersections/);
 });
