@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare OSM GeoJSON layers for city PMTiles without destructive clipping."""
+"""Prepare non-commercial OSM base layers for city PMTiles."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -12,7 +12,6 @@ QA = ROOT / "output" / "extent-layer-qa.json"
 LAYERS = {
     "roads": "shahrud-roads.geojson",
     "buildings": "shahrud-buildings.geojson",
-    "osm_shops": "shahrud-shops.geojson",
     "amenities": "shahrud-amenities.geojson",
     "waterways": "shahrud-waterways.geojson",
     "green_open": "shahrud-green-and-open-space.geojson",
@@ -27,6 +26,7 @@ def main():
     report = {
         "extent": b,
         "policy": "retain all features intersecting extraction envelope without clipping; exclude only wholly-outside features from display layers",
+        "business_policy": "OSM shop/business features are not extracted into display layers; stores are created and geolocated only by administrators",
         "layers": {},
     }
     errors = []
