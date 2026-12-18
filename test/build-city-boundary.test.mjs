@@ -44,6 +44,21 @@ async function runBuild(data) {
 }
 
 
+
+async function runPoly(feature) {
+  const dir = await mkdtemp(join(tmpdir(), "shahrud-poly-test-"));
+  const input = join(dir, "boundary.geojson");
+  const output = join(dir, "boundary.poly");
+  await writeFile(input, JSON.stringify({ type: "FeatureCollection", features: [feature] }));
+  const result = spawnSync(process.execPath, [
+    new URL("../scripts/geojson-to-osmium-poly.mjs", import.meta.url).pathname,
+    input, output
+  ], { encoding: "utf8" });
+  const poly = result.status === 0 ? await readFile(output, "utf8") : null;
+  await rm(dir, { recursive: true, force: true });
+  return { result, poly };
+}
+
 async function runFallback(feature) {
   const dir = await mkdtemp(join(tmpdir(), "shahrud-boundary-fallback-test-"));
   const input = join(dir, "input.geojson");
@@ -138,4 +153,20 @@ test("rejects a self-intersecting Geofabrik-exported relation polygon", async ()
   ]));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Turf rejected the exported boundary or found self-intersections/);
+});
+
+test("converts a valid city polygon to Osmium .poly format", async () => {
+  const feature = exportedRelation([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]);
+  const { result, poly } = await runPoly(feature);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(poly, /^shahrud-city-boundary\\n1\\n/);
+  assert.match(poly, /\\nEND\\nEND\\n$/);
+});
+
+test("rejects holes rather than dropping them during Osmium conversion", async () => {
+  const feature = exportedRelation([[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]);
+  feature.geometry.coordinates.push([[0.5, 0.5], [1, 0.5], [1, 1], [0.5, 1], [0.5, 0.5]]);
+  const { result } = await runPoly(feature);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Boundary holes are not supported/);
 });
