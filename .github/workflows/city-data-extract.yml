@@ -180,6 +180,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
+          mkdir -p output
           if [ -s output/shahrud-city-qa.json ]; then
             jq -r '
             "Total features: \(.counts.total)",
