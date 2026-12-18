@@ -10,8 +10,10 @@ test("road width renderer prefers explicit carriageway width", () => {
 });
 
 test("road width renderer can estimate from directional lane counts", () => {
-  assert.equal(occurrences('["get", "lanes:forward"]'), 2);
-  assert.equal(occurrences('["get", "lanes:backward"]'), 2);
+  // Each source (city and pilot) reads each directional tag twice:
+  // once to test whether a directional total exists and once to calculate it.
+  assert.equal(occurrences('["get", "lanes:forward"]'), 4);
+  assert.equal(occurrences('["get", "lanes:backward"]'), 4);
 });
 
 test("directional sidewalk tags are considered independently for both map sources", () => {
