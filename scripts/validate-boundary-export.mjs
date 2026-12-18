@@ -26,7 +26,8 @@ if (!["Polygon", "MultiPolygon"].includes(feature.geometry?.type)) {
   throw new Error("The exported city relation is not Polygon or MultiPolygon geometry");
 }
 const valid = booleanValid(feature);
-if (!valid) throw new Error("Turf boolean-valid rejected the exported city boundary geometry");
+const selfIntersectionCount = kinks(feature).features.length;
+if (!valid || selfIntersectionCount > 0) throw new Error("Turf rejected the exported boundary or found self-intersections");
 
 function visit(value, fn) {
   if (!Array.isArray(value)) return;
@@ -80,4 +81,4 @@ const qa = {
 };
 await writeFile(geojsonPath, JSON.stringify(collection, null, 2) + "\n");
 await writeFile(qaPath, JSON.stringify(qa, null, 2) + "\n");
-console.log(JSON.stringify({ relationId, geometryType: feature.geometry.type, turfBooleanValid: valid, selfIntersectionCount, coordinateCount, bounds }, null, 2));
+console.log(JSON.stringify({ relationId, geometryType: feature.geometry.type, turfBooleanValid: valid, selfIntersectionCount, geometryTopologyValid: valid && selfIntersectionCount === 0, coordinateCount, bounds }, null, 2));
