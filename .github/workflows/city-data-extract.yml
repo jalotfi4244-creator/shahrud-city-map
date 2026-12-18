@@ -194,6 +194,9 @@ jobs:
             "Waterways: \(.counts.waterways)",
             "Named features: \(.counts.named)",
             "Duplicate IDs: \(.duplicateIdCount)",
+            "Features outside extraction envelope: \(.extentQA.outsideFeatureCount)",
+            "Coordinates outside extraction envelope: \(.extentQA.outsideCoordinateCount)",
+            "Outside-envelope feature samples: \(.extentQA.outsideFeatureSamples)",
             "Geometry types: \(.geometryTypes)"
             ' output/shahrud-city-qa.json > output/report.txt
           else
