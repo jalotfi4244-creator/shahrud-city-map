@@ -37,7 +37,7 @@
       <input id="search-input" type="search" placeholder="نام خیابان یا محدوده..." autocomplete="off">
       <button type="submit">جستجو</button>
     </form>
-   <section class="map-panel" aria-label="نقشه تعاملی شاهرود">
+    <section class="map-panel" aria-label="نقشه تعاملی شاهرود">
       <div class="map-toolbar">
         <span>شبکهٔ معابر شاهرود</span>
         <div class="map-actions">
@@ -48,6 +48,16 @@
       <div class="map-canvas" id="map-canvas">
         <div id="map" role="application" aria-label="نقشه قابل حرکت و بزرگ‌نمایی شاهرود"></div>
       </div>
+    </section>
+    <section class="street-legend" aria-label="راهنمای نقشه">
+      <strong>راهنمای معابر</strong>
+      <div class="legend-items">
+        <span><i class="legend-swatch asphalt"></i>سطح آسفالتی / سواره‌رو</span>
+        <span><i class="legend-swatch paved"></i>سطح سنگ‌فرش یا مصالح دیگر</span>
+        <span><i class="legend-swatch sidewalk"></i>پیاده‌رو با دادهٔ ثبت‌شده</span>
+        <span><i class="legend-swatch bridge"></i>لبهٔ پل ثبت‌شده</span>
+      </div>
+      <p>ضخامت خیابان در نبودِ تگ عرض، تخمینی و بر پایهٔ تعداد خط یا ردهٔ معبر است؛ خط‌کشی و پیاده‌رو فقط در محل‌های دارای دادهٔ صریح نمایش داده می‌شوند.</p>
     </section>
     <section class="notice" id="notice" aria-live="polite">
       <strong>در حال آماده‌سازی شبکهٔ معابر</strong>
