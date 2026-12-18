@@ -109,7 +109,7 @@ jobs:
             "green_open:shahrud-green-and-open-space.geojson"; do
             layer="${pair%%:*}"
             file="${pair#*:}"
-            jq -c '.features[] | select(.geometry != null) | select(.geometry.coordinates != null)' "input/${file}" > "ndjson/${layer}.geojsonl"
+            jq -c '.features[] | select(.geometry != null) | select(.geometry.coordinates != null) | del(.id)' "input/${file}" > "ndjson/${layer}.geojsonl"
             test -s "ndjson/${layer}.geojsonl"
             echo "${layer}: $(wc -l < "ndjson/${layer}.geojsonl") valid-geometry features"
           done
