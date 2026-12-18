@@ -40,6 +40,13 @@ test("ground-width scale is calibrated to Shahrud latitude", () => {
   assert.match(app, /12, 0\.04211, 14, 0\.16844, 16, 0\.67376, 18, 2\.69503, 19, 5\.39005/);
 });
 
+test("broad city sidewalk and curb bands require both-side sidewalk metadata", () => {
+  assert.match(app, /const hasBothSidewalks = \["in", \["get", "sidewalk"\], \["literal", \["both", "yes"\]\]\];/);
+  assert.equal((app.match(/filter: \["all", line, hasBothSidewalks\]/g) || []).length, 2);
+  assert.match(app, /\["==", \["get", "sidewalk"\], side\]/);
+  assert.doesNotMatch(app, /hasMappedSidewalk/);
+});
+
 test("directional sidewalks and curbs are rendered after asphalt", () => {
   const pilotAsphalt = app.indexOf('id: "pilot-road-asphalt"');
   const pilotSidewalk = app.indexOf('id: "pilot-sidewalk-" + side');

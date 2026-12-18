@@ -189,7 +189,7 @@ function addCityLayers(mapInstance) {
     12, 0.04211, 14, 0.16844, 16, 0.67376, 18, 2.69503, 19, 5.39005
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
-  const hasMappedSidewalk = ["in", ["get", "sidewalk"], ["literal", ["both", "left", "right", "yes"]]];
+  const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-roads-casing", "roads", "line", line,
@@ -231,12 +231,12 @@ function addCityLayers(mapInstance) {
   });
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
-    filter: ["all", line, hasMappedSidewalk],
+    filter: ["all", line, hasBothSidewalks],
     paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
-    filter: ["all", line, hasMappedSidewalk],
+    filter: ["all", line, hasBothSidewalks],
     paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-opacity": 0.9 }
   });
 
