@@ -9,7 +9,7 @@ function json(data, status = 200) {
 }
 
 function parseByteRange(value, size) {
-  const match = /^bytes=(\\d*)-(\\d*)$/.exec(value || "");
+  const match = /^bytes=(\d*)-(\d*)$/.exec(value || "");
   if (!match || (!match[1] && !match[2]) || size <= 0) return null;
   let start;
   let end;
@@ -81,7 +81,7 @@ export default {
       return json({ error: "API route not found" }, 404);
     }
 
-    if (/^\\/data\\/[^/]+\\.pmtiles$/.test(url.pathname)) {
+    if (/^\/data\/[^/]+\.pmtiles$/.test(url.pathname)) {
       return servePmtiles(request, env);
     }
 
