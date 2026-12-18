@@ -57,6 +57,37 @@ function addPilotLayers(mapInstance) {
   });
 }
 
+function addCityLayers(mapInstance) {
+  const source = "city";
+  const layer = (id, sourceLayer, type, filter, paint, minzoom = 9) => {
+    mapInstance.addLayer({ id, type, source, "source-layer": sourceLayer, filter, minzoom, paint });
+  };
+  const polygon = ["==", ["geometry-type"], "Polygon"];
+  const line = ["==", ["geometry-type"], "LineString"];
+  const point = ["==", ["geometry-type"], "Point"];
+
+  layer("city-green-polygons", "green_open", "fill", polygon,
+    { "fill-color": "#91aa83", "fill-opacity": 0.34, "fill-outline-color": "#6d8d68" }, 10);
+  layer("city-green-lines", "green_open", "line", line,
+    { "line-color": "#77966f", "line-width": 1.4, "line-opacity": 0.8 }, 12);
+  layer("city-water-polygons", "waterways", "fill", polygon,
+    { "fill-color": "#8bb9c8", "fill-opacity": 0.62, "fill-outline-color": "#679cad" }, 9);
+  layer("city-water-lines", "waterways", "line", line,
+    { "line-color": "#6fa9bf", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1, 17, 3.5] }, 9);
+  layer("city-buildings", "buildings", "fill", polygon,
+    { "fill-color": "#c8bda8", "fill-opacity": 0.76, "fill-outline-color": "#9c907d" }, 14);
+  layer("city-roads-casing", "roads", "line", line,
+    { "line-color": "#fffdf8", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 16, 5.2, 18, 8], "line-opacity": 0.92 }, 10);
+  layer("city-roads", "roads", "line", line,
+    { "line-color": ["match", ["get", "highway"], "motorway", "#c58d62", "trunk", "#c99b6d", "primary", "#d4b17b", "secondary", "#e0c99c", "tertiary", "#eee1c8", "#f7f3e9"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.65, 16, 3.2, 18, 5.5] }, 10);
+  layer("city-amenities", "amenities", "circle", point,
+    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.8, 17, 5], "circle-color": "#577e9a", "circle-stroke-color": "#fff", "circle-stroke-width": 1 }, 11);
+  layer("city-shops", "osm_shops", "circle", point,
+    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6], "circle-color": "#b18b4a", "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 }, 13);
+  layer("city-green-points", "green_open", "circle", point,
+    { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 18, 4], "circle-color": "#64875d", "circle-opacity": 0.8 }, 13);
+}
+
 async function initMap() {
   let config = {};
   try {
@@ -66,18 +97,23 @@ async function initMap() {
     // A missing optional map configuration must not block the base map.
   }
 
+  const cityUrl = typeof config.cityPmtilesUrl === "string" ? config.cityPmtilesUrl.trim() : "";
   const pilotUrl = typeof config.pilotPmtilesUrl === "string" ? config.pilotPmtilesUrl.trim() : "";
-  if (pilotUrl && window.maplibregl && window.pmtiles) {
+  const selectedUrl = cityUrl || pilotUrl;
+  const isCityMap = Boolean(cityUrl);
+
+  if (selectedUrl && window.maplibregl && window.pmtiles) {
     try {
       mapEngine = "maplibre";
       const protocol = new pmtiles.Protocol();
       maplibregl.addProtocol("pmtiles", protocol.tile);
-      const archive = new pmtiles.PMTiles(pilotUrl);
+      const archive = new pmtiles.PMTiles(selectedUrl);
       protocol.add(archive);
+      const vectorSource = isCityMap ? "city" : "pilot";
       map = new maplibregl.Map({
         container: "map",
         center: [54.965, 36.4195],
-        zoom: 14,
+        zoom: isCityMap ? 12.5 : 14,
         style: {
           version: 8,
           sources: {
@@ -87,18 +123,21 @@ async function initMap() {
               tileSize: 256,
               attribution: "© OpenStreetMap contributors"
             },
-            pilot: { type: "vector", url: "pmtiles://" + pilotUrl, attribution: "© OpenStreetMap contributors" }
+            [vectorSource]: { type: "vector", url: "pmtiles://" + selectedUrl, attribution: "© OpenStreetMap contributors" }
           },
-          layers: [
-            { id: "osm-base", type: "raster", source: "osm" }
-          ]
+          layers: [{ id: "osm-base", type: "raster", source: "osm" }]
         },
         maxZoom: 19
       });
       map.addControl(new maplibregl.NavigationControl(), "top-left");
       map.on("load", () => {
-        addPilotLayers(map);
-        showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
+        if (isCityMap) {
+          addCityLayers(map);
+          showNotice("لایه‌های نقشهٔ شاهرود متصل شد", "معابر، ساختمان‌ها، فروشگاه‌های ثبت‌شده در OSM، خدمات، آبراه‌ها و فضای سبز؛ داده‌ها آزمایشی‌اند و کامل‌بودن آن‌ها تأیید نشده است.");
+        } else {
+          addPilotLayers(map);
+          showNotice("لایهٔ آزمایشی برداری متصل شد", "دادهٔ PMTiles محدودهٔ بازار روی نقشهٔ پایه نمایش داده می‌شود؛ این پوشش هنوز کل شاهرود را شامل نمی‌شود.");
+        }
       });
       map.on("error", (event) => {
         if (event?.error) console.warn("MapLibre map error:", event.error.message);
@@ -110,10 +149,10 @@ async function initMap() {
   }
 
   initLeaflet();
-  if (pilotUrl) {
-    showNotice("نقشهٔ پایه فعال است", "اتصال لایهٔ برداری آزمایشی ممکن نشد؛ نقشهٔ پایه نمایش داده می‌شود.");
+  if (selectedUrl) {
+    showNotice("نقشهٔ پایه فعال است", "اتصال لایهٔ برداری ممکن نشد؛ نقشهٔ پایه نمایش داده می‌شود.");
   } else {
-    showNotice("نقشهٔ پایه فعال است", "نقشهٔ پایهٔ شاهرود فعال است. پس از انتشار فایل PMTiles، نشانی آن از طریق تنظیمات نقشه متصل خواهد شد.");
+    showNotice("نقشهٔ پایه فعال است", "نقشهٔ پایهٔ شاهرود فعال است. پس از آماده‌شدن میزبانی فایل PMTiles، نشانی نقشهٔ چندلایه از طریق تنظیمات متصل خواهد شد.");
   }
 }
 
