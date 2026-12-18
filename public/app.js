@@ -173,8 +173,8 @@ async function initMap() {
       const vectorSource = isCityMap ? "city" : "pilot";
       map = new maplibregl.Map({
         container: "map",
-        center: [54.965, 36.4195],
-        zoom: isCityMap ? 12.5 : 14,
+        center: isCityMap ? [55.003738, 36.4339889] : [54.963611, 36.4225],
+        zoom: isCityMap ? 13.5 : 15.8,
         // North-up is preserved; pitch adds depth without rotating the map.
         pitch: is2_5DView ? (isCityMap ? 52 : 32) : 0,
         bearing: 0,
