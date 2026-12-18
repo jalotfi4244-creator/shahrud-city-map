@@ -48,13 +48,28 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "${API}/actions/artifacts?per_page=100")
-          MATCH=$(printf '%s' "${ARTIFACTS}" | jq -c '
-            [.artifacts[]
-              | select(.name == "shahrud-boundary-candidates")
-              | select(.expired == false)
-              | select(.size_in_bytes > 10000)]
-            | sort_by(.created_at) | reverse | first // empty
-          ')
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
+            EXPECTED_RUN_ID="${{ github.event.workflow_run.id }}"
+            MATCH=$(printf '%s' "${ARTIFACTS}" | jq -c --argjson run_id "${EXPECTED_RUN_ID}" '
+              [.artifacts[]
+                | select(.name == "shahrud-boundary-candidates")
+                | select(.expired == false)
+                | select(.size_in_bytes > 10000)
+                | select(.workflow_run.id == $run_id)
+                | select(.workflow_run.conclusion == "success")]
+              | first // empty
+            ')
+          else
+            MATCH=$(printf '%s' "${ARTIFACTS}" | jq -c '
+              [.artifacts[]
+                | select(.name == "shahrud-boundary-candidates")
+                | select(.expired == false)
+                | select(.size_in_bytes > 10000)
+                | select(.workflow_run.conclusion == "success")
+                | select(.workflow_run.head_branch == "main")]
+              | sort_by(.created_at) | reverse | first // empty
+            ')
+          fi
           test -n "${MATCH}"
           ARTIFACT_ID=$(printf '%s' "${MATCH}" | jq -r '.id')
           RUN_ID=$(printf '%s' "${MATCH}" | jq -r '.workflow_run.id')
