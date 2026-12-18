@@ -4,8 +4,8 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50323620074,
-    "artifactId": 17239315303,
+    "artifactRunId": 50325748305,
+    "artifactId": 17240310531,
     "artifactZipBytes": 5542045,
     "layers": [
       "roads",
@@ -16,7 +16,7 @@
     ],
     "businessPolicy": "OSM shop features are excluded; administrators create, locate and approve every store."
   },
-  "note": "The market pilot vector layer is published and contains no OSM shop features. Store locations will be supplied only by administrator-approved records. Full-city vector coverage remains a separate QA artifact until production hosting is ready.",
+  "note": "The market-area pilot vector layer is live and contains no OSM shop features. Store locations will be supplied only by administrator-created and approved records. The five-layer full-city PMTiles package is a QA artifact only and is not yet hosted for public use.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
