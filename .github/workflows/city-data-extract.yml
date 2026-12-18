@@ -134,6 +134,7 @@ jobs:
           osmium extract \
             --bbox="${BBOX}" \
             --strategy smart \
+            --option tags=building,landuse,leisure,natural,amenity,shop \
             --set-bounds \
             iran-latest.osm.pbf \
             --output output/shahrud-city.osm.pbf
