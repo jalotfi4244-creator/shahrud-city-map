@@ -2,6 +2,14 @@
 
 A mobile-first Persian (RTL) city map and local-commerce application for Shahrud.
 
+## Current map scope — streets first
+
+The active rendering work is now restricted to the real street framework: roads, alleys, carriageways, mapped sidewalks/curbs, lane markings, mapped crossings, and later verified boulevard medians/roundabouts/traffic islands. Building and public-place overlays are intentionally not rendered in this phase; those will be curated tile by tile later.
+
+Land parcels are a separate required GIS layer. The current OSM extract does not provide reliable cadastral plot boundaries, so the app does not invent parcel polygons from building footprints or landuse. Parcel geometry will be added only from authoritative cadastral/municipal data or careful georeferenced imagery digitization, with provenance and confidence recorded. Later buildings will be anchored to those parcel IDs.
+
+See [the street-first and parcel accuracy policy](docs/current-map-scope.md). OSM road widths are still mostly incomplete; explicit widths are used where available, while lane/class-based display widths remain estimates rather than surveyed dimensions.
+
 ## Current deployed stage
 
 - Cloudflare Worker and static application are deployed.
