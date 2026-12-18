@@ -37,6 +37,7 @@ test("city map contains only five public base layers and no OSM shops", () => {
   assert.equal(pilotExtract.includes("download.geofabrik.de"), false);
   assert.ok(pilotPrepare.includes("feature?.properties?.shop != null"));
   assert.ok(pilotPrepare.includes("invalidGeometryExcluded"));
+  assert.ok(pilotPrepare.includes("delete normalized.id"));
   assert.ok(pilotQa.includes("function containsEmptyArray(value)"));
   assert.ok(pilotBuild.includes("input/shahrud-market-pilot.ndjson"));
   assert.ok(pilotBuild.includes("prepare-pilot-tiles.mjs"));
