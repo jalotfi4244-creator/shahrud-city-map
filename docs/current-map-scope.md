@@ -43,3 +43,67 @@ Parcel boundaries must be separate from buildings. Later, each manually construc
 ## Current data limitation
 
 The latest full-city OSM extraction includes 5,744 road features but only 1 explicit road-width tag, 116 lane-count tags, 15 sidewalk tags, and 2 individually mapped tree points. OSM is consequently a useful network skeleton, not a complete survey of the road edges or parcels. A citywide cadastral/parcel layer is not yet available in the repository.
+
+
+## Verified street and parcel digitization workflow
+
+This workflow is the required path from a visual reference to map geometry. It does not authorize tracing from an unlicensed or ungeoreferenced image.
+
+### 1. Source acceptance
+
+Before tracing an area, record:
+- source provider/owner and exact source identifier or URL;
+- image capture date (or explicitly `unknown`);
+- license/permission and permitted derivative-use status;
+- coordinate reference system and georeferencing method;
+- expected positional accuracy, if published;
+- operator and processing date.
+
+Reject an image for production tracing if its provenance or permission is unknown. A screenshot without stable ground control is a visual reference only, not a coordinate source.
+
+### 2. Georeferencing and control
+
+- Preserve the original image unchanged and store a separate georeferenced derivative.
+- Use at least 4 well-distributed, stable control points for an affine fit; prefer more independent check points that are not used in the fit.
+- Avoid temporary features such as parked cars, shadows, construction equipment, and movable street furniture.
+- Record the CRS, transformation, residual error/RMSE, control-point coordinates, and independent check-point error.
+- Do not publish a traced layer as verified when residuals exceed the project tolerance. The tolerance must be set for the source scale and intended use before digitizing; it must not be retrofitted to make a poor image pass.
+- Keep source pixel coordinates and transformed WGS84 geometry traceable to one another.
+
+### 3. Separate feature classes
+
+Digitize separate geometries; do not collapse these into one generic road polygon:
+- carriageway/asphalt edge;
+- sidewalk edge, with side and continuity recorded;
+- curb edge, only when visibly distinguishable;
+- median/island boundary, only when its perimeter is visible;
+- bridge deck and tunnel portal, only when supported by the source;
+- parcel boundary, only when cadastral evidence or a clearly visible boundary supports it.
+
+A road centerline is a navigation/network feature and is not a substitute for either carriageway edge. A fence, wall, roof edge, shadow, or vegetation line must not automatically be treated as a parcel boundary.
+
+### 4. Geometry record and provenance
+
+Every digitized feature must retain:
+- stable project feature ID;
+- feature class and geometry;
+- source ID, source date, and source license/permission reference;
+- digitized date and editor;
+- georeferencing method and accuracy/error fields;
+- status: `draft`, `imagery_digitized_unverified`, `field_checked`, `authoritative`, or `rejected`;
+- review note and, where applicable, the independent verification reference.
+
+For parcel polygons, also retain a separate `parcel_id`. Do not store a legal parcel number unless its publication is permitted. Never promote an imagery-interpreted edge to an authoritative cadastral boundary without authoritative evidence.
+
+### 5. Review and publication gates
+
+1. Digitize a small contiguous pilot area; do not start citywide tracing.
+2. Run geometry validation: valid polygons, closed rings, no zero-area features, no accidental self-intersections, and no unexplained overlaps/gaps.
+3. Compare independent check points and adjacent feature alignment.
+4. Review the source image and vector overlay at the same scale.
+5. Keep unverified features visibly distinguishable in the editor and out of any layer presented as surveyed/legal.
+6. Publish only after a reviewer approves provenance, positional quality, and geometry.
+
+### 6. No-source behavior
+
+If no appropriately licensed, recent, georeferenced imagery or authoritative cadastral data is available for an area, leave that area without detailed edges/parcels and mark it as needing source data. Do not fill gaps by extrapolating neighboring plots, snapping to building footprints, or drawing rectangles between roads.
