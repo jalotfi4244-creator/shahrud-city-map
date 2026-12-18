@@ -5,6 +5,8 @@ const noticeText = notice.querySelector("p");
 let map;
 let mapEngine = "leaflet";
 let userMarker;
+let is2_5DView = true;
+const viewModeButton = document.querySelector("#view-mode-button");
 
 function showNotice(title, message) {
   noticeTitle.textContent = title;
@@ -174,7 +176,7 @@ async function initMap() {
         center: [54.965, 36.4195],
         zoom: isCityMap ? 12.5 : 14,
         // North-up is preserved; pitch adds depth without rotating the map.
-        pitch: isCityMap ? 52 : 32,
+        pitch: is2_5DView ? (isCityMap ? 52 : 32) : 0,
         bearing: 0,
         maxPitch: 55,
         style: {
@@ -245,6 +247,17 @@ document.querySelectorAll(".category").forEach((button) => {
     button.classList.add("active");
     showNotice("فیلتر دسته‌بندی", "فیلتر «" + button.textContent.trim() + "» پس از آماده‌شدن داده‌های تأییدشدهٔ فروشگاه‌ها و مکان‌ها فعال می‌شود.");
   });
+});
+
+document.querySelector("#view-mode-button").addEventListener("click", () => {
+  if (mapEngine !== "maplibre" || !map) {
+    showNotice("تغییر نما در دسترس نیست", "برای تغییر بین نمای دوبعدی و ۲٫۵بعدی، لایهٔ برداری باید بارگذاری شده باشد.");
+    return;
+  }
+  is2_5DView = !is2_5DView;
+  map.easeTo({ pitch: is2_5DView ? (map.getZoom() < 13 ? 32 : 52) : 0, duration: 650 });
+  viewModeButton.textContent = is2_5DView ? "نمای ۲٫۵بعدی" : "نمای ۲بعدی";
+  viewModeButton.setAttribute("aria-pressed", String(is2_5DView));
 });
 
 document.querySelector("#locate-button").addEventListener("click", () => {
