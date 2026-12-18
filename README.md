@@ -11,7 +11,7 @@ A mobile-first Persian (RTL) city map and local-commerce application for Shahrud
 - OpenStreetMap attribution is retained.
 
 Not implemented yet:
-- A citywide, spatially QA-approved Shahrud vector dataset
+- Public deployment of the five-layer citywide PMTiles archive (a QA artifact exists, but is not yet hosted for public use)
 - The final 2.5D map style and multi-layer cartographic hierarchy
 - Persian place/street search
 - Store, product, merchant and moderation APIs
@@ -22,7 +22,7 @@ The Worker currently serves the clean market-pilot PMTiles archive through its b
 
 The full-city OSM extraction workflow completed successfully in [run 50311719782](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50311719782). It downloaded the Geofabrik Iran PBF, extracted the buffered Shahrud candidate extent with Osmium `smart`, passed `osmium check-refs` with zero missing way-node references, exported GeoJSON, generated six thematic layers, and uploaded the result as the 7-day artifact [shahrud-city-osm-data](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50311719782/artifacts/17233677127).
 
-The source extraction contains roads, buildings, amenities, landuse, natural features and waterways. Store/shop POIs are deliberately excluded from extraction and public map layers; the administration panel will be the sole source of store locations. It includes 3,682 named features. Geometry types are 1,459 Points, 6,433 LineStrings and 720 MultiPolygons. Structural checks passed: zero missing geometries, unsupported geometry types, invalid coordinates, empty coordinate arrays or duplicate IDs.
+The historical source artifact from run `50311719782` included 141 shop-tagged OSM objects in its QA count. That artifact is superseded for public-map preparation. The current extraction workflow strips `shop` tags and excludes standalone shop-only POIs before producing the retained GeoJSON artifact, while preserving a feature if it also carries a base-map tag such as `building` or `highway`. The raw PBF is an ephemeral workflow intermediate and is no longer retained in the uploaded artifact. No shop layer is generated; administrator-created and approved records remain the only source of store locations. It includes 3,682 named features. Geometry types are 1,459 Points, 6,433 LineStrings and 720 MultiPolygons. Structural checks passed: zero missing geometries, unsupported geometry types, invalid coordinates, empty coordinate arrays or duplicate IDs.
 
 The initial source-envelope diagnostic counted 820 features with at least one coordinate outside the buffered extraction envelope. This does **not** mean 820 visible map features were outside the city extent: 705 were untagged dependency Points used to reconstruct OSM ways/relations, and 110 bounding boxes overlapped the envelope despite having outside coordinates. The five public base-map display layers (roads, buildings, amenities, waterways and green/open space) are checked geometrically with Shapely. Only features wholly outside the envelope are excluded. Boundary-crossing geometries are retained intact without clipping. No source geometries were clipped.
 
@@ -34,13 +34,13 @@ The extraction-envelope QA is a conservative bounding-box diagnostic, not a geom
 
 ## Citywide multi-layer vector-tile QA build — 18 December 2026
 
-The latest five-layer citywide QA build is [run 50325748305](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305), artifact [shahrud-city-multilayer-pmtiles](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305/artifacts/17240310531), ZIP size 5,542,045 bytes. It contains only `roads`, `buildings`, `amenities`, `waterways`, and `green_open`; no OSM shop layer is generated. The previous six-layer archive containing OSM shop points is superseded and must not be used.
+The latest five-layer citywide QA build from the previous source artifact is [run 50325748305](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305), artifact [shahrud-city-multilayer-pmtiles](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50325748305/artifacts/17240310531), ZIP size 5,542,045 bytes. It contains only `roads`, `buildings`, `amenities`, `waterways`, and `green_open`; no OSM shop layer is generated. The previous six-layer archive containing OSM shop points is superseded and must not be used.
 
-**This is a QA artifact only and is not deployed to the public Worker.** The live map remains the clean market-area pilot. The citywide archive still needs binary metadata/tile inspection, browser visual review, and a suitable object-storage origin. Do not set `cityPmtilesUrl` to a nonexistent production URL or commit the full-city archive to Worker static assets as a shortcut. Cloudflare R2 is not enabled.
+**This is a QA artifact only and is not deployed to the public Worker.** The live map remains the clean market-area pilot. The citywide archive still needs binary metadata/tile inspection, browser visual review, and a suitable object-storage origin. A refreshed extraction is being run with the stricter shop-tag removal policy before the next final citywide tile build. Do not set `cityPmtilesUrl` to a nonexistent production URL or commit the full-city archive to Worker static assets as a shortcut. Cloudflare R2 is not enabled.
 
 ## Store-location governance
 
-Store locations are not imported, inferred, extracted or displayed from OpenStreetMap. OSM shop features are excluded from the city extraction and PMTiles build. Every store must be created or entered by an administrator, assigned its verified map location by an administrator, and approved before it becomes visible. Merchant-submitted information may enter a pending-review queue later, but it does not appear publicly until admin approval. The future store layer is a separate application dataset, not part of the OSM base-map archive.
+Store locations are never inferred from or displayed from OpenStreetMap. The current city export strips `shop` tags and excludes standalone shop-only POIs before retaining GeoJSON; features that also represent base-map geometry are preserved without the `shop` tag. The temporary raw PBF is not retained in the output artifact. No OSM shop layer is built. Every store must be created or entered by an administrator, assigned its verified map location by an administrator, and approved before it becomes visible. Merchant-submitted information may enter a pending-review queue later, but it does not appear publicly until admin approval. The future store layer is a separate application dataset, not part of the OSM base-map archive.
 
 ## Pilot vector-tile prototype
 
