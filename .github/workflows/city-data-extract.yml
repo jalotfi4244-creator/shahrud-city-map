@@ -84,19 +84,18 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ steps.boundary.outputs.run_id }}
           path: boundary-artifact
-          merge-multiple: true
 
       - name: Prepare buffered extraction envelope
         id: envelope
         shell: bash
         run: |
           set -euo pipefail
-          test -s boundary-artifact/shahrud-city-boundary-candidate.geojson
-          test -s boundary-artifact/shahrud-city-boundary-qa.json
+          test -s boundary-artifact/shahrud-boundary-candidates/shahrud-city-boundary-candidate.geojson
+          test -s boundary-artifact/shahrud-boundary-candidates/shahrud-city-boundary-qa.json
           test -s boundary-artifact/shahrud-city-boundary.poly
           mkdir -p output
-          cp boundary-artifact/shahrud-city-boundary-candidate.geojson output/
-          cp boundary-artifact/shahrud-city-boundary-qa.json output/
+          cp boundary-artifact/shahrud-boundary-candidates/shahrud-city-boundary-candidate.geojson output/
+          cp boundary-artifact/shahrud-boundary-candidates/shahrud-city-boundary-qa.json output/
           # Reuse the polygon file produced and validated by the boundary workflow.
           # This avoids reinterpreting or rebuilding the accepted boundary geometry.
           cp boundary-artifact/shahrud-city-boundary.poly output/
