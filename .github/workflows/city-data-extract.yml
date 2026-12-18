@@ -84,6 +84,7 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ steps.boundary.outputs.run_id }}
           path: boundary-artifact
+          merge-multiple: true
 
       - name: Prepare buffered extraction envelope
         id: envelope
