@@ -53,7 +53,10 @@ export default {
       return json({ error: "API route not found" }, 404);
     }
 
-    if (/^\\/data\\/[^/]+\\.pmtiles$/.test(url.pathname)) {
+    const isPmtilesPath = url.pathname.startsWith("/data/") &&
+      url.pathname.endsWith(".pmtiles") &&
+      !url.pathname.slice("/data/".length).includes("/");
+    if (isPmtilesPath) {
       return servePmtiles(request, env);
     }
 
