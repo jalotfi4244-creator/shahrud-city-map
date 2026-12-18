@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const script = fileURLToPath(new URL("../scripts/extract-pilot-from-city.mjs", import.meta.url));
+const script = fileURLToPath(new URL("../scripts/extract-pilot-from-city.py", import.meta.url));
 
 test("pilot extraction excludes shop POIs but preserves base-map geometry", async () => {
   const dir = await mkdtemp(join(tmpdir(), "shahrud-pilot-"));
@@ -21,7 +21,7 @@ test("pilot extraction excludes shop POIs but preserves base-map geometry", asyn
       { type: "Feature", id: "outside", properties: { shop: "clothes" }, geometry: { type: "Point", coordinates: [55.01,36.42] } }
     ];
     await writeFile(input, JSON.stringify({ type: "FeatureCollection", features }));
-    const result = spawnSync(process.execPath, [script, input, output, report], { encoding: "utf8" });
+    const result = spawnSync("python3", [script, input, output, report], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr || result.stdout);
     const collection = JSON.parse(await readFile(output, "utf8"));
     const qa = JSON.parse(await readFile(report, "utf8"));
