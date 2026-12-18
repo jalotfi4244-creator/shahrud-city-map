@@ -77,6 +77,16 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
+  // Polygon roundabouts are outlined only; OSM polygons do not encode the inner island.
+  mapInstance.addLayer({
+    id: "pilot-roundabout-boundaries", type: "line", source, "source-layer": sourceLayer, minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: {
+      "line-color": "#918a7e",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
+      "line-opacity": 0.82
+    }
+  });
   // Explicitly mapped bridges receive a subtle deck-edge treatment.
   mapInstance.addLayer({
     id: "pilot-bridge-deck-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
@@ -205,6 +215,16 @@ function addCityLayers(mapInstance) {
         "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
         "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
       "line-width": roadPx }, 10);
+  // Mapped roundabout polygons get an outer boundary only. No fill or inner island is inferred.
+  mapInstance.addLayer({
+    id: "city-roundabout-boundaries", type: "line", source, "source-layer": "roads", minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: {
+      "line-color": "#918a7e",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
+      "line-opacity": 0.82
+    }
+  });
   mapInstance.addLayer({
     id: "city-bridge-deck-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
