@@ -9,12 +9,12 @@ const config = JSON.parse(
 
 test("2.5D map keeps north-up orientation", () => {
   assert.match(app, /bearing:\s*0/);
-  assert.match(app, /pitch:\s*isCityMap\s*\?\s*52\s*:\s*32/);
+  assert.match(app, /pitch:\s*is2_5DView\s*\?\s*\(isCityMap\s*\?\s*52\s*:\s*32\)\s*:\s*0/);
 });
 
 test("building extrusion is restricted to footprints with height metadata", () => {
   assert.match(app, /type:\s*"fill-extrusion"/);
-  assert.match(app, /source-layer:\s*"buildings"/);
+  assert.match(app, /"source-layer":\s*"buildings"/);
   assert.match(app, /\["any",\s*\["has",\s*"height"\],\s*\["has",\s*"building:levels"\]\]/);
 });
 
@@ -46,4 +46,14 @@ test("building shadows are subtle, offset, and limited to explicit height data",
   assert.match(shadow, /\["has", "building:levels"\]/);
   assert.match(shadow, /"fill-extrusion-opacity": 0\.2/);
   assert.match(shadow, /"fill-extrusion-translate": \[2, 3\]/);
+});
+
+test("live pilot buildings use the same height metadata filter and subtle shadow cue", () => {
+  const pilot = app.slice(app.indexOf("function addPilotLayers"), app.indexOf("function addPilotStreetLayers"));
+  assert.match(pilot, /id: "pilot-building-shadows"/);
+  assert.match(pilot, /id: "pilot-buildings-2-5d"/);
+  assert.match(pilot, /const pilotBuildingHeight =/);
+  assert.match(pilot, /const pilotBuildingFilter =/);
+  assert.match(pilot, /"fill-extrusion-translate": \[2, 3\]/);
+  assert.match(pilot, /"apartments", "#c7b9a5"/);
 });
