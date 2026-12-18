@@ -44,3 +44,15 @@ button:focus-visible,input:focus-visible { outline:2px solid #b18b4a; outline-of
 .maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; }
 .maplibregl-ctrl-group button { width: 32px; height: 32px; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+
+/* Street-map legend: distinguish mapped attributes from cartographic estimates. */
+.street-legend { margin-top:12px; padding:13px 15px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.street-legend>strong { display:block; color:var(--green); font-size:12px; margin-bottom:10px; }
+.legend-items { display:flex; flex-wrap:wrap; gap:9px 18px; }
+.legend-items>span { display:inline-flex; align-items:center; gap:7px; color:#59635d; font-size:11px; }
+.legend-swatch { display:inline-block; width:25px; height:8px; border-radius:5px; background:#747975; border:1px solid #5b615d; }
+.legend-swatch.paved { background:#aaa394; border-color:#8d887d; }
+.legend-swatch.sidewalk { height:5px; background:#d8d2c4; border:1px solid #aaa397; }
+.legend-swatch.bridge { height:10px; background:#a79f91; border:2px solid #777267; }
+.street-legend p { margin:10px 0 0; color:var(--muted); font-size:11px; line-height:1.8; }
+@media (max-width:520px) { .street-legend { padding:12px; } .legend-items { gap:8px 12px; } .legend-items>span { font-size:10px; } }
