@@ -11,33 +11,34 @@ A mobile-first Persian (RTL) city map and local-commerce application for Shahrud
 - OpenStreetMap attribution is retained.
 
 Not implemented yet:
-- Public deployment of the five-layer citywide PMTiles archive (a QA artifact exists, but is not yet hosted for public use)
+- Public deployment of the five-layer citywide PMTiles archive (the latest clipped archive is a QA artifact, not yet hosted for public use)
 - The final 2.5D map style and multi-layer cartographic hierarchy
 - Persian place/street search
 - Admin-authenticated store CRUD, product, merchant and moderation APIs
-- D1 database binding and applied migration (the proposed schema is in `database/migrations/0001_store_admin.sql`, but no database has been provisioned)
+- D1 database binding and applied migrations (the store schema and audit-hardening migration exist, but no database has been provisioned)
 
 The Worker currently serves the clean market-pilot PMTiles archive through its byte-range endpoint. That small-file implementation is suitable only for the pilot; the full-city archive remains a separate QA artifact pending visual review and production object storage.
 
-## Full-city extraction: spatial QA status (2026-12-18)
+## Full-city extraction and citywide vector-tile QA — 18 December 2026
 
-The full-city OSM extraction workflow completed successfully in [run 50311719782](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50311719782). It downloaded the Geofabrik Iran PBF, extracted the buffered Shahrud candidate extent with Osmium `smart`, passed `osmium check-refs` with zero missing way-node references, exported GeoJSON, generated six thematic layers, and uploaded the result as the 7-day artifact [shahrud-city-osm-data](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50311719782/artifacts/17233677127).
+The latest clean full-city extraction completed in [run 50328147087](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50328147087), artifact ID `17239429696`. The source GeoJSON contains 8,491 features: 5,744 roads, 562 buildings, 361 amenities, 255 landuse features, 91 natural features and 127 waterways. OSM shop/business features are not included in the retained display data. The raw PBF is an ephemeral workflow intermediate and is not retained in the uploaded artifact.
 
-The historical source artifact from run `50311719782` included 141 shop-tagged OSM objects in its QA count. That artifact is superseded for public-map preparation. The current extraction workflow strips `shop` tags and excludes standalone shop-only POIs before producing the retained GeoJSON artifact, while preserving a feature if it also carries a base-map tag such as `building` or `highway`. The raw PBF is an ephemeral workflow intermediate and is no longer retained in the uploaded artifact. No shop layer is generated; administrator-created and approved records remain the only source of store locations. It includes 3,682 named features. Geometry types are 1,459 Points, 6,433 LineStrings and 720 MultiPolygons. Structural checks passed: zero missing geometries, unsupported geometry types, invalid coordinates, empty coordinate arrays or duplicate IDs.
+The latest five-layer citywide PMTiles QA build completed in [run 50330289004](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50330289004), artifact ID `17240363657`, ZIP size 4,953,556 bytes; the PMTiles file is 5,251,312 bytes. It contains exactly five public base layers: `roads`, `buildings`, `amenities`, `waterways`, and `green_open`. No `osm_shops` layer is present.
 
-The initial source-envelope diagnostic counted 820 features with at least one coordinate outside the buffered extraction envelope. This does **not** mean 820 visible map features were outside the city extent: 705 were untagged dependency Points used to reconstruct OSM ways/relations, and 110 bounding boxes overlapped the envelope despite having outside coordinates. The five public base-map display layers (roads, buildings, amenities, waterways and green/open space) are checked geometrically with Shapely. Only features wholly outside the envelope are excluded. Boundary-crossing geometries are retained intact without clipping. No source geometries were clipped.
+### Geometry clipping and extent verification
 
-This is a **successful source-data extraction and QA-reviewed vector-tile build, not an approved production GIS dataset**. The OSM boundary relation remains a candidate rather than a legally verified municipal boundary. Road topology, relation completeness and visual placement still require review against the rendered map. The extraction artifact expires after seven days unless retained elsewhere.
+Inspection of the earlier PMTiles header revealed that a large multipart nature-reserve feature (OSM relation 11506310, Tepal No Hunting Area) extended far outside the buffered city extraction envelope. The previous "retain complete geometry if it intersects" policy therefore caused the archive's declared bounds to expand well beyond Shahrud. Several road and waterway features also crossed the acquisition envelope.
 
-## Spatial QA diagnostic semantics
+The preparation pipeline now clips every intersecting display geometry to the buffered extraction envelope, excludes wholly outside features, and preserves each source geometry's dimension. This is a display/tile-preparation operation only; the original source GeoJSON remains unchanged in the extraction artifact. The latest extent QA reports:
+- 44 road, 4 building, 4 amenity, 14 waterway and 23 green/open features clipped to the envelope.
+- 1 wholly outside waterway feature excluded.
+- Zero geometry or extent QA errors.
 
-The extraction-envelope QA is a conservative bounding-box diagnostic, not a geometry intersection or clipping operation. It reports whether a feature has any vertices outside the envelope, then compares that feature's bounding box with the envelope. A bounding-box overlap does not prove that the actual geometry intersects the envelope; a disjoint bounding box is strong evidence that the feature is wholly outside. These diagnostics are used to prioritize review only. They do not authorize clipping, dropping, or publishing source geometries.
+The new PMTiles v3 header confirms bounds `[54.900623, 36.3619429, 55.040287, 36.460161]`, matching the buffered extraction envelope. It contains 8,759 addressed tiles, 7,801 tile entries and 6,643 tile contents, with zoom levels 9–18. The earlier archive had 36,780 addressed tiles and bounds extending to longitude 54.589; the outlying multipart geometry no longer expands the archive.
 
-## Citywide multi-layer vector-tile QA build — 18 December 2026
+The clipping change was merged after its synthetic GIS regression test and full Worker validation passed in [run 50330032232](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50330032232). The post-merge citywide PMTiles build also completed successfully.
 
-The latest five-layer citywide QA build is [run 50327281329](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50327281329), artifact [shahrud-city-multilayer-pmtiles](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50327281329/artifacts/17239313174), ZIP size 5,540,425 bytes; the PMTiles archive is 6,195,279 bytes. It was built from the refreshed shop-free city extraction [run 50326799037](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50326799037), artifact ID `17239963779`. The source GeoJSON contains 8,491 features, including 5,744 roads, 562 buildings, 361 amenities, 255 landuse, 91 natural features and 127 waterways; the shop count is zero. The archive contains exactly five public base layers: `roads`, `buildings`, `amenities`, `waterways`, and `green_open`; there is no `osm_shops` layer. Spatial QA reported no errors and retained boundary-crossing geometries without clipping.
-
-**This is a QA artifact only and is not deployed to the public Worker.** The live map remains the clean market-area pilot. The citywide archive still needs binary metadata/tile inspection, browser visual review, and a suitable object-storage origin. Do not set `cityPmtilesUrl` to a nonexistent production URL or commit the full-city archive to Worker static assets as a shortcut. Cloudflare R2 is not enabled.
+**This remains a QA artifact, not a production map deployment.** The live map still serves the clean market-area pilot. The citywide archive requires visual review and a suitable object-storage origin before activation. Cloudflare R2 is not enabled. The OSM boundary relation remains a candidate rather than a legally verified municipal boundary.
 
 ## Store-location governance
 
