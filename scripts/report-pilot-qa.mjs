@@ -41,7 +41,24 @@ function visitCoordinates(value, callback) {
   }
   for (const child of value) visitCoordinates(child, callback);
 }
-function samePosition(a, b) {\n  return Array.isArray(a) && Array.isArray(b) && a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[1] === b[1];\n}\nfunction inspectLine(line) {\n  if (!Array.isArray(line) || line.length < 2) counts.shortLines++;\n}\nfunction inspectRing(ring) {\n  if (!Array.isArray(ring) || ring.length < 4) counts.shortPolygonRings++;\n  if (Array.isArray(ring) && ring.length >= 2 && !samePosition(ring[0], ring[ring.length - 1])) counts.unclosedPolygonRings++;\n}\nfunction inspectGeometry(g) {\n  if (!Array.isArray(g.coordinates) || g.coordinates.length === 0) counts.emptyCoordinates++;\n  if (g.type === "LineString") inspectLine(g.coordinates);\n  if (g.type === "MultiLineString") g.coordinates.forEach(inspectLine);\n  if (g.type === "Polygon") g.coordinates.forEach(inspectRing);\n  if (g.type === "MultiPolygon") g.coordinates.forEach((polygon) => polygon.forEach(inspectRing));\n}\nfunction countTag(key, value) {
+function samePosition(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[1] === b[1];
+}
+function inspectLine(line) {
+  if (!Array.isArray(line) || line.length < 2) counts.shortLines++;
+}
+function inspectRing(ring) {
+  if (!Array.isArray(ring) || ring.length < 4) counts.shortPolygonRings++;
+  if (Array.isArray(ring) && ring.length >= 2 && !samePosition(ring[0], ring[ring.length - 1])) counts.unclosedPolygonRings++;
+}
+function inspectGeometry(g) {
+  if (!Array.isArray(g.coordinates) || g.coordinates.length === 0) counts.emptyCoordinates++;
+  if (g.type === "LineString") inspectLine(g.coordinates);
+  if (g.type === "MultiLineString") g.coordinates.forEach(inspectLine);
+  if (g.type === "Polygon") g.coordinates.forEach(inspectRing);
+  if (g.type === "MultiPolygon") g.coordinates.forEach((polygon) => polygon.forEach(inspectRing));
+}
+function countTag(key, value) {
   if (value === undefined || value === null || value === false || value === "") return;
   const label = String(value);
   tagValues[key][label] = (tagValues[key][label] ?? 0) + 1;
