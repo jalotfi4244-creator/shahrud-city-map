@@ -52,7 +52,7 @@ jobs:
             "Ways: \([.elements[] | select(.type == \"way\")] | length)",
             "",
             "Candidates:",
-            (.elements[] |
+            (.elements[]? |
               [.type, (.id|tostring),
                (.tags.admin_level // "-"),
                (.tags["name:fa"] // .tags.name // "-"),
