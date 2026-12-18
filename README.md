@@ -31,6 +31,12 @@ This artifact is a **successful source-data extraction, not an approved producti
 
 The extraction-envelope QA is a conservative bounding-box diagnostic, not a geometry intersection or clipping operation. It reports whether a feature has any vertices outside the envelope, then compares that feature's bounding box with the envelope. A bounding-box overlap does not prove that the actual geometry intersects the envelope; a disjoint bounding box is strong evidence that the feature is wholly outside. These diagnostics are used to prioritize review only. They do not authorize clipping, dropping, or publishing source geometries.
 
+## Pilot vector-tile prototype
+
+A separate workflow, `.github/workflows/pilot-vector-tiles.yml`, has been added to convert the latest successful pilot GeoJSON artifact into an experimental PMTiles package using Tippecanoe. It consumes the existing GitHub Actions artifact rather than downloading the Iran PBF again. This is a pipeline prototype only: the pilot extent is not citywide coverage, its OSM features are not yet approved display data, and the PMTiles artifact is not deployed to Cloudflare. The workflow must complete successfully and its tile output must be inspected before the app is switched from the temporary raster basemap.
+
+Pilot extraction run: [50312784861](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50312784861). The source artifact is retained for seven days.
+
 ## Progressive Web App shell
 
 The app now includes a web-app manifest, installable app metadata, a service worker, and an offline fallback page. The service worker caches only same-origin application-shell files; it deliberately does not cache OpenStreetMap raster tiles or API responses. The interface shell can reopen offline after its first successful load, but the live base map, search and location data still require a network connection. This is not an offline map package.
