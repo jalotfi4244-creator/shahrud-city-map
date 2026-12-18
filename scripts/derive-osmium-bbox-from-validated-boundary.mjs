@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 export function deriveBufferedBbox(collection, bufferKm = 1.5) {
   if (!Number.isFinite(bufferKm) || bufferKm < 0 || bufferKm > 20) {
@@ -58,7 +60,7 @@ export function deriveBufferedBbox(collection, bufferKm = 1.5) {
   };
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const input = process.argv[2] ?? "output/shahrud-city-boundary-candidate.geojson";
   const output = process.argv[3] ?? "output/shahrud-city-extract-bbox.json";
   const bufferKm = Number(process.argv[4] ?? 1.5);
