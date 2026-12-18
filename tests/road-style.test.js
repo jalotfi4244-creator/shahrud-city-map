@@ -107,3 +107,10 @@ test("mapped bridges and tunnels receive distinct street treatments", () => {
   assert.match(app, /\["has", "bridge"\]/);
   assert.match(app, /\["has", "tunnel"\]/);
 });
+
+test("two-sided sidewalk bands leave the carriageway visible and place curbs at the outside edge", () => {
+  const broadSidewalks = (app.match(/"line-gap-width": roadPx/g) || []).length;
+  const outerCurbEdges = (app.match(/"line-gap-width": \["\+", roadPx, \["\*", 3\.2, metresToPixels\]\]/g) || []).length;
+  assert.equal(broadSidewalks, 2, "pilot and city sidewalks must preserve the asphalt center");
+  assert.equal(outerCurbEdges, 2, "pilot and city curb strokes must sit outside the sidewalk band");
+});
