@@ -45,6 +45,21 @@ async function runBuild(data) {
 
 
 
+
+async function runBbox(feature, bufferKm = "1.5") {
+  const dir = await mkdtemp(join(tmpdir(), "shahrud-bbox-test-"));
+  const input = join(dir, "boundary.geojson");
+  const output = join(dir, "bbox.json");
+  await writeFile(input, JSON.stringify({ type: "FeatureCollection", features: [feature] }));
+  const result = spawnSync(process.execPath, [
+    new URL("../scripts/derive-osmium-bbox.mjs", import.meta.url).pathname,
+    input, output, bufferKm
+  ], { encoding: "utf8" });
+  const bbox = result.status === 0 ? JSON.parse(await readFile(output, "utf8")) : null;
+  await rm(dir, { recursive: true, force: true });
+  return { result, bbox };
+}
+
 async function runPoly(feature) {
   const dir = await mkdtemp(join(tmpdir(), "shahrud-poly-test-"));
   const input = join(dir, "boundary.geojson");
@@ -169,4 +184,23 @@ test("rejects holes rather than dropping them during Osmium conversion", async (
   const { result } = await runPoly(feature);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Boundary holes are not supported/);
+});
+
+test("derives a buffered Osmium bbox without changing the source boundary", async () => {
+  const feature = exportedRelation([[54.9, 36.3], [55.0, 36.3], [55.0, 36.4], [54.9, 36.4], [54.9, 36.3]]);
+  const { result, bbox } = await runBbox(feature, "1.5");
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(bbox.bufferKm, 1.5);
+  assert.ok(bbox.bufferedBounds.west < bbox.boundaryBounds.west);
+  assert.ok(bbox.bufferedBounds.south < bbox.boundaryBounds.south);
+  assert.ok(bbox.bufferedBounds.east > bbox.boundaryBounds.east);
+  assert.ok(bbox.bufferedBounds.north > bbox.boundaryBounds.north);
+  assert.match(bbox.osmiumBbox, /^\\d+\\.\\d+,-?\\d+\\.\\d+,\\d+\\.\\d+,-?\\d+\\.\\d+$/);
+});
+
+test("rejects an excessive extraction buffer", async () => {
+  const feature = exportedRelation([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]);
+  const { result } = await runBbox(feature, "21");
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Buffer must be between 0 and 20 kilometres/);
 });
