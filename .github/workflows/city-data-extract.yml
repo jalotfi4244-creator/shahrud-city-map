@@ -180,7 +180,8 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          jq -r '
+          if [ -s output/shahrud-city-qa.json ]; then
+            jq -r '
             "Total features: \(.counts.total)",
             "Roads: \(.counts.roads)",
             "Buildings: \(.counts.buildings)",
@@ -192,7 +193,10 @@ jobs:
             "Named features: \(.counts.named)",
             "Duplicate IDs: \(.duplicateIdCount)",
             "Geometry types: \(.geometryTypes)"
-          ' output/shahrud-city-qa.json > output/report.txt
+            ' output/shahrud-city-qa.json > output/report.txt
+          else
+            echo "City GeoJSON QA was not produced in this run." > output/report.txt
+          fi
           printf '\n© OpenStreetMap contributors\n' >> output/report.txt
           cat output/report.txt
 
