@@ -263,3 +263,14 @@ Send to 10006318 only after confirming the shortcode is still active and that th
 No SMS was sent by the project, no paid order was placed, and no production map data was changed.
 
 Reference: https://xkmap.com/buy_surveing_map_and_photo/ (section 6 cites NCC-hosted PDF https://www.ncc.gov.ir/images/docs/files/000003/nf00003750-1.pdf).
+
+
+## Official NCC publication: nationwide aerial-imaging program and GSD lead — 2026-12-19
+
+The National Cartographic Center's own technical journal (issue 121, autumn 1403; hosted on ncc.gov.ir) reports a project defined in winter 1402 for aerial imaging with 20 cm GSD and orthophoto production for 1:25,000 map blocks in cadastral zones 1 and 2, initiated by the National Organization for Registration of Deeds and Properties. This is a credible official lead for asking whether Shahrud intersects any relevant block or later flight plan. It does NOT establish that Shahrud is inside the project footprint, that the imagery is publicly accessible, or that its derivative-use license permits this app.
+
+The same NCC journal (issue 122, winter 1403) states that countrywide aerial photography operations were underway under NCC technical supervision, subject to project specifications and available capacity. This strengthens the case for a targeted inquiry to NCC about Shahrud's actual flight blocks and acquisition dates, rather than assuming there is no recent imagery. It still does not confirm Shahrud coverage.
+
+Inquiry should explicitly ask whether Shahrud (AOI approximately 54.9–55.1E, 36.35–36.5N) is covered by: (1) the 20 cm GSD cadastral/1:25,000 project; (2) any countrywide aerial-imaging blocks; and (3) archived historic flights. Request block boundaries, acquisition dates, orthophoto availability, positional accuracy, access price, and written permission for derivative vector digitization/commercial app use.
+
+Sources: NCC technical journal issue 121, https://ncc.gov.ir/uploads/1/2025/Jul/07/ (PDF indexed as issue 121, autumn 1403; search result excerpt); NCC technical journal issue 122, https://ncc.gov.ir/uploads/1/2025/Jul/07/ (PDF indexed as issue 122, winter 1403).
