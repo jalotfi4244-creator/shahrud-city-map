@@ -9,7 +9,7 @@
   <script>
     window.addEventListener("error", function(event) {
       const panel=document.getElementById("error-panel"), loading=document.getElementById("loading-panel");
-      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای اجرای محیط سه‌بعدی: "+(event.message||"بارگذاری یکی از فایل‌های برنامه ناموفق بود.")+" — فایل اجرایی محلی بارگذاری نشد؛ وضعیت مسیر و پاسخ سرور را بررسی می‌کنیم.";}
+      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای اجرای محیط سه‌بعدی: "+(event.message||"خطای نامشخص")+"\\n"+(event.error?.stack||"برای تشخیص دقیق، جزئیات خطا ثبت شد.");}
       const status=document.getElementById("world-status");if(status)status.textContent="خطا در بارگذاری برنامه";
     }, true);
     window.addEventListener("unhandledrejection", function(event) {
