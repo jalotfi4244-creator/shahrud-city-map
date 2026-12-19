@@ -176,9 +176,14 @@ function addPilotStreetLayers(mapInstance) {
   });
   // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
   // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
-  const estimatedSidewalkRoad = ["all", line,
+  // Estimate only the side with missing sidewalk evidence. Preserve explicit
+  // side-specific "no" values and global declarations such as sidewalk=no/both.
+  const estimatedSidewalkRoad = (side) => ["all", line,
     ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
-    ["!", ["has", "sidewalk"]], ["!", ["has", "sidewalk:left"]], ["!", ["has", "sidewalk:right"]], ["!", ["has", "sidewalk:both"]]
+    ["!", ["has", "sidewalk:" + side]],
+    ["!", ["has", "sidewalk:both"]],
+    ["!", ["in", ["get", "sidewalk"], ["literal", ["both", "yes", "no", "separate"]]]],
+    ["!=", ["get", "sidewalk"], side]
   ];
   const estimatedSidewalkM = ["match", ["get", "highway"],
     "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
@@ -188,7 +193,7 @@ function addPilotStreetLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: estimatedSidewalkRoad,
+      filter: estimatedSidewalkRoad(side),
       paint: {
         "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
@@ -197,7 +202,7 @@ function addPilotStreetLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: estimatedSidewalkRoad,
+      filter: estimatedSidewalkRoad(side),
       paint: {
         "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
@@ -419,9 +424,14 @@ function addCityLayers(mapInstance) {
   });
   // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
   // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
-  const estimatedSidewalkRoad = ["all", line,
+  // Estimate only the side with missing sidewalk evidence. Preserve explicit
+  // side-specific "no" values and global declarations such as sidewalk=no/both.
+  const estimatedSidewalkRoad = (side) => ["all", line,
     ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
-    ["!", ["has", "sidewalk"]], ["!", ["has", "sidewalk:left"]], ["!", ["has", "sidewalk:right"]], ["!", ["has", "sidewalk:both"]]
+    ["!", ["has", "sidewalk:" + side]],
+    ["!", ["has", "sidewalk:both"]],
+    ["!", ["in", ["get", "sidewalk"], ["literal", ["both", "yes", "no", "separate"]]]],
+    ["!=", ["get", "sidewalk"], side]
   ];
   const estimatedSidewalkM = ["match", ["get", "highway"],
     "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
@@ -431,7 +441,7 @@ function addCityLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: estimatedSidewalkRoad,
+      filter: estimatedSidewalkRoad(side),
       paint: {
         "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
@@ -440,7 +450,7 @@ function addCityLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: estimatedSidewalkRoad,
+      filter: estimatedSidewalkRoad(side),
       paint: {
         "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
