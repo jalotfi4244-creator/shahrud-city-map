@@ -7,7 +7,9 @@ const config = JSON.parse(
   await readFile(new URL("../public/map-config.json", import.meta.url), "utf8")
 );
 
-test("map remains north-up in both viewing modes", () => {
+test("map remains north-up and supports close inspection zoom", () => {
+  assert.match(app, /maxZoom:\s*22/);
+  assert.match(app, /19, 8\\.326, 20, 16\\.652, 22, 66\\.608/);
   assert.match(app, /bearing:\s*0/);
   assert.match(app, /pitch:\s*is2_5DView\s*\?/);
 });
