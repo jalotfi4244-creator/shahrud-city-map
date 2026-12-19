@@ -32,6 +32,25 @@ Each parcel feature should carry:
 
 Parcel boundaries must be separate from buildings. Later, each manually constructed building object will reference one parcel ID and retain its own footprint, orientation, dimensions, and source evidence. Do not infer parcel shape, area, frontage, setbacks, or building placement from nearby building footprints.
 
+## Aerial-imagery sourcing status — 19 December 2026
+
+No source has yet been confirmed as a licensed, georeferenced, street-detail image covering the Shahrud working extent. Do not digitize production road edges from an unverified screenshot or from a catalog record without inspecting its footprint, capture date, ground sampling distance (GSD), georeferencing/positional accuracy, and derivative-use license.
+
+Publicly documented discovery leads (coverage for Shahrud is unconfirmed):
+
+- Iran's National Cartographic Center (NCC) Rasa product index is described as exposing digital footprints/indexes of available geospatial products through web services. Search the exact Shahrud AOI and inspect product metadata before assuming any aerial frame exists.
+- IRANSAR advertises an aerial-imagery archive search from the 1960s to present, with per-result footprint, overlap, nominal resolution, quality and preview. Its own service description warns that coverage and resolution vary by location and date; it is a discovery lead, not proof of Shahrud coverage.
+- LAND INFO advertises high-resolution satellite products for Iran, including 30–50 cm-class options, and requests an AOI for archive search. This is a commercial lead; actual Shahrud scene availability, acquisition date, license and price require written confirmation.
+- The expanded OpenAerialMap STAC scan searches all collections returned for the project AOI and records image assets, GSD and dates. A positive catalog match is still only a candidate until the asset is accessible, georeferenced, sufficiently detailed, licensed for derivative digitization, and visually inspected.
+
+Useful discovery URLs:
+- https://rasa.ncc.gov.ir/
+- https://iransar.space/services/aerial-imagery/
+- https://landinfo.com/country/iran-topographic-map-data-satellite-imagery/
+- https://api.imagery.hotosm.org/stac/search
+
+Minimum acceptance target for street-edge digitization: preferably GSD at or below 0.5 m/pixel, with known acquisition date, suitable positional accuracy, full AOI coverage, and explicit permission for derived vector data. A 0.5–1.5 m image may help with broad road alignment but should not automatically be accepted for curbs, narrow sidewalks or lane markings. These are project screening thresholds, not a claim that any provider currently supplies such imagery for Shahrud.
+
 ## Accuracy policy
 
 - Explicit measured width/geometry takes precedence.
