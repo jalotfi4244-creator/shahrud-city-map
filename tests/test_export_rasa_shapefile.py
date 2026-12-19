@@ -47,8 +47,8 @@ class RasaShapefileExportTests(unittest.TestCase):
                 shp = archive.read("shahrud_rasa_search_envelope.shp")
                 shx = archive.read("shahrud_rasa_search_envelope.shx")
                 self.assertEqual(struct.unpack(">i", shp[:4])[0], 9994)
-                self.assertEqual(struct.unpack("<i", shp[32:36])[0], 1000)
-                self.assertEqual(struct.unpack("<i", shp[36:40])[0], 5)
+                self.assertEqual(struct.unpack("<i", shp[28:32])[0], 1000)
+                self.assertEqual(struct.unpack("<i", shp[32:36])[0], 5)
                 self.assertEqual(struct.unpack(">2i", shp[100:108]), (1, 64))
                 self.assertEqual(struct.unpack(">2i", shx[100:108]), (50, 64))
                 self.assertIn("WGS_1984", archive.read(
