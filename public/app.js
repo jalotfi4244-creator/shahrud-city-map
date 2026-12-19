@@ -214,7 +214,7 @@ function addPilotStreetLayers(mapInstance) {
       filter: estimatedSidewalkRoad(side),
       paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx, ["*", 0.175, metresToPixels]],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx, ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.9
       }
     });
@@ -506,7 +506,7 @@ function addCityLayers(mapInstance) {
       filter: estimatedSidewalkRoad(side),
       paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx, ["*", 0.175, metresToPixels]],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx, ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.9
       }
     });
