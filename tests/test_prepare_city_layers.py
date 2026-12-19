@@ -24,6 +24,25 @@ def feature(geometry, name):
 
 
 class PrepareCityLayersTests(unittest.TestCase):
+    def test_boulevard_medians_are_inferred_between_opposing_oneway_main_roads(self):
+        from pyproj import Transformer
+        from shapely.ops import transform
+        derive = runpy.run_path(str(SCRIPT))["derive_boulevard_medians"]
+        to_wgs84 = Transformer.from_crs("EPSG:32640", "EPSG:4326", always_xy=True).transform
+        to_metric = Transformer.from_crs("EPSG:4326", "EPSG:32640", always_xy=True).transform
+        extent = box(55.0, 36.4, 55.02, 36.42)
+        first = transform(to_metric, LineString([(55.001, 36.41), (55.019, 36.41)]))
+        second = LineString([(x, y + 20) for x, y in first.coords])
+        roads = [
+            {"type": "Feature", "properties": {"highway": "primary", "oneway": "yes", "lanes": "2"}, "geometry": mapping(transform(to_wgs84, first))},
+            {"type": "Feature", "properties": {"highway": "primary", "oneway": "-1", "lanes": "2"}, "geometry": mapping(transform(to_wgs84, LineString(list(second.coords)[::-1])))},
+        ]
+        medians = derive(roads, extent)
+        self.assertTrue(medians)
+        self.assertTrue(shape(medians[0]["geometry"]).is_valid)
+        self.assertEqual(medians[0]["properties"]["kind"], "schematic_planted_median")
+        self.assertEqual(derive([roads[0], roads[0]], extent), [])
+
     def test_intersecting_geometries_are_clipped_and_keep_their_dimension(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
