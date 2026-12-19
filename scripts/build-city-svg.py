@@ -86,8 +86,9 @@ def main():
                 road_polys.append(surf); road_classes[hw]+=1
                 # Only long, genuinely broad arterial streets receive markings,
                 # sidewalks, trees and lamps. Residential/service alleys stay plain.
+                broad_threshold = 11.5 if p.get("oneway") in ("yes","1","true") else 16.0
                 broad = (not is_roundabout and hw in {"trunk","primary","secondary"}
-                         and width >= 16.0 and ln.length >= 180)
+                         and width >= broad_threshold and ln.length >= 180)
                 if broad:
                     wide_road_polys.append(surf)
                     furnishing_lines.append((ln,width))
