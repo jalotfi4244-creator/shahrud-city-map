@@ -151,19 +151,19 @@ def main():
             paired_midlines.append((mid,half_gap))
             used_pairs.update((i,j))
             break
-    # User-directed fallback for the Azadi/Kargar boulevard: OSM does not
-    # consistently map its two carriageways as a parallel one-way pair.
-    # If geometric pairing fails, place one modest raised concrete median
-    # directly on the longest mapped named corridor instead of blocking progress.
-    if not paired_midlines:
-        named_corridors = [
-            (ln,width,hw,name)
-            for ln,width,hw,name,oneway in arterial_candidates
-            if ('آزادی' in str(name) or 'کارگر' in str(name)) and ln.length >= 100
-        ]
-        if named_corridors:
-            chosen=max(named_corridors,key=lambda item:item[0].length)
-            paired_midlines.append((chosen[0],1.8))
+    # User-directed Azadi/Kargar boulevard treatment. OSM does not always
+    # encode both carriageways as a matching one-way pair, so ensure a named
+    # corridor gets its simple narrow concrete median even when other medians
+    # have already been detected elsewhere in the city.
+    named_corridors = [
+        (ln,width,hw,name)
+        for ln,width,hw,name,oneway in arterial_candidates
+        if ('آزادی' in str(name) or 'کارگر' in str(name)) and ln.length >= 100
+    ]
+    for named_ln, named_width, named_hw, named_name in sorted(named_corridors, key=lambda item:item[0].length, reverse=True):
+        if not any(named_ln.distance(existing_midline) < 14.0 for existing_midline, _ in paired_midlines):
+            paired_midlines.append((named_ln,1.8))
+            break
     
     asphalt=unary_union(road_polys).buffer(0)
     # Keep ordinary alleys free of added sidewalk/curb furniture; build these
