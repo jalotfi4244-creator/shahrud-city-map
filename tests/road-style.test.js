@@ -30,6 +30,20 @@ test("synthetic centerlines exclude roads explicitly tagged as one-way", () => {
   assert.doesNotMatch(city, /const estimatedMedianRoad/);
 });
 
+test("synthetic lane markings are restricted to major roads, not tertiary streets or alleys", () => {
+  const pilot = app.slice(app.indexOf("function addPilotStreetLayers"), app.indexOf("function addCityLayers"));
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  for (const section of [pilot, city]) {
+    const start = section.indexOf("const markedRoad");
+    const end = section.indexOf("];", start) + 2;
+    const filter = section.slice(start, end);
+    assert.match(filter, /"motorway", "trunk", "primary", "secondary"/);
+    assert.doesNotMatch(filter, /"tertiary"|residential|service/);
+  }
+  assert.match(city, /const mappedOneWayMultiLane[\\s\\S]*?"motorway", "trunk", "primary", "secondary"/);
+  assert.doesNotMatch(city.slice(city.indexOf("const mappedOneWayMultiLane"), city.indexOf("mapInstance.addLayer({", city.indexOf("const mappedOneWayMultiLane"))), /"tertiary"/);
+});
+
 test("tree symbols are limited to individually mapped tree points in pilot and city views", () => {
   assert.match(app, /id: "pilot-tree-canopies"/);
   const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialReference"));
