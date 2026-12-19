@@ -16,6 +16,14 @@ const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.
 const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
 const storeHardening = await readFile(new URL("../database/migrations/0002_store_audit_immutability.sql", import.meta.url), "utf8");
 
+test("city vector workflow produces a separate road-only visual-review artifact", () => {
+  assert.match(workflow, /output\/shahrud-city-roads\.pmtiles/);
+  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
+  const roadOnlyBuild = workflow.slice(workflow.indexOf("Build road-only city PMTiles"), workflow.indexOf("Upload citywide vector tiles"));
+  assert.doesNotMatch(roadOnlyBuild, /-L buildings:|-L amenities:|-L waterways:|-L green_open:/);
+  assert.match(roadOnlyBuild, /productionEnabled:false/);
+});
+
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
   assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
