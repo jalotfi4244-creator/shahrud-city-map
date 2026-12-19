@@ -48,7 +48,7 @@ test("estimated sidewalks and curb edges are present without guessed boulevard m
     'id: "pilot-estimated-curb-" + side',
   ]) assert.ok(source.includes(id), `missing estimated street layer declaration: ${id}`);
   assert.ok(source.includes("not aerially surveyed measurements"));
-  assert.ok(source.includes("visual planning estimate"));
+  assert.doesNotMatch(source, /estimatedMedianRoad|estimatedMedianPx|estimated-boulevard-median/);
 });
 
 test("city map notice discloses schematic estimated street furniture", () => {
