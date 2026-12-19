@@ -32,6 +32,33 @@ Each parcel feature should carry:
 
 Parcel boundaries must be separate from buildings. Later, each manually constructed building object will reference one parcel ID and retain its own footprint, orientation, dimensions, and source evidence. Do not infer parcel shape, area, frontage, setbacks, or building placement from nearby building footprints.
 
+## Google Earth / Google Maps imagery policy for this project
+
+Reviewed 19 December 2026 against Google's published Geo Guidelines and Maps Platform policies.
+
+Google Earth is useful for a person to visually inspect the city, but it is not an acceptable production source for this commercial map's road digitization workflow:
+
+- Google says Google Earth imagery may not be used on the web or in apps for commercial/promotional purposes; the permitted handful of static exports is limited to non-commercial uses and requires visible attribution.
+- Google Maps Platform terms prohibit exporting, scraping, bulk-downloading, storing, or redistributing imagery outside the services.
+- Google explicitly prohibits tracing or digitizing roads and other features from satellite imagery for derived datasets under the Maps Platform restrictions.
+- Therefore, do not download Google Earth tiles, use unofficial tile endpoints, automate screenshots, remove attribution, trace roads from Google imagery, or publish Google imagery as this application's background layer.
+- A separate written commercial license or agreement directly authorizing the exact intended use would need legal review before any exception is considered.
+
+Official policy references:
+- https://about.google/brand-resource-center/products-and-services/geo-guidelines/
+- https://developers.google.com/maps/faq
+- https://cloud.google.com/terms/maps-platform/eea
+
+### Accepted workflow for a lawful aerial base
+
+1. Obtain an orthorectified aerial/satellite image from a provider that explicitly permits commercial use and derivative vector digitization.
+2. Require the provider to confirm the Shahrud AOI footprint, acquisition date, GSD, horizontal accuracy/CRS, image delivery format, attribution, and rights to publish derived road vectors in a commercial web application.
+3. Keep the original imagery private for editing/QA unless the license separately allows public redistribution.
+4. Georeference the source correctly, inspect it in GIS, and digitize carriageway edges, sidewalks, curbs, medians, markings and grade-separated structures as separate layers.
+5. Record source ID, license, acquisition date, GSD and editor in the dataset metadata. Do not mix estimated OSM widths with image-digitized measurements without explicit provenance.
+
+Until such a source is approved, retain the current OSM-derived road network as a clearly labeled provisional base. Do not claim that its widths, sidewalks, curbs or markings were measured from aerial imagery.
+
 ## Aerial-imagery sourcing status — 19 December 2026
 
 No source has yet been confirmed as a licensed, georeferenced, street-detail image covering the Shahrud working extent.
