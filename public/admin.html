@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263d37"><title>مدیریت تجهیزات شهری شاهرود</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="/admin.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/admin.js" defer></script>
+</head>
+<body>
+<header class="admin-top"><a href="/">← نقشهٔ شهر</a><div><b>مدیریت چیدمان شهری</b><small>درخت، جدول، تیر برق و روشنایی</small></div><span id="save-state">ذخیرهٔ محلی</span></header>
+<main class="layout">
+<aside class="panel">
+  <h1>ابزار جانمایی</h1>
+  <p class="hint">یک مدل انتخاب کن و روی نقشه بزن. برای جدول، نقاط مسیر را در امتداد لبهٔ آسفالت ثبت کن.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-kind="tree">درخت</button><button class="tab" data-kind="curb">جدول</button><button class="tab" data-kind="pole">تیر برق</button><button class="tab" data-kind="park-light">چراغ پارکی</button>
+  </div>
+  <h2 id="catalog-title">مدل‌های درخت</h2><div id="catalog" class="catalog"></div>
+  <section class="tool-section">
+    <h2>تنظیمات مورد انتخاب</h2>
+    <label>اندازه <output id="scale-value">۱۰۰٪</output><input id="scale" type="range" min="50" max="180" value="100"></label>
+    <label>چرخش <output id="rotation-value">۰°</output><input id="rotation" type="range" min="0" max="359" value="0"></label>
+    <label>فاصلهٔ تکرار جدول (متر)<input id="curb-spacing" type="number" min="1" max="20" value="2"></label>
+    <div class="actions"><button id="delete" class="danger" disabled>حذف انتخاب</button><button id="duplicate" disabled>تکثیر</button></div>
+  </section>
+  <section class="tool-section">
+    <h2>ابزار جدول‌کشی</h2>
+    <p class="hint">حالت ترسیم را فعال کن و نقاط را دقیقاً روی لبهٔ آسفالت مشخص کن؛ با پایان مسیر، جدول پیوسته ساخته می‌شود.</p>
+    <div class="actions"><button id="curb-start" class="primary">شروع مسیر جدول</button><button id="curb-finish" disabled>پایان مسیر</button><button id="curb-undo" disabled>برگشت نقطه</button></div>
+  </section>
+  <section class="tool-section">
+    <h2>مدیریت اطلاعات</h2>
+    <div class="actions"><button id="export" class="primary">خروجی و پشتیبان JSON</button><button id="import">ورود فایل JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+    <button id="clear-all" class="danger wide">پاک‌کردن همهٔ چیدمان‌ها</button>
+    <p class="hint">در این نسخه، تغییرات در همین مرورگر ذخیره می‌شوند و با خروجی JSON قابل انتقال‌اند. انتشار عمومی و ذخیرهٔ مرکزی سرور هنوز به اتصال امن پنل ادمین نیاز دارد.</p>
+  </section>
+  <div class="counts" id="counts">۰ عنصر ثبت شده</div>
+</aside>
+<section class="map-area"><div class="map-head"><b>نقشهٔ پایهٔ شاهرود</b><span>برای جانمایی، روی نقشه انتخاب کن</span></div><div id="admin-map"></div><div class="map-legend">نقشهٔ پایه ثابت است؛ جانمایی‌ها در یک لایهٔ جدا ذخیره می‌شوند.</div></section>
+</main>
+</body></html>
