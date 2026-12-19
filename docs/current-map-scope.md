@@ -198,3 +198,20 @@ Discovery implications:
 - Do not infer Shahrud coverage from the national archive total or from third-party summaries of the archive.
 
 A reported archive total is a stronger reason to pursue a targeted NCC archive query, not evidence that a suitable image has already been found. The production map remains unchanged until an exact Shahrud frame/product is identified, its quality and positional accuracy are assessed, and its license is confirmed.
+
+
+## National aerial archive statement and follow-up — 2026-12-19
+
+A report dated 12 Aban 1405 (3 November 2026) quoting the head of the National Cartographic Center states that NCC's national archive contains more than six million aerial images dating from the 1330s SH onward, and that the organization has more than 70 years of mapping experience. This is a national archive statistic, not evidence of Shahrud-specific coverage, image condition, scan availability, resolution, positional accuracy, or reuse rights.
+
+Follow-up actions:
+- In the NCC/Rasa catalog, query the Shahrud AOI across all aerial-photo index layers and record exact frame IDs and flight-line/project metadata.
+- Include both recent digital imagery and historical analog frames; ask NCC whether historical negatives/prints have been scanned and whether camera calibration and flight metadata are available.
+- IRANSAR publicly describes an archive-discovery workflow with AOI drawing or compatible polygon upload and per-result timeline, footprint, overlap, nominal resolution and preview. Treat this as a discovery/service lead only: no Shahrud match has been confirmed and no coverage, source provenance, price, or derivative-use license is established by the public description.
+- Request a sample result and written quote/terms before any paid order. No purchase or paid request is authorized by this documentation.
+- Keep production geometry unchanged until a specific Shahrud image/frame has been obtained, visually inspected, georeferenced, checked for positional error, and cleared for derivative vector use.
+
+Sources reviewed:
+- Public report quoting NCC head on the national archive: https://s4.soumashop.ir/news/6998889/
+- IRANSAR service description: https://iransar.space/
+- Rasa usage guide describing spatial index lookup and aerial-photo metadata: https://xkmap.com/NCC_PRODUCT_HELP/
