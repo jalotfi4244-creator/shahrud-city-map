@@ -215,3 +215,19 @@ Sources reviewed:
 - Public report quoting NCC head on the national archive: https://s4.soumashop.ir/news/6998889/
 - IRANSAR service description: https://iransar.space/
 - Rasa usage guide describing spatial index lookup and aerial-photo metadata: https://xkmap.com/NCC_PRODUCT_HELP/
+
+
+## Archive resolution screening update — 2026-12-19
+
+The currently published IRANSAR archive page describes historical imagery records from the 1960s onward and says that some older high-quality archive material may have nominal resolution around 2 m. It explicitly cautions that resolution and coverage vary by date and location, and that nominal spatial resolution is not positional/cadastral accuracy. No Shahrud-specific footprint, acquisition date, source identity, or license was returned in the public page search.
+
+Project decision:
+- Treat any ~2 m historical image as contextual/broad-alignment evidence only until a specific frame is inspected. It is not accepted by default for curb edges, narrow sidewalks, lane markings, or precise asphalt boundaries.
+- Continue requesting the actual footprint, date, native scan/GSD, georeferencing status, independent positional accuracy (RMSE/CE90), and derivative-use terms for each candidate.
+- A national archive count or a service-wide advertised archive range must never be reported as confirmed coverage of Shahrud.
+- The NCC product-index guide indicates aerial-photo index metadata should include photo number, flight line, and flight/project name or number. Those identifiers remain the target for an exact catalog hit.
+
+References reviewed:
+- IRANSAR archive page: https://iransar.tech/
+- NCC/Rasa index guide (third-party guide): https://xkmap.com/ncc_product_help/
+- NCC archive statement reported by Tasnim: https://www.tasnimnews.ir/fa/news/1405/03/27/3619661/
