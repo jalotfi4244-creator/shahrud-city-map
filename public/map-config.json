@@ -73,7 +73,7 @@
       "extentErrors": 0
     }
   },
-  "note": "The live market-area pilot remains the published Worker asset. The five-layer citywide PMTiles archive is a QA artifact only. It is below the documented 25 MiB per-file Workers Static Assets limit; after visual review it can be published as a Worker static asset without requiring R2. The current road-only map must not enable buildings, amenities, waterways, or green-space layers. Store locations remain administrator-created and approved only.",
+  "note": "The road-only citywide PMTiles archive is committed to the repository and configured as the citywide map source. It is not yet live on the Worker: deployment requires the repository Actions secret CLOUDFLARE_API_TOKEN. The current live Worker continues to serve the previously deployed asset until deployment succeeds. Buildings, amenities, waterways and green-space layers remain disabled. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
@@ -99,16 +99,14 @@
     }
   },
   "roadOnlyReview": {
-    "status": "qa-artifact-only",
-    "runId": 50461541108,
-    "artifactId": 17298014954,
+    "status": "committed-awaiting-worker-deploy",
+    "runId": 50461900680,
     "artifactName": "shahrud-city-pmtiles-review",
-    "artifactZipBytes": 8247402,
     "pmtilesBytes": 3579414,
     "productionUrl": ""
   },
   "publishedRoadOnly": {
-    "status": "published-worker-asset",
+    "status": "committed-awaiting-worker-deploy",
     "sourceRunId": 50461900680,
     "assetPath": "/data/shahrud-city-roads.pmtiles",
     "layers": [
