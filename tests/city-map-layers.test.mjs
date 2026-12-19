@@ -92,6 +92,8 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
   assert.ok(app.includes("addCityLayers(map)"));
+  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads"]);
+  assert.ok(app.includes('"source-layer": "road_surfaces"'));
   assert.ok(app.includes('layer("city-roads", "roads", "line"'));
   assert.ok(app.includes('layer("city-roads-casing", "roads", "line"'));
   assert.ok(app.includes('}, "city-roads-casing");'));
