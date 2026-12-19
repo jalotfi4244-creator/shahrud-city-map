@@ -73,7 +73,7 @@ function addPilotStreetLayers(mapInstance) {
   mapInstance.addLayer({
     id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
     filter: line,
-    paint: { "line-color": "#b9b3a8", "line-width": ["+", roadPx, ["*", 0.55, metresToPixels]] }
+    paint: { "line-color": "#3e4543", "line-width": ["+", roadPx, ["*", 0.45, metresToPixels]] }
   });
   mapInstance.addLayer({
     id: "pilot-road-asphalt", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
@@ -81,13 +81,13 @@ function addPilotStreetLayers(mapInstance) {
     paint: {
       "line-color": ["match", ["get", "surface"],
 
-        "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
-        "concrete:plates", "#929187", "paving_stones", "#aaa394",
-        "sett", "#8d887d", "compacted", "#b0a58e", "gravel", "#b9ad96",
-        "ground", "#b8aa8e", "dirt", "#b9a17f", "sand", "#c7b58f",
-        ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2",
-          "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
-          "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
+        "asphalt", "#505654", "paved", "#555b58", "concrete", "#777d79",
+        "concrete:plates", "#858b86", "paving_stones", "#858981",
+        "sett", "#777b75", "compacted", "#a39b88", "gravel", "#b0a58e",
+        "ground", "#b5a88e", "dirt", "#b9a17f", "sand", "#c7b58f",
+        ["match", ["get", "highway"], "motorway", "#454b49", "trunk", "#4a504e",
+          "primary", "#505654", "secondary", "#555b58", "tertiary", "#5d6360",
+          "residential", "#626865", "service", "#696f6b", "footway", "#c5c6c1", "#606663"]],
       "line-width": roadPx
     }
   });
@@ -328,17 +328,17 @@ function addCityLayers(mapInstance) {
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-roads-casing", "roads", "line", line,
-    { "line-color": "#b9b3a8", "line-width": ["+", roadPx, ["*", 0.55, metresToPixels]], "line-opacity": 1 }, 10);
+    { "line-color": "#3e4543", "line-width": ["+", roadPx, ["*", 0.45, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
     { "line-color": ["match", ["get", "surface"],
 
-      "asphalt", "#555a58", "paved", "#666b67", "concrete", "#85877f",
-      "concrete:plates", "#929187", "paving_stones", "#aaa394",
-      "sett", "#8d887d", "compacted", "#b0a58e", "gravel", "#b9ad96",
-      "ground", "#b8aa8e", "dirt", "#b9a17f", "sand", "#c7b58f",
-      ["match", ["get", "highway"], "motorway", "#a9a49a", "trunk", "#b4aea2",
-        "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
-        "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
+      "asphalt", "#505654", "paved", "#555b58", "concrete", "#777d79",
+      "concrete:plates", "#858b86", "paving_stones", "#858981",
+      "sett", "#777b75", "compacted", "#a39b88", "gravel", "#b0a58e",
+      "ground", "#b5a88e", "dirt", "#b9a17f", "sand", "#c7b58f",
+      ["match", ["get", "highway"], "motorway", "#454b49", "trunk", "#4a504e",
+        "primary", "#505654", "secondary", "#555b58", "tertiary", "#5d6360",
+        "residential", "#626865", "service", "#696f6b", "footway", "#c5c6c1", "#606663"]],
       "line-width": roadPx }, 10);
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
