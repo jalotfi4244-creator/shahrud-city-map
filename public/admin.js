@@ -42,7 +42,45 @@ function icon(item){const el=document.createElement("div");el.className="asset-m
 function draw(){layerGroup.clearLayers();items.forEach(item=>{if(item.kind==="curb"){const opts={color:colors[item.model],weight:Math.max(4,7*item.scale),opacity:.98,lineCap:"square",lineJoin:"round",className:"curb-line"};L.polyline(item.path,opts).addTo(layerGroup).on("click",()=>select(item.id));L.polyline(item.path,{color:"#fff",weight:1,opacity:.35,interactive:false}).addTo(layerGroup)}else{const marker=L.marker([item.lat,item.lng],{icon:icon(item),draggable:true}).addTo(layerGroup);marker.on("click",()=>select(item.id));marker.on("dragend",e=>{const p=e.target.getLatLng();item.lat=p.lat;item.lng=p.lng;save();draw()})}});if(drawing&&path.length){L.polyline(path,{color:"#d5a74e",weight:5,dashArray:"7 7"}).addTo(layerGroup);path.forEach(p=>L.circleMarker(p,{radius:4,color:"#fff",weight:2,fillColor:"#b88d42",fillOpacity:1}).addTo(layerGroup))}}
 function select(id){selected=id;const item=items.find(x=>x.id===id);$("#delete").disabled=!item;$("#duplicate").disabled=!item;$("#scale").value=Math.round((item?.scale||1)*100);$("#rotation").value=item?.rotation||0;$("#scale-value").textContent=$("#scale").value+"٪";$("#rotation-value").textContent=$("#rotation").value+"°";draw()}
 function addPoint(latlng){if(drawing){path.push([latlng.lat,latlng.lng]);$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return}if(kind==="curb"){alert("برای جدول‌کشی از دکمهٔ «شروع مسیر جدول» استفاده کن.");return}const item={id:crypto.randomUUID(),kind,model,lat:latlng.lat,lng:latlng.lng,scale:1,rotation:0};items.push(item);save();select(item.id)}
-async function init(){try{if(!window.L)throw new Error("کتابخانهٔ نقشه بارگیری نشد؛ CDNها در دسترس نیستند.");const cr=await fetch("/map-config.json",{cache:"no-store"});if(!cr.ok)throw new Error("تنظیمات نقشه دریافت نشد (HTTP "+cr.status+")");const cfg=await cr.json();const br=await fetch("/data/shahrud-city-base.json",{cache:"no-store"});if(!br.ok)throw new Error("مختصات نقشه دریافت نشد (HTTP "+br.status+")");const b=await br.json();const sw=b.southWest,ne=b.northEast;if(!Array.isArray(sw)||!Array.isArray(ne))throw new Error("مختصات محدوده نقشه نامعتبر است");map=L.map("admin-map",{maxZoom:22}).setView([36.4195,54.965],14);layerGroup=L.layerGroup().addTo(map);const bounds=L.latLngBounds(L.latLng(sw[0],sw[1]),L.latLng(ne[0],ne[1]));const url=cfg.citySvgUrl||"/data/shahrud-city-base.svg";const overlay=L.imageOverlay(url,bounds);overlay.on("load",()=>{$("#map-status").textContent="نقشهٔ پایه بارگذاری شد";map.fitBounds(bounds);setTimeout(()=>map.invalidateSize(),150)});overlay.on("error",()=>{$("#map-status").textContent="تصویر نقشه دریافت نشد: "+url;console.error("SVG overlay load failed",url)});overlay.addTo(map);map.on("click",e=>addPoint(e.latlng));draw();renderCounts();setTimeout(()=>map.invalidateSize(),300)}catch(e){console.error("Admin map initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
+async function loadLeaflet(){
+  if(window.L)return;
+  const cssSources=[
+    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+  ];
+  let cssLoaded=false;
+  for(const href of cssSources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const link=document.createElement("link");
+        link.rel="stylesheet";link.href=href;
+        link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error("CSS failed"))};
+        document.head.append(link);
+      });
+      cssLoaded=true;break;
+    }catch{}
+  }
+  const jsSources=[
+    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+  ];
+  let lastError;
+  for(const src of jsSources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src=src;script.async=true;
+        script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error("JS failed: "+src))};
+        document.head.append(script);
+      });
+      if(window.L){if(!cssLoaded)console.warn("Leaflet CSS could not be loaded");return}
+    }catch(e){lastError=e}
+  }
+  throw new Error("کتابخانهٔ نقشه از سه منبع دریافت نشد. اینترنت/CDN مسدود است. "+(lastError?.message||""));
+}
+async function init(){try{await loadLeaflet();const cr=await fetch("/map-config.json",{cache:"no-store"});if(!cr.ok)throw new Error("تنظیمات نقشه دریافت نشد (HTTP "+cr.status+")");const cfg=await cr.json();const br=await fetch("/data/shahrud-city-base.json",{cache:"no-store"});if(!br.ok)throw new Error("مختصات نقشه دریافت نشد (HTTP "+br.status+")");const b=await br.json();const sw=b.southWest,ne=b.northEast;if(!Array.isArray(sw)||!Array.isArray(ne))throw new Error("مختصات محدوده نقشه نامعتبر است");map=L.map("admin-map",{maxZoom:22}).setView([36.4195,54.965],14);layerGroup=L.layerGroup().addTo(map);const bounds=L.latLngBounds(L.latLng(sw[0],sw[1]),L.latLng(ne[0],ne[1]));const url=cfg.citySvgUrl||"/data/shahrud-city-base.svg";const overlay=L.imageOverlay(url,bounds);overlay.on("load",()=>{$("#map-status").textContent="نقشهٔ پایه بارگذاری شد";map.fitBounds(bounds);setTimeout(()=>map.invalidateSize(),150)});overlay.on("error",()=>{$("#map-status").textContent="تصویر نقشه دریافت نشد: "+url;console.error("SVG overlay load failed",url)});overlay.addTo(map);map.on("click",e=>addPoint(e.latlng));draw();renderCounts();setTimeout(()=>map.invalidateSize(),300)}catch(e){console.error("Admin map initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;model=catalog[kind][0][0];renderCatalog();if(kind==="curb")$("#curb-start").focus()});
 $("#scale").oninput=e=>{const item=items.find(x=>x.id===selected);if(item){item.scale=+e.target.value/100;$("#scale-value").textContent=e.target.value+"٪";save();draw()}};
 $("#rotation").oninput=e=>{const item=items.find(x=>x.id===selected);if(item&&item.kind!=="curb"){item.rotation=+e.target.value;$("#rotation-value").textContent=e.target.value+"°";save();draw()}};
