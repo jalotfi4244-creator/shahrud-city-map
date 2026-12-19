@@ -27,6 +27,14 @@ test("city vector workflow produces a separate road-only visual-review artifact"
   assert.ok(upload.includes("output/road-only-review.json"));
 });
 
+test("latest road-only review artifact is traceable and remains unpublished", () => {
+  assert.equal(config.roadOnlyReview.status, "qa-artifact-only");
+  assert.equal(config.roadOnlyReview.runId, 50461541108);
+  assert.equal(config.roadOnlyReview.artifactId, 17298014954);
+  assert.equal(config.roadOnlyReview.pmtilesBytes, 3579414);
+  assert.equal(config.roadOnlyReview.productionUrl, "");
+});
+
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
   assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
