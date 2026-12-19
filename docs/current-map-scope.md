@@ -317,3 +317,14 @@ The NCC's own winter 1403 issue 122 describes a national urban-mapping initiativ
 New targeted inquiry: ask NCC whether Shahrud is included in the 1405 urban-mapping program or its contractor deliverables; if yes, request the AOI boundary, imagery acquisition date, orthophoto availability, GSD, horizontal accuracy, coordinate reference system, and written permission for derivative road-feature digitization and commercial publication. Also ask the Statistical Center of Iran or Semnan provincial planning/management organization whether Shahrud urban-map procurement has a published scope or deliverable. This is a new official lead, not evidence that Shahrud imagery already exists.
 
 The issue's separate passage about cadastral-zone orthophoto work does not state 20 cm GSD; do not infer a 20 cm resolution from it. No imagery has been obtained or licensed, and no production road geometry has been changed.
+
+
+## National census urban-map program: 176-city and 350-city milestones — 2026-12-19
+
+A dated report published 24 Mehr 1404, quoting NCC public relations, states that the NCC had completed parcel and census-block maps for 176 cities across 17 provinces in two phases (46 + 130 cities), using updated imagery and producing 1:2,000 three-dimensional urban maps. The report does not enumerate the 17 provinces or the 176 city names, so it does not establish whether Shahrud was included. Source: https://www.tasnimnews.ir/fa/news/1404/07/24/3424432/ (24 Mehr 1404).
+
+A later report dated 12 Aban 1405 quotes the NCC president as saying that 350 new city maps had been prepared and delivered to the Statistical Center of Iran for the 1405 register-based census. It also mentions the NCC's national aerial-image archive and renewed operation of its aerial photography aircraft. This is a nationwide milestone, not a city-level inventory; it does not identify Shahrud or confirm public availability, imagery resolution, or derivative/commercial licensing. Source: https://www.tasnimnews.ir/fa/news/1405/08/12/3739450/ (12 Aban 1405).
+
+Actionable inquiry is now more specific: request from NCC and the Statistical Center the city-name list and delivery index for both the 176-city phases and the later 350-city set; explicitly ask for Shahrud and Shahroud urban boundary coverage, product/delivery identifier, imagery acquisition date, orthophoto or 1:2,000 vector map availability, GSD, horizontal accuracy, CRS, update status, price, and written derivative-use/commercial publication terms. If Shahrud is present, ask whether the road/transportation layer can be supplied separately from parcel/building layers. Do not assume that census parcel maps or 3D city maps are licensed for this independent commercial map project.
+
+No Shahrud coverage record has yet been confirmed, no data has been acquired, and production road geometry remains unchanged.
