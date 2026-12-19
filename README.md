@@ -2,6 +2,15 @@
 
 A mobile-first Persian (RTL) city map and local-commerce application for Shahrud.
 
+
+## 20 metre editable tile grid
+
+The map now has a deterministic 20 m × 20 m local editing grid, shown at close zoom (17+). Each cell receives a stable coordinate-based ID such as `T20-E123-N456`; clicking a cell highlights it and displays its ID. Only visible cells are generated, with a client-side cap to keep mobile rendering bounded.
+
+Tiles are editing/administration regions, not building boundaries. A building remains one logical object with one footprint, ground anchor and original PNG even when it intersects multiple cells. See [the 20 m grid specification](docs/20-metre-editable-tiles.md), [the building data model](docs/building-asset-data-model.md), and [the building JSON Schema](docs/schemas/building-asset.schema.json).
+
+Current implementation status: the visual grid and cell selection are implemented; the building schema and cross-tile data contract are documented and tested. Persistent tile/building records, administrator editing tools, upload validation, atomic cross-tile updates, image clipping/cache generation and visual seam QA are not implemented yet. The local metric projection is an approximate city-scale grid and is not suitable for cadastral or surveying use; migrate to an authoritative metric CRS before precision land-boundary workflows.
+
 ## Current map scope — streets first
 
 The active rendering work is now restricted to the real street framework: roads, alleys, carriageways, mapped sidewalks/curbs, lane markings, mapped crossings, and later verified boulevard medians/roundabouts/traffic islands. Building and public-place overlays are intentionally not rendered in this phase; those will be curated tile by tile later.
