@@ -25,8 +25,10 @@ jobs:
         run: |
           set -euo pipefail
           API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
-          RUNS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs?per_page=100")
-          RUN_ID=$(echo "${RUNS}" | jq -r '[.workflow_runs[] | select(.name == "Extract Shahrud city OSM data" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')
+          # Query the extraction workflow directly; unrelated map/worker runs can
+          # push its successful runs beyond the global Actions API first page.
+          RUNS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/workflows/459293839/runs?status=success&branch=main&per_page=1")
+          RUN_ID=$(echo "${RUNS}" | jq -r '.workflow_runs[0].id // empty')
           test -n "${RUN_ID}"
           ARTIFACTS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
           AID=$(echo "${ARTIFACTS}" | jq -r '[.artifacts[] | select(.name == "shahrud-city-osm-data" and .expired == false)] | first | .id // empty')
