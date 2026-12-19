@@ -87,3 +87,12 @@ test("estimated sidewalks respect explicit no tags independently on each side", 
   assert.match(filter, /\["!=", \["get", "sidewalk"\], side\]/);
   assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 4);
 });
+
+test("mapped boulevard medians and traffic islands receive lightweight raised curb styling", () => {
+  for (const id of [
+    'id: "city-boulevard-median-curb-shadow"',
+    'id: "city-boulevard-median-curb-highlight"',
+  ]) assert.ok(source.includes(id), `missing raised median curb layer: ${id}`);
+  assert.ok(source.includes('"line-translate-anchor": "viewport"'));
+  assert.ok(source.includes('"line-color": "#c5d2a7"'));
+});
