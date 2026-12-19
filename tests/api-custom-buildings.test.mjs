@@ -23,6 +23,10 @@ function makeEnv(rows) {
 test("public building API reads only the approved view and returns anchored GeoJSON", async () => {
   const env = makeEnv([{
     id: "BLD-001",
+    geometry_json: JSON.stringify({
+      type: "Polygon",
+      coordinates: [[[54.989, 36.419], [54.991, 36.419], [54.991, 36.421], [54.989, 36.419]]]
+    }),
     anchor_longitude: 54.99,
     anchor_latitude: 36.42,
     asset_path: "/assets/buildings/city-hall.png",
@@ -43,6 +47,7 @@ test("public building API reads only the approved view and returns anchored GeoJ
     coordinates: [54.99, 36.42]
   });
   assert.equal(body.features[0].properties.sprite, "city-hall");
+  assert.equal(body.features[0].properties.footprint.type, "Polygon");
   assert.equal(body.features[0].properties.asset_url, "/assets/buildings/city-hall.png");
 });
 
@@ -64,4 +69,23 @@ test("public building API returns an empty collection when no approved buildings
   const body = await response.json();
   assert.deepEqual(body.features, []);
   assert.equal(body.count, 0);
+});
+
+test("public building API omits invalid footprint geometry", async () => {
+  const env = makeEnv([{
+    id: "BLD-BAD",
+    geometry_json: JSON.stringify({ type: "Point", coordinates: [54.99, 36.42] }),
+    anchor_longitude: 54.99,
+    anchor_latitude: 36.42,
+    asset_path: "/assets/buildings/invalid.png",
+    scale: 1,
+    rotation: 0,
+    sprite_anchor: "bottom",
+    height_m: null,
+    updated_at: "2026-12-19T00:00:00Z"
+  }]);
+  const response = await worker.fetch(new Request("https://map.example/api/buildings"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.features, []);
 });
