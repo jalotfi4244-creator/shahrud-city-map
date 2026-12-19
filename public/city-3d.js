@@ -38,10 +38,11 @@ const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,900
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000,20000),new THREE.MeshStandardMaterial({color:"#a9b99f",roughness:1}));
 ground.rotation.x=-Math.PI/2; ground.position.y=-.12; world.add(ground);
 const cityGroup = new THREE.Group(); world.add(cityGroup);
-const trafficGroup = new THREE.Group(); world.add(trafficGroup);
+const trafficGroup = new THREE.Group(); // Traffic intentionally disabled until user approval.
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), cars=[], signals=new Map();
 const treePositions=[], mappedSignalPoints=[], curbSegments=[], sidewalkSegments=[];
+let currentStage = "راه‌اندازی موتور سه‌بعدی";
 let elapsed=0, paused=false, desiredCars=0, allRoads=[];
 const vehiclePalette=["#ece9df","#d7d9d5","#aeb6b7","#9c292b","#254b70","#c5b18a","#f2f0e8","#343a3b"];
 const vehicleTypes=[
@@ -166,6 +167,7 @@ function tileFeatures(tile,x,y,z,layerName){
   return out;
 }
 async function loadCity(){
+  currentStage = "دریافت کاشی‌های نقشه";
   const minX=tileX(AOI.west,TILE_ZOOM),maxX=tileX(AOI.east,TILE_ZOOM);
   const minY=tileY(AOI.north,TILE_ZOOM),maxY=tileY(AOI.south,TILE_ZOOM);
   const coords=[];for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)coords.push([x,y]);
@@ -183,6 +185,7 @@ async function loadCity(){
   }
   await Promise.all(Array.from({length:Math.min(6,coords.length)},()=>tileWorker()));
   const roadGeometries=[],seen=new Set(),treeSeen=new Set(),curbSeen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0,treeRowCount=0;
+  currentStage = "پردازش هندسه خیابان‌ها";
   for(const item of tiles){
     if(!item.result?.data)continue;
     tilesWithData++;
@@ -214,12 +217,13 @@ async function loadCity(){
     }
   }
   if(roadGeometries.length){const merged=mergeGeometries(roadGeometries,false);if(merged){const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0}));cityGroup.add(asphalt);}roadGeometries.forEach(g=>g.dispose());}
+  currentStage = "ساخت آسفالت، جدول و پیاده‌رو";
   buildRoadDetails();
   allRoads=edges.filter(e=>e.length>100);
   if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
   if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
+  currentStage = "ساخت مدل درخت‌ها";
   buildTreeModels();
-  buildSignals();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
   detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(curbSegments.length)+" قطعه جدول · "+fmt(sidewalkSegments.length)+" قطعه پیاده‌رو · "+fmt(treePositions.length)+" درخت";
   return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,curbCount:curbSegments.length,sidewalkCount:sidewalkSegments.length,tiles:tilesWithData,failedTiles:failed};
@@ -455,21 +459,22 @@ function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(con
 $("#zoom-in").addEventListener("click",()=>setCameraZoom(camera.zoom*1.6));
 $("#zoom-out").addEventListener("click",()=>setCameraZoom(camera.zoom/1.6));
 $("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();});
-$("#pause-traffic").addEventListener("click",e=>{paused=!paused;e.currentTarget.textContent=paused?"ادامه حرکت خودروها":"توقف خودروها";e.currentTarget.setAttribute("aria-pressed",String(paused));});
-$("#traffic-density").addEventListener("input",e=>setDensity(e.target.value));
+// Vehicle simulation and traffic controls are deliberately disabled by product decision.
 async function start(){
  try{
   status.textContent="در حال دریافت داده‌های شهر";
+  currentStage = "بارگذاری نقشه و مدل‌ها";
   const result=await loadCity();
-  setDensity($("#traffic-density").value);
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
   detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
-  animate();
+  // Static scene only. No cars, traffic lights, or traffic animation until explicitly approved.
+  controls.update();
+  renderer.render(world,camera);
  }catch(err){
   console.error("3D city preview failed",err);
   loading.hidden=true;errorPanel.hidden=false;
-  errorPanel.textContent="ساخت نمای سه‌بعدی ناموفق بود: "+(err?.message||"خطای ناشناخته")+" — اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.";
+  errorPanel.textContent="خطا در مرحله «"+currentStage+"»: "+(err?.message||"خطای ناشناخته")+"\n"+(err?.stack||"");
   status.textContent="خطا در ساخت محیط سه‌بعدی";
  }
 }
