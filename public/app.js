@@ -535,8 +535,8 @@ function addCityLayers(mapInstance) {
     filter: mappedCrossing,
     paint: {
       "line-color": "#454b48",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 19, 6.5],
-      "line-dasharray": [2.4, 1.2], "line-opacity": 0.95
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 3.8, 19, 8],
+      "line-opacity": 0.96
     }
   });
   mapInstance.addLayer({
