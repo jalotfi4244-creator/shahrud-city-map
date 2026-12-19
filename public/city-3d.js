@@ -13,8 +13,12 @@ const TILE_ZOOM = 13;
 const world = new THREE.Scene();
 world.background = new THREE.Color("#cbd8cc");
 world.fog = new THREE.Fog("#cbd8cc", 15000, 30000);
-const camera = new THREE.OrthographicCamera(-8500,8500,5600,-5600,0.1,50000);
-camera.position.set(0,11500,11500); camera.lookAt(0,0,0);
+const camera = new THREE.OrthographicCamera(-10500,10500,7000,-7000,0.1,50000);
+camera.up.set(0,0,-1);
+camera.position.set(0,18000,0);
+camera.zoom=1.5;
+camera.lookAt(0,0,0);
+camera.updateProjectionMatrix();
 const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize($("#world-canvas").clientWidth,$("#world-canvas").clientHeight);
@@ -25,7 +29,8 @@ renderer.toneMappingExposure=1.08;
 $("#world-canvas").append(renderer.domElement);
 const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=.065; controls.enablePan=true;
-controls.minZoom=.65; controls.maxZoom=5; controls.maxPolarAngle=Math.PI*.46;
+controls.enableRotate=false;
+controls.minZoom=.7; controls.maxZoom=10;
 controls.target.set(0,0,0); controls.update();
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,9000,6000); world.add(sun);
@@ -185,9 +190,9 @@ function animate(){
   requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt;updateTraffic(dt);}controls.update();renderer.render(world,camera);
 }
 const clock=new THREE.Clock();
-function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=8500;camera.left=-half*aspect/1.5;camera.right=half*aspect/1.5;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
+function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
 window.addEventListener("resize",resize);
-$("#reset-camera").addEventListener("click",()=>{camera.position.set(0,11500,11500);camera.zoom=1;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();});
+$("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();});
 $("#pause-traffic").addEventListener("click",e=>{paused=!paused;e.currentTarget.textContent=paused?"ادامه حرکت خودروها":"توقف خودروها";e.currentTarget.setAttribute("aria-pressed",String(paused));});
 $("#traffic-density").addEventListener("input",e=>setDensity(e.target.value));
 async function start(){
