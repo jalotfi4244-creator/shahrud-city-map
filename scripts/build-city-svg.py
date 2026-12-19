@@ -139,6 +139,8 @@ def main():
     def screen_xy(x,y):
         sx,sy=project(x,y); return sx,sy
     tree_count=0; lamp_count=0
+    roundabout_guard=roundabout_exclusion.buffer(2) if not roundabout_exclusion.is_empty else roundabout_exclusion
+    from shapely.geometry import Point
     for ln,width in furnishing_lines:
         for side in (-1,1):
             step=30.0
@@ -149,8 +151,8 @@ def main():
                 if norm:
                     nx,ny=-dy/norm,dx/norm
                     tx=q.x+nx*side*(width/2+6.0); ty=q.y+ny*side*(width/2+6.0)
-                    pt=__import__('shapely.geometry',fromlist=['Point']).Point(tx,ty)
-                    if boundary.contains(pt) and not roundabout_exclusion.buffer(2).intersects(pt):
+                    pt=Point(tx,ty)
+                    if boundary.contains(pt) and not roundabout_guard.intersects(pt):
                         sx,sy=screen_xy(tx,ty); r=9.0
                         chunks.append(f'<g class="tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2" cy="5" rx="{r+3}" ry="{r*.62:.1f}" fill="#34463a" opacity=".22"/><ellipse cx="0" cy="1" rx="{r+1}" ry="{r*.72:.1f}" fill="#6e986c" stroke="#426b4d" stroke-width="1.5"/><ellipse cx="-2" cy="-2" rx="{r*.68:.1f}" ry="{r*.58:.1f}" fill="#91b985"/><circle cx="2" cy="-3" r="{r*.34:.1f}" fill="#b1c99a"/><circle cx="0" cy="0" r="2.1" fill="#725d43"/></g>')
                         tree_count+=1
