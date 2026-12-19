@@ -140,7 +140,7 @@ test("two-sided sidewalk bands leave the carriageway visible and place curbs at 
     assert.match(paint, /"line-gap-width": roadPx/, "sidewalk bands must leave the asphalt center visible");
   }
   for (const [, paint] of curbPaints) {
-    assert.match(paint, /"line-gap-width": \["\+", roadPx, \["\*", 3\.2, metresToPixels\]\]/, "curb strokes must sit at the outside edge of the sidewalk band");
+    assert.match(paint, /"line-gap-width": \["\\+", roadPx, bothSidewalkWidthPx\]/, "curb strokes must sit at the outside edge of the sidewalk band");
   }
 });
 test("citywide road widths use realistic lane-based estimates and visible initial markings", () => {
@@ -236,7 +236,7 @@ test("estimated curb edges sit just outside the sidewalk including curb half-wid
 test("paired sidewalks and outer curbs honor mapped sidewalk widths in pilot and city views", () => {
   for (const [start, end, sidewalkId, curbId] of [
     ["function addPilotStreetLayers", "function addCityLayers", "pilot-sidewalks", "pilot-curb-edges"],
-    ["function addCityLayers", "function addAerialReference", "city-sidewalks", "city-curb-edges"]
+    ["function addCityLayers", "function addAerialTracedSurfaces", "city-sidewalks", "city-curb-edges"]
   ]) {
     const section = app.slice(app.indexOf(start), app.indexOf(end));
     assert.match(section, /const bothSidewalkWidthPx = \["\*", 2, \["min", 8, \["max", 0\.8, \["coalesce",/);
