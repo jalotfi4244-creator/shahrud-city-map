@@ -28,5 +28,5 @@ test("citywide PMTiles cannot be activated before its reviewed asset is present"
   assert.ok(info.size > 0, "citywide PMTiles asset must not be empty");
   assert.ok(info.size <= maxStaticAssetBytes, `citywide PMTiles asset exceeds the 25 MiB Cloudflare limit: ${info.size} bytes`);
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
-  assert.equal(config.coverage, "citywide-roads-only");
+  assert.equal(config.coverage, "citywide-roads-and-buildings");
 });
