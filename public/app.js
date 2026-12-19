@@ -286,7 +286,7 @@ function addCityLayers(mapInstance) {
   const line = ["==", ["geometry-type"], "LineString"];
   const point = ["==", ["geometry-type"], "Point"];
 
-  // The published road-only PMTiles archive contains merged asphalt footprints
+  // The published citywide PMTiles archive contains merged asphalt footprints
   // derived from estimated OSM carriageway widths. These polygons are not aerially surveyed.
   // Real mapped building footprints, shown as simple 2.5D city blocks.
   const buildingPolygon = ["all", ["==", ["geometry-type"], "Polygon"]];
@@ -324,23 +324,6 @@ function addCityLayers(mapInstance) {
     data: "/data/custom-buildings.geojson"
   });
   mapInstance.addLayer({
-    id: "city-custom-building-sprites",
-    type: "symbol",
-    source: "custom-building-sprites",
-    minzoom: 14,
-    layout: {
-      "icon-image": ["get", "sprite"],
-      "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 1],
-      "icon-anchor": "bottom",
-      "icon-pitch-alignment": "viewport",
-      "icon-rotation-alignment": "viewport",
-      "icon-allow-overlap": true,
-      "icon-ignore-placement": true,
-      "icon-padding": 0
-    }
-  });
-
-  mapInstance.addLayer({
     id: "city-road-surfaces",
     type: "fill",
     source,
@@ -363,9 +346,8 @@ function addCityLayers(mapInstance) {
     }
   });
 
-  // This phase intentionally renders only the street network. Building,
-  // public-place and generic green/water overlays stay hidden until manually
-  // curated tile-by-tile. The road-only city archive has no tree/green source layer.
+  // Keep public POI, water and generic green overlays off the base map. Curated
+  // building sprites are added as a separate editable overlay above the streets.
   // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width:carriageway"]],
@@ -677,7 +659,25 @@ function addCityLayers(mapInstance) {
       "line-dasharray": [1.2, 1.2], "line-opacity": 0.99
     }
   });
-  // This road-only archive has no green_open source layer; tree points are deferred.
+  // Tree points can be added later without changing the fixed street geometry.
+  // Keep curated PNG buildings above roads and generic footprint extrusions.
+  mapInstance.addLayer({
+    id: "city-custom-building-sprites",
+    type: "symbol",
+    source: "custom-building-sprites",
+    minzoom: 14,
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 1],
+      "icon-anchor": "bottom",
+      "icon-pitch-alignment": "viewport",
+      "icon-rotation-alignment": "viewport",
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-padding": 0
+    }
+  });
+
 }
 
 function addAerialTracedSurfaces(mapInstance) {
