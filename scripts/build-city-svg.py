@@ -106,15 +106,7 @@ def main():
     add(sidewalk,"#c4c0b3"); add(curb,"#eee9d9"); add(asphalt,"#596365")
     if bridge_polys: add(unary_union(bridge_polys),"#4c5659","#d4cbb8",1.3)
     if tunnel_polys: add(unary_union(tunnel_polys),"#41494b")
-    for f in roads_fc["features"]:
-        p=f.get("properties") or {}
-        if p.get("highway") not in {"trunk","primary","secondary"} or not f.get("geometry"): continue
-        g=transform(TO_METERS,shape(f["geometry"]))
-        for ln in lineal(g.intersection(boundary)):
-            if ln.length<=35: continue
-            coords=[project(x,y) for x,y in ln.simplify(1.0,preserve_topology=False).coords]
-            d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in coords)
-            chunks.append(f'<path d="{d}" fill="none" stroke="#e8e1cf" stroke-width="4.0" stroke-dasharray="18 22" stroke-linecap="round" opacity=".9"/>')
+    # Lane/center markings intentionally omitted: user requested clean asphalt surfaces.
     OUT.parent.mkdir(parents=True,exist_ok=True)
     svg=f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
