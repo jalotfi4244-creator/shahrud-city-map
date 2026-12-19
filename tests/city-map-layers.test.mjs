@@ -28,18 +28,18 @@ test("city vector workflow produces a separate road-only visual-review artifact"
 });
 
 test("latest road-only review artifact is traceable and remains unpublished", () => {
-  assert.equal(config.roadOnlyReview.status, "qa-artifact-only");
-  assert.equal(config.roadOnlyReview.runId, 50461541108);
-  assert.equal(config.roadOnlyReview.artifactId, 17298014954);
+  assert.equal(config.roadOnlyReview.status, "committed-awaiting-worker-deploy");
+  assert.equal(config.roadOnlyReview.runId, 50461900680);
   assert.equal(config.roadOnlyReview.pmtilesBytes, 3579414);
   assert.equal(config.roadOnlyReview.productionUrl, "");
 });
 
 test("citywide archive stays disabled until production hosting is configured", () => {
-  assert.equal(config.cityPmtilesUrl, "");
-  assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
+  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-roads.pmtiles");
+  assert.equal(config.coverage, "citywide-roads-only");
   assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
+  assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
   assert.equal(config.citywideBuild.layers.length, 5);
   assert.equal(config.pilotBuild.status, "published-worker-asset");
   assert.equal(config.pilotBuild.shopFeatures, 0);
