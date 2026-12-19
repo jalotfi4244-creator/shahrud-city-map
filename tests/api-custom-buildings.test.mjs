@@ -89,3 +89,55 @@ test("public building API omits invalid footprint geometry", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(body.features, []);
 });
+
+
+test("public building API omits approved rows with anchors outside the city extent", async () => {
+  const env = makeEnv([{
+    id: "BLD-OUTSIDE",
+    geometry_json: JSON.stringify({
+      type: "Polygon",
+      coordinates: [[[54.989, 36.419], [54.991, 36.419], [54.991, 36.421], [54.989, 36.419]]]
+    }),
+    anchor_longitude: 55.15,
+    anchor_latitude: 36.42,
+    asset_path: "/assets/buildings/outside.png",
+    scale: 1,
+    rotation: 0,
+    sprite_anchor: "bottom",
+    height_m: 12,
+    updated_at: "2026-12-19T00:00:00Z"
+  }]);
+  const response = await worker.fetch(new Request("https://map.example/api/buildings"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.features, []);
+});
+
+test("public building API omits rows with unsafe asset paths or invalid sprite settings", async () => {
+  const base = {
+    id: "BLD-UNSAFE",
+    geometry_json: JSON.stringify({
+      type: "Polygon",
+      coordinates: [[[54.989, 36.419], [54.991, 36.419], [54.991, 36.421], [54.989, 36.419]]]
+    }),
+    anchor_longitude: 54.99,
+    anchor_latitude: 36.42,
+    scale: 1,
+    rotation: 0,
+    sprite_anchor: "bottom",
+    height_m: 12,
+    updated_at: "2026-12-19T00:00:00Z"
+  };
+  for (const row of [
+    { ...base, asset_path: "/assets/buildings/../secret.png" },
+    { ...base, asset_path: "/assets/buildings/valid.png", scale: 0 },
+    { ...base, asset_path: "/assets/buildings/valid.png", rotation: 999 },
+    { ...base, asset_path: "/assets/buildings/valid.png", sprite_anchor: "top" }
+  ]) {
+    const env = makeEnv([row]);
+    const response = await worker.fetch(new Request("https://map.example/api/buildings"), env);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.features, []);
+  }
+});
