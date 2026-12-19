@@ -34,7 +34,9 @@ Parcel boundaries must be separate from buildings. Later, each manually construc
 
 ## Aerial-imagery sourcing status — 19 December 2026
 
-No source has yet been confirmed as a licensed, georeferenced, street-detail image covering the Shahrud working extent. Do not digitize production road edges from an unverified screenshot or from a catalog record without inspecting its footprint, capture date, ground sampling distance (GSD), georeferencing/positional accuracy, and derivative-use license.
+No source has yet been confirmed as a licensed, georeferenced, street-detail image covering the Shahrud working extent.
+
+The expanded all-collections STAC scan completed in [workflow run 50483634110](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50483634110). It returned two records, both Copernicus 30 m DEM tiles; the revised filter correctly excluded both as elevation products. The final report contains zero qualifying visual imagery records for this AOI. This is a result for the queried STAC catalog and extent, not proof that no imagery exists from other providers or archives. Do not digitize production road edges from an unverified screenshot or from a catalog record without inspecting its footprint, capture date, ground sampling distance (GSD), georeferencing/positional accuracy, and derivative-use license.
 
 Publicly documented discovery leads (coverage for Shahrud is unconfirmed):
 
