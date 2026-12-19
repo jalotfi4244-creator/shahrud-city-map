@@ -27,15 +27,22 @@ test("current city renderer contains road-network layers and mapped street furni
 });
 
 test("all building renderers stay disabled during the streetscape-only phase", () => {
-  assert.match(app, /id: "city-building-blocks",[\\s\\S]*?layout: \\{ visibility: "none" \\}/);
-  assert.match(app, /id: "city-custom-building-sprites",[\\s\\S]*?layout: \\{[\\s\\S]*?visibility: "none"/);
-  assert.match(app, /id: "city-building-sprite-preview",[\\s\\S]*?layout: \\{[\\s\\S]*?visibility: "none"/);
-  assert.match(app, /"source-layer": "buildings"/);
-  assert.match(app, /loadCustomBuildingSprites\\(map\\)/);
-  assert.doesNotMatch(app, /setLayoutProperty\\("city-(?:custom-building-sprites|building-sprite-preview)"/);
-  assert.doesNotMatch(app, /id: "city-building-shadows"/);
-  assert.doesNotMatch(app, /id: "pilot-buildings-2-5d"/);
-  assert.doesNotMatch(app, /id: "pilot-building-shadows"/);
+  const blockStart = app.indexOf('id: "city-building-blocks"');
+  const blockEnd = app.indexOf("});", blockStart);
+  const spriteStart = app.indexOf('id: "city-custom-building-sprites"');
+  const spriteEnd = app.indexOf("});", spriteStart);
+  const previewStart = app.indexOf('id: "city-building-sprite-preview"');
+  const previewEnd = app.indexOf("});", previewStart);
+  assert.ok(blockStart >= 0 && app.slice(blockStart, blockEnd).includes('layout: { visibility: "none" }'));
+  assert.ok(spriteStart >= 0 && app.slice(spriteStart, spriteEnd).includes('visibility: "none"'));
+  assert.ok(previewStart >= 0 && app.slice(previewStart, previewEnd).includes('visibility: "none"'));
+  assert.ok(app.includes('"source-layer": "buildings"'));
+  assert.ok(app.includes("loadCustomBuildingSprites(map)"));
+  assert.ok(!app.includes('setLayoutProperty("city-custom-building-sprites"'));
+  assert.ok(!app.includes('setLayoutProperty("city-building-sprite-preview"'));
+  assert.ok(!app.includes('id: "city-building-shadows"'));
+  assert.ok(!app.includes('id: "pilot-buildings-2-5d"'));
+  assert.ok(!app.includes('id: "pilot-building-shadows"'));
 });
 
 test("pilot rendering is limited to highway-tagged lines", () => {
