@@ -546,6 +546,44 @@ function addCityLayers(mapInstance) {
   // This road-only archive has no green_open source layer; tree points are deferred.
 }
 
+function addAerialTracedSurfaces(mapInstance) {
+  // Separate hand-traced polygons, intended for approximate digitizing from the city aerial reference.
+  mapInstance.addSource("aerial-traced-surfaces", {
+    type: "geojson",
+    data: "/data/shahrud-aerial-traced-surfaces.geojson"
+  });
+  const before = "city-roads-casing";
+  mapInstance.addLayer({
+    id: "aerial-traced-surface-fill",
+    type: "fill",
+    source: "aerial-traced-surfaces",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: {
+      "fill-color": ["match", ["get", "surface_type"],
+        "asphalt", "#555b58", "sidewalk", "#c5c8c3",
+        "median", "#87977d", "island", "#a4aa91",
+        "crossing", "#f4f1e7", "#555b58"
+      ],
+      "fill-opacity": 0.98
+    }
+  }, before);
+  mapInstance.addLayer({
+    id: "aerial-traced-surface-outline",
+    type: "line",
+    source: "aerial-traced-surfaces",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: {
+      "line-color": ["match", ["get", "surface_type"],
+        "asphalt", "#424947", "sidewalk", "#747b77",
+        "median", "#68765f", "island", "#747b77",
+        "crossing", "#ddd8ca", "#424947"
+      ],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 18, 1.8],
+      "line-opacity": 0.95
+    }
+  }, before);
+}
+
 function addAerialReference(mapInstance) {
   mapInstance.addSource("oam-aerial", {
     type: "raster",
@@ -609,6 +647,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
+          addAerialTracedSurfaces(map);
           addAerialReference(map);
           showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای آغازین ۲٫۵بعدی و شمال‌بالاست؛ برای بازگشت به نمای تخت از دکمهٔ تغییر نما استفاده کن. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی‌ها، پیاده‌روها، جدول‌ها و نوار میانی بلوار در بخش‌هایی به‌صورت شماتیک و تخمینی نمایش داده می‌شوند؛ این موارد برداشت نقشه‌برداری یا اندازه‌گیری هوایی نیستند. میدان‌های دارای هندسهٔ واقعی در دادهٔ معابر با برجستگی ملایم نمایش داده می‌شوند؛ در میدان ولایت نیز سایهٔ پل‌های ثبت‌شده و اختلاف سطح مسیرهای پل و زیرگذر قابل تشخیص است. هندسهٔ جزیره‌ها و فضای سبزِ فاقد دادهٔ معتبر حدس زده نمی‌شود. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
         } else {
