@@ -283,7 +283,7 @@ def main():
     medians = derive_boulevard_medians(road_collection.get("features", []), extent)
     with (OUTPUT / "boulevard_medians.geojsonl").open("w", encoding="utf-8") as out:
         for median in medians:
-            out.write(json.dumps(median, ensure_ascii=False, separators=(",", ":")) + "\\n")
+            out.write(json.dumps(median, ensure_ascii=False, separators=(",", ":")) + "\n")
     report["boulevard_medians"] = {"features": len(medians), "policy": "inferred only between opposing one-way trunk/primary/secondary roads; schematic, not surveyed"}
     report["errors"] = errors
     QA.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
