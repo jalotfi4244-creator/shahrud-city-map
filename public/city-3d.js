@@ -464,7 +464,7 @@ async function start(){
   setDensity($("#traffic-density").value);
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
-  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.treeCount)+" درخت · خطای دریافت: "+fmt(result.failedTiles);
+  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
   animate();
  }catch(err){
   console.error("3D city preview failed",err);
