@@ -30,7 +30,8 @@ $("#world-canvas").append(renderer.domElement);
 const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=.065; controls.enablePan=true;
 controls.enableRotate=false;
-controls.minZoom=.7; controls.maxZoom=10;
+// Allow close-up inspection: 60x orthographic zoom, with a slightly faster wheel/pinch response.
+controls.minZoom=.7; controls.maxZoom=60; controls.zoomSpeed=1.5;
 controls.target.set(0,0,0); controls.update();
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,9000,6000); world.add(sun);
