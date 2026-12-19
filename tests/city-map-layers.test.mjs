@@ -49,7 +49,7 @@ test("latest road-only review artifact is traceable and remains unpublished", ()
 
 test("citywide road and building archive is configured for production hosting", () => {
   assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-map.pmtiles");
-  assert.equal(config.coverage, "citywide-roads-and-buildings");
+  assert.equal(config.coverage, "citywide-streetscape");
   assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
