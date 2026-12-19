@@ -41,7 +41,7 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const trafficGroup = new THREE.Group(); world.add(trafficGroup);
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), cars=[], signals=new Map();
-const treePositions=[];
+const treePositions=[], mappedSignalPoints=[];
 let elapsed=0, paused=false, desiredCars=0, allRoads=[];
 const carColors=["#d9a64e","#e8e4d8","#b94e42","#436e83","#303a39","#c7c4b8","#a67c52"];
 const fmt = n => new Intl.NumberFormat("fa-IR").format(n);
@@ -103,6 +103,11 @@ async function loadCity(){
       else if(f.geometry?.type==="MultiPolygon"){for(const polygon of f.geometry.coordinates)addPolygonGeometry(roadGeometries,polygon);surfaceCount++;}
     }
     for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"roads")){
+      if(f.properties?.highway==="traffic_signals"&&f.geometry?.type==="Point"){
+        const [lon,lat]=f.geometry.coordinates,p=worldPoint(lon,lat),key=Math.round(p.x/8)+":"+Math.round(p.z/8);
+        if(!treeSeen.has("signal:"+key)){treeSeen.add("signal:"+key);mappedSignalPoints.push(p);}
+        continue;
+      }
       if(f.geometry?.type!=="LineString")continue;
       const coords=f.geometry.coordinates;const sig=[f.id||"",coords.length,coords[0]?.join(","),coords.at(-1)?.join(",")].join("|");
       if(seen.has(sig))continue;seen.add(sig);addRoadLine(f,sig);roadCount++;
@@ -167,14 +172,24 @@ function buildTreeModels(){
 }
 function buildSignals(){
   let count=0;
-  for(const [key,links] of graph){if(links.length<3||count>=100)continue;
-    const [sx,sz]=key.split(":").map(Number);const x=sx*10,z=sz*10;
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,3.8,7),new THREE.MeshStandardMaterial({color:"#4c5651",roughness:.8}));
-    pole.position.set(x,1.9,z);trafficGroup.add(pole);
-    const box=new THREE.Mesh(new THREE.BoxGeometry(.8,1.8,.65),new THREE.MeshStandardMaterial({color:"#252e2b",roughness:.7}));
-    box.position.set(x+.45,3.2,z);trafficGroup.add(box);
+  const poleGeometry=new THREE.CylinderGeometry(.13,.16,3.8,7);
+  const poleMaterial=new THREE.MeshStandardMaterial({color:"#4c5651",roughness:.8});
+  const boxGeometry=new THREE.BoxGeometry(.8,1.8,.65);
+  const boxMaterial=new THREE.MeshStandardMaterial({color:"#252e2b",roughness:.7});
+  for(const point of mappedSignalPoints){
+    let nearest=null,best=Infinity;
+    for(const [key,links] of graph){
+      if(links.length<3)continue;
+      const [sx,sz]=key.split(":").map(Number),dx=sx*10-point.x,dz=sz*10-point.z;
+      const distance=dx*dx+dz*dz;
+      if(distance<best){best=distance;nearest=key;}
+    }
+    if(!nearest||best>45*45||signals.has(nearest))continue;
+    const [sx,sz]=nearest.split(":").map(Number),x=sx*10,z=sz*10;
+    const pole=new THREE.Mesh(poleGeometry,poleMaterial);pole.position.set(x,1.9,z);trafficGroup.add(pole);
+    const box=new THREE.Mesh(boxGeometry,boxMaterial);box.position.set(x+.45,3.2,z);trafficGroup.add(box);
     const lamps=[];for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:i===0?"#d34c3d":"#33443b"}));lamp.position.set(x+.45,3.75-i*.55,z+.34);trafficGroup.add(lamp);lamps.push(lamp);}
-    signals.set(key,{lamps,phase:(count*1.73)%8});count++;
+    signals.set(nearest,{lamps,phase:(count*1.73)%8,source:"mapped-osm-traffic-signal"});count++;
   }
 }
 function isGreen(key){const signal=signals.get(key);if(!signal)return true;return ((elapsed+signal.phase)%8)>4;}
