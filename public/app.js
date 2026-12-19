@@ -772,6 +772,34 @@ function addCityLayers(mapInstance) {
       ["any", ["has", "leisure"], ["has", "landuse"], ["has", "natural"]]],
     paint: { "line-color": "#58774f", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.0, 18, 2.3], "line-opacity": 0.92 }
   });
+  // Street names improve orientation; labels appear only for named roads at useful zoom levels.
+  mapInstance.addLayer({
+    id: "city-street-name-labels", type: "symbol", source, "source-layer": "roads", minzoom: 15,
+    filter: ["all", line, ["has", "name"],
+      ["in", ["get", "highway"], [ "literal", [
+        "motorway", "trunk", "primary", "secondary", "tertiary",
+        "residential", "unclassified", "living_street"
+      ]]]
+    ],
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 320,
+      "text-field": ["coalesce", ["get", "name:fa"], ["get", "name"], ["get", "name:en"]],
+      "text-font": ["Open Sans Regular", "Arial Unicode MS Regular"],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 15, 9, 18, 12],
+      "text-max-angle": 28,
+      "text-padding": 5,
+      "text-keep-upright": true,
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#4b514c",
+      "text-halo-color": "#e9eee2",
+      "text-halo-width": 1.7,
+      "text-opacity": 0.94
+    }
+  });
   // Show names only when the green-space feature is actually named in the source.
   mapInstance.addLayer({
     id: "city-park-labels", type: "symbol", source, "source-layer": "green_open", minzoom: 14,
