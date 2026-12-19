@@ -168,6 +168,7 @@ function tileFeatures(tile,x,y,z,layerName){
 }
 async function loadCity(){
   currentStage = "دریافت کاشی‌های نقشه";
+  await loadTreesFromBaseSvg();
   const minX=tileX(AOI.west,TILE_ZOOM),maxX=tileX(AOI.east,TILE_ZOOM);
   const minY=tileY(AOI.north,TILE_ZOOM),maxY=tileY(AOI.south,TILE_ZOOM);
   const coords=[];for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)coords.push([x,y]);
@@ -228,7 +229,28 @@ async function loadCity(){
   detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(curbSegments.length)+" قطعه جدول · "+fmt(sidewalkSegments.length)+" قطعه پیاده‌رو · "+fmt(treePositions.length)+" درخت";
   return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,curbCount:curbSegments.length,sidewalkCount:sidewalkSegments.length,tiles:tilesWithData,failedTiles:failed};
 }
-function collectTreeRow(coords, seen){
+
+async function loadTreesFromBaseSvg(){
+  currentStage = "خواندن موقعیت درخت‌ها از نقشهٔ وکتوری";
+  const response = await fetch("/data/shahrud-city-base.svg");
+  if(!response.ok) throw new Error("نقشهٔ پایهٔ SVG دریافت نشد: HTTP "+response.status);
+  const svg = await response.text();
+  const bounds = {west:54.91426356888572,east:55.02625404045267,south:36.373672742773905,north:36.44884374325922};
+  const seen = new Set();
+  const pattern = /<g\\s+class="tree-2-5d"\\s+transform="translate\\(([\\d.]+)\\s+([\\d.]+)\\) scale\\([\\d.]+\\)">/g;
+  let match;
+  while((match=pattern.exec(svg))!==null){
+    const x=Number(match[1]), y=Number(match[2]);
+    if(!Number.isFinite(x)||!Number.isFinite(y)) continue;
+    const lon=bounds.west+(x/6000)*(bounds.east-bounds.west);
+    const lat=bounds.north-(y/5004)*(bounds.north-bounds.south);
+    const p=worldPoint(lon,lat);
+    const key=Math.round(p.x/2)+":"+Math.round(p.z/2);
+    if(!seen.has(key)){seen.add(key);treePositions.push(p);}
+  }
+  if(!treePositions.length) throw new Error("هیچ درختی از گروه tree-2-5d نقشهٔ پایه استخراج نشد.");
+}
+\nfunction collectTreeRow(coords, seen){
   if(!Array.isArray(coords)||coords.length<2)return;
   const pts=coords.map(([lon,lat])=>worldPoint(lon,lat));
   const cumulative=[0];
@@ -469,6 +491,7 @@ async function start(){
   status.textContent="محیط سه‌بعدی آماده است";
   detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
   // Static scene only. No cars, traffic lights, or traffic animation until explicitly approved.
+  currentStage = "رندر نخستین فریم سه‌بعدی";
   controls.update();
   renderer.render(world,camera);
  }catch(err){
