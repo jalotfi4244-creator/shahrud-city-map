@@ -691,7 +691,7 @@ function addCityLayers(mapInstance) {
     minzoom: 14,
     layout: {
       "icon-image": ["get", "sprite"],
-      "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 0.34],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.015, 16, 0.06, 18, 0.24, 20, 0.96],
       "icon-anchor": "bottom",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
