@@ -345,3 +345,20 @@ For the Shahrud inquiry, explicitly distinguish the deliverables and request the
 6. whether a road-only extract can be licensed without parcel, building, address, or census household data.
 
 Do not assume the 1:2,000 parcel/census mapping contains a fit-for-purpose road layer. If the vector road layer is unavailable or not licensed, request the orthophoto as a separate product. No Shahrud city inclusion or road-layer availability has been verified, no data has been acquired, and production geometry remains unchanged.
+
+
+## NSDI geoportal road-layer discovery route — 2026-12-19
+
+The current NCC NSDI home page exposes a public "جستجوی داده" route at https://iransdi.ncc.gov.ir/portal. Its accessible page shell provides filters for category, time range, geographic extent, and metadata text, but the web text view does not expose the live result records or interactive map. The portal FAQ describes discovery of spatial layers/services and data download; access and permissions depend on the data custodian. Source: NCC NSDI portal https://iransdi.ncc.gov.ir/ and search page https://iransdi.ncc.gov.ir/portal .
+
+A documented precedent exists: Rasht Municipality's IT/communications office reported that its "شبکه معابر شهر رشت" layer was uploaded to the NCC NSDI geoportal in 1400. This supports checking municipality-originated road-network layers in the NSDI, but it is not evidence that Shahrud has published an equivalent layer. Source: https://nabzkhabar.ir/تبادل-اطلاعات-شهری/ (16 Mehr 1400).
+
+Targeted Shahrud searches across indexed web results did not surface a public Shahrud road-network layer or a city-specific record from the 350-city census map set. This is a search limitation, not proof of absence: the NSDI result list is dynamically rendered and must be searched in its interactive interface or confirmed with the data custodian.
+
+Next data-discovery sequence:
+1. In NSDI data search, use geographic extent around Shahrud (the project's search envelope), and search metadata terms "شبکه معابر", "معابر", "راه", "خیابان", "حمل و نقل", plus "شاهرود" and "استان سمنان".
+2. Repeat by custodian: شهرداری شاهرود, اداره کل راه و شهرسازی استان سمنان, اداره کل نقشه‌برداری استان/سازمان نقشه‌برداری, and مرکز آمار ایران.
+3. For each result, record layer title, custodian, metadata date, footprint, service type (WMS/WMTS/WFS/Feature API/download), CRS, scale/GSD, update date, access restrictions, and reuse license.
+4. Only use vector features or orthophotos after confirming geometry suitability and written derivative/public-commercial use permission. A display-only WMS is not equivalent to a downloadable/licensable vector dataset.
+
+No live Shahrud layer record was confirmed, no data was downloaded, and production geometry remains unchanged.
