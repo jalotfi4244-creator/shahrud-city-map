@@ -99,6 +99,52 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
+  // Visible game-style streetscape details: schematic roadside trees and utility poles.
+  // These are decorative symbols placed along major roads, not surveyed assets.
+  const treeStreet = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary"]]]
+  ];
+  mapInstance.addLayer({
+    id: "city-schematic-roadside-trees", type: "symbol", source, "source-layer": "roads",
+    minzoom: 14, filter: treeStreet,
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 175,
+      "text-field": "♣",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10, 17, 15, 19, 18],
+      "text-offset": [0, 1.7],
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#5c8b50",
+      "text-halo-color": "#dfe6d6",
+      "text-halo-width": 1.3,
+      "text-opacity": 0.98
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-schematic-power-poles", type: "symbol", source, "source-layer": "roads",
+    minzoom: 14, filter: ["all", line,
+      ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]]
+    ],
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 210,
+      "text-field": "╋",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 14, 8, 17, 12, 19, 14],
+      "text-offset": [0, -1.8],
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#626966",
+      "text-halo-color": "#f0eee5",
+      "text-halo-width": 1.2,
+      "text-opacity": 0.98
+    }
+  });
+
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   // Only larger streets receive lane paint. Residential alleys and access lanes stay clean.
@@ -199,7 +245,7 @@ function addPilotStreetLayers(mapInstance) {
     "trunk", 4, "primary", 3.5, "secondary", 3, "tertiary", 2.5,
     "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
   ];
-  const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
+  const estimatedSidewalkPx = ["max", 1.35, ["*", estimatedSidewalkM, metresToPixels]];
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
@@ -214,7 +260,7 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: estimatedSidewalkRoad(side),
       paint: { "line-cap": "round", "line-join": "round",
-        "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
+        "line-color": "#747b77", "line-width": ["max", 0.7, ["*", 0.35, metresToPixels]],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx, ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.9
       }
@@ -636,7 +682,7 @@ function addCityLayers(mapInstance) {
   const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
-      id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 14,
       filter: estimatedSidewalkRoad(side),
       paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#c5c8c3", "line-width": estimatedSidewalkPx,
@@ -645,7 +691,7 @@ function addCityLayers(mapInstance) {
       }
     });
     mapInstance.addLayer({
-      id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 14,
       filter: estimatedSidewalkRoad(side),
       paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
@@ -909,13 +955,13 @@ function addCityLayers(mapInstance) {
       "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
-    id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "green_open", minzoom: 15,
+    id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "green_open", minzoom: 14,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 3.4, 18, 7.8],
       "circle-color": "#34543b", "circle-opacity": 0.58, "circle-translate": [1.8, 2.8] }
   });
   mapInstance.addLayer({
-    id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
+    id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 14,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 3.0, 18, 6.8],
       "circle-color": ["match", ["get", "leaf_type"], "needleleaved", "#52794f", "broadleaved", "#78a65d", "#689454"],
@@ -923,7 +969,7 @@ function addCityLayers(mapInstance) {
       "circle-opacity": 1 }
   });
   mapInstance.addLayer({
-    id: "city-mapped-street-lamps", type: "circle", source, "source-layer": "amenities", minzoom: 16,
+    id: "city-mapped-street-lamps", type: "circle", source, "source-layer": "amenities", minzoom: 14,
     filter: ["all", point, ["any", ["==", ["get", "highway"], "street_lamp"], ["==", ["get", "man_made"], "street_lamp"]]],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 16, 1.1, 19, 2.4],
       "circle-color": "#f7e3a4", "circle-stroke-color": "#4c514d",
