@@ -1,0 +1,40 @@
+name: Check OpenAerialMap coverage for Shahrud
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-oam-shahrud-coverage.py'
+      - '.github/workflows/oam-shahrud-coverage.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shahrud-oam-coverage
+  cancel-in-progress: false
+
+jobs:
+  discover-imagery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install request client
+        run: python -m pip install --disable-pip-version-check requests
+
+      - name: Query STAC imagery catalogue
+        run: python scripts/check-oam-shahrud-coverage.py
+
+      - name: Publish coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-oam-coverage
+          path: output/shahrud-oam-coverage.json
+          if-no-files-found: error
+          retention-days: 30
