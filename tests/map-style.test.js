@@ -53,7 +53,7 @@ test("parcel polygons are not fabricated from building footprints or landuse", (
 test("citywide QA tiles are not silently promoted to production", () => {
   assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-map.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
-  assert.equal(config.coverage, "citywide-roads-and-buildings");
+  assert.equal(config.coverage, "citywide-streetscape");
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
 });
 
