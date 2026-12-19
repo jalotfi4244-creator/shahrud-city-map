@@ -9,7 +9,7 @@
   <script>
     window.addEventListener("error", function(event) {
       const panel=document.getElementById("error-panel"), loading=document.getElementById("loading-panel");
-      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای اجرای محیط سه‌بعدی: "+(event.message||"بارگذاری یکی از فایل‌های برنامه ناموفق بود.")+" — اگر اینترنت یا سرویس CDN در دسترس نباشد، این صفحه اجرا نمی‌شود.";}
+      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای اجرای محیط سه‌بعدی: "+(event.message||"بارگذاری یکی از فایل‌های برنامه ناموفق بود.")+" — فایل اجرایی محلی بارگذاری نشد؛ وضعیت مسیر و پاسخ سرور را بررسی می‌کنیم.";}
       const status=document.getElementById("world-status");if(status)status.textContent="خطا در بارگذاری برنامه";
     }, true);
     window.addEventListener("unhandledrejection", function(event) {
@@ -18,7 +18,7 @@
       const status=document.getElementById("world-status");if(status)status.textContent="خطا در آماده‌سازی نقشه";
     });
   </script>
-  <script type="module" src="/city-3d.bundle.js?v=1"></script>
+  <script type="module" src="/city-3d.bundle.js?v=2"></script>
 </head>
 <body>
   <main class="world-shell">
