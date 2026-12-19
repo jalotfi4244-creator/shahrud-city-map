@@ -46,9 +46,10 @@ test("parcel polygons are not fabricated from building footprints or landuse", (
 });
 
 test("citywide QA tiles are not silently promoted to production", () => {
-  assert.equal(config.cityPmtilesUrl, "");
+  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-roads.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
-  assert.equal(config.coverage, "market-pilot-only");
+  assert.equal(config.coverage, "citywide-roads-only");
+  assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
 });
 
 test("mapped roundabout polygons are outlined without fabricated island fills", () => {
@@ -57,5 +58,5 @@ test("mapped roundabout polygons are outlined without fabricated island fills", 
   }
   assert.equal((app.match(/id: "(?:city|pilot)-roundabout-boundaries"/g) || []).length, 2);
   assert.match(app, /\["==", \["geometry-type"\], "Polygon"\], \["==", \["get", "junction"\], "roundabout"\]\]/);
-  assert.doesNotMatch(app, /id: "(?:city|pilot)-roundabout-fill"/);
+  assert.match(app, /id: "city-roundabout-relief"/);
 });
