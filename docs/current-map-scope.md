@@ -32,6 +32,12 @@ Each parcel feature should carry:
 
 Parcel boundaries must be separate from buildings. Later, each manually constructed building object will reference one parcel ID and retain its own footprint, orientation, dimensions, and source evidence. Do not infer parcel shape, area, frontage, setbacks, or building placement from nearby building footprints.
 
+### National archive scale: useful lead, not local coverage proof
+
+A recent public report quoting the head of the National Cartographic Center states that the NCC archive contains more than six million aerial images from different periods. This materially strengthens the case for asking NCC to search its archive for Shahrud, including historical flights, rather than assuming the absence of an OpenAerialMap match means no aerial photographs exist. It does **not** establish that any of those frames cover Shahrud, are digitized/indexed in Rasa, meet the project's required GSD/positional accuracy, or may be used for commercial derivative vectorization. Those points still require an actual frame/flight record and written terms. Reference: https://www.tasnimnews.ir/fa/news/1405/03/27/3619661/
+
+The first enquiry should therefore request a historical-coverage search for the full Shahrud AOI and ask NCC to return available flight years, flight-line and photo identifiers, image scale/GSD, footprint, orthorectification/georeferencing status, price, delivery format, and explicit commercial derivative-use permission. Do not equate archive-wide image count with local availability.
+
 ### Current portal and ordering observations (checked 19 December 2026)
 
 - The Rasa portal URL `https://iransdi.ncc.gov.ir/layersf/rasa` currently responds with a Geoportal shell showing search facets for category, time range, geographic extent and metadata text. A text-only page fetch does not expose the map's layer catalogue or prove any Shahrud coverage; the map/client-side service still needs an interactive session.
