@@ -37,8 +37,8 @@ jobs:
           from html import unescape
           s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
           title=re.search(r"<title[^>]*>(.*?)</title>",s,re.I|re.S)
-          print("Title:", unescape(re.sub(r"\\s+"," ",title.group(1)).strip()) if title else "(not found)")
-          for u in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+\\.(?:js|css)(?:\\?[^"']*)?)["']''',s,re.I):
+          print("Title:", unescape(re.sub(r"\s+"," ",title.group(1)).strip()) if title else "(not found)")
+          for u in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+\.(?:js|css)(?:\\?[^"']*)?)["']''',s,re.I):
               print(unescape(u))
           PY
             python - <<'PY'
@@ -46,7 +46,7 @@ jobs:
           from urllib.parse import urljoin
           s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
           urls=[]
-          for u in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+\\.js(?:\\?[^"']*)?)["']''',s,re.I):
+          for u in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+\.js(?:\\?[^"']*)?)["']''',s,re.I):
               v=urljoin("https://shahrnama.shahrood.ir/Shahrnama/index.html",u)
               if v not in urls: urls.append(v)
           open("inspect/bundles.txt","w").write("\\n".join(urls[:15]))
