@@ -108,17 +108,18 @@
   },
   "publishedRoadOnly": {
     "status": "published-worker-asset",
-    "sourceRunId": 50486515286,
+    "sourceRunId": 50486734936,
     "assetPath": "/data/shahrud-city-roads.pmtiles",
     "layers": [
       "road_surfaces",
       "roads"
     ],
+    "surfaceGeometry": "merged-asphalt-polygons-estimated-from-osm-centerlines",
     "buildings": false,
     "amenities": false,
     "waterways": false,
     "greenOpen": false,
     "stores": "admin-created-only",
-    "surfaceGeometry": "merged-asphalt-polygons-estimated-from-osm-centerlines"
+    "note": "Road surfaces are estimated from OSM road centerlines and tagged widths/lanes; they are not aerial-traced."
   }
 }
