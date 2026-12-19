@@ -248,3 +248,18 @@ The official Rasa guide (as reproduced in a secondary technical guide) documents
 Secondary reference reviewed:
 - https://xkmap.com/ncc_product_faqs/
 - Rasa guide: https://xkmap.com/NCC_PRODUCT_HELP/
+
+
+## NCC indexed-data SMS point inquiry lead — 2026-12-19
+
+A secondary guide reproducing an NCC SMS inquiry instruction states that sending a decimal longitude#latitude pair to short code 10006318 can query whether indexed NCC map/aerial-photo data exist near that point. It gives the format as longitude first, latitude second (example: 56.771#35.215), and explicitly warns that this checks only indexed records; a formal e-shop request is needed for detailed staff review. The guide links an NCC-hosted PDF as its source, but the live status of the shortcode and service has not been independently confirmed in this session.
+
+For a first Shahrud point-only probe, the project can use the known central AOI reference coordinate 54.963611E, 36.422500N and the message text:
+
+    54.963611#36.422500
+
+Send to 10006318 only after confirming the shortcode is still active and that the user is willing to send the inquiry from their own phone. This is a point query, not a citywide coverage test. A negative reply does not prove that no aerial frames cover other parts of Shahrud. For meaningful citywide coverage, use a polygon/KMZ or a set of well-distributed points and request the flight-line/photo index from NCC.
+
+No SMS was sent by the project, no paid order was placed, and no production map data was changed.
+
+Reference: https://xkmap.com/buy_surveing_map_and_photo/ (section 6 cites NCC-hosted PDF https://www.ncc.gov.ir/images/docs/files/000003/nf00003750-1.pdf).
