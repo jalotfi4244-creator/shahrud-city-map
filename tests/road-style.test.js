@@ -77,12 +77,15 @@ test("crossing markings are limited to explicitly mapped crossing paths", () => 
   assert.doesNotMatch(app, /\["has", "crossing"\]/);
 });
 
-test("citywide motor streets stay charcoal asphalt despite incomplete surface tags", () => {
+test("citywide motor streets stay charcoal asphalt despite incomplete surface tags and use wider carriageways", () => {
   const cityRoadStyle = app.slice(app.indexOf('layer("city-roads"'), app.indexOf('layer("city-amenities"'));
   assert.match(cityRoadStyle, /\["get", "highway"\]/);
   assert.match(cityRoadStyle, /"primary", "#4d5351"/);
   assert.match(cityRoadStyle, /"residential", "#606764"/);
   assert.doesNotMatch(cityRoadStyle, /"gravel", "#b0a58e"/);
+  assert.match(cityRoadStyle, /const roadPx = \["\\*", \["\\*", asphaltWidthM, 1\.9\], metresToPixels\]/);
+  assert.match(cityRoadStyle, /"residential", 10/);
+  assert.match(cityRoadStyle, /"primary", 16/);
 });
 
 test("broad pilot sidewalks and curb bands are painted above asphalt", () => {
