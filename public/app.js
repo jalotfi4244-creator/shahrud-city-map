@@ -298,16 +298,16 @@ function addCityLayers(mapInstance) {
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
-    ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["*", ["to-number", ["get", "lanes"]], 5],
     ["case",
       [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
-      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.2],
+      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 5],
       null
     ],
     ["match", ["get", "highway"],
-      "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
-      "tertiary", 7, "unclassified", 6, "residential", 5.5,
-      "living_street", 5, "service", 4, "track", 3.2,
+      "motorway", 20, "trunk", 18, "primary", 16, "secondary", 14,
+      "tertiary", 12, "unclassified", 11, "residential", 10,
+      "living_street", 8.5, "service", 7, "track", 4.5,
       "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
     ]
   ];
@@ -315,7 +315,8 @@ function addCityLayers(mapInstance) {
   const metresToPixels = ["interpolate", ["linear"], ["zoom"],
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
-  const roadPx = ["*", asphaltWidthM, metresToPixels];
+  // Slightly widen the rendered carriageway so the citywide view reads as actual streets, not hairline OSM centerlines. Widths remain visual estimates where source widths are absent.
+  const roadPx = ["*", ["*", asphaltWidthM, 1.9], metresToPixels];
   const hasBothSidewalks = ["any",
     ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
     ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
