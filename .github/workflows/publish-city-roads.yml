@@ -93,12 +93,14 @@ jobs:
             status: 'published-worker-asset',
             sourceRunId: Number(process.env.RUN_ID),
             assetPath: '/data/shahrud-city-roads.pmtiles',
-            layers: ['roads'],
+            layers: ['road_surfaces', 'roads'],
+            surfaceGeometry: 'merged-asphalt-polygons-estimated-from-osm-centerlines',
             buildings: false,
             amenities: false,
             waterways: false,
             greenOpen: false,
-            stores: 'admin-created-only'
+            stores: 'admin-created-only',
+            note: 'Road surfaces are estimated from OSM road centerlines and tagged widths/lanes; they are not aerial-traced.'
           };
           fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
