@@ -49,9 +49,19 @@ while url and pages < MAX_PAGES:
     body = next_link.get("body") if method == "POST" else None
 
 records = []
+excluded_elevation_records = 0
 for item in items:
     props = item.get("properties") or {}
     assets = item.get("assets") or {}
+    collection_id = str(item.get("collection") or "").lower()
+    item_id = str(item.get("id") or "").lower()
+    title = str(props.get("title") or "").lower()
+    # GeoTIFF is also used for DEM/DSM/DTM products. Exclude elevation
+    # collections and records before considering image MIME types.
+    if any(token in " ".join((collection_id, item_id, title)) for token in
+           ("dem", "dsm", "dtm", "elevation", "cop-dem")):
+        excluded_elevation_records += 1
+        continue
     # Providers use different asset keys. Accept actual image media types or
     # image extensions, but never DEMs, metadata, or thumbnail-only assets.
     visual_candidates = []
@@ -112,16 +122,17 @@ report = {
     "bbox_wgs84": BBOX,
     "pages_read": pages,
     "catalog_item_count": len(items),
-    "excluded_non_visual_records": len(items) - len(records),
+    "excluded_non_visual_records": len(items) - len(records) - excluded_elevation_records,
+    "excluded_elevation_records": excluded_elevation_records,
     "item_count": len(records),
     "items": records,
     "status": "imagery_found" if records else "no_visual_imagery_found",
     "search_mode": "all_collections",
-    "asset_detection": "image media types and geospatial image extensions; thumbnails and non-image assets excluded",
+    "asset_detection": "image media types and geospatial image extensions; thumbnails, non-image assets and DEM/DSM/DTM/elevation records excluded",
 }
 Path("output").mkdir(exist_ok=True)
 Path("output/shahrud-oam-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-print(json.dumps({k: report[k] for k in ("generated_at", "collections_searched", "bbox_wgs84", "pages_read", "catalog_item_count", "excluded_non_visual_records", "item_count", "status")}, ensure_ascii=False))
+print(json.dumps({k: report[k] for k in ("generated_at", "collections_searched", "bbox_wgs84", "pages_read", "catalog_item_count", "excluded_elevation_records", "excluded_non_visual_records", "item_count", "status")}, ensure_ascii=False))
 for item in records[:30]:
     print(f"{item['id']} | {item['collection']} | {item['datetime']} | GSD={item['gsd']} | {item['detail_class']}")
 if pages >= MAX_PAGES and next_link:
