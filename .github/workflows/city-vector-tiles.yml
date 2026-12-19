@@ -9,6 +9,8 @@ on:
       - 'scripts/prepare-city-layers.py'
       - 'public/app.js'
       - 'public/index.html'
+      - '.github/workflows/city-data-extract.yml'
+      - '.github/workflows/publish-city-roads.yml'
   pull_request:
     branches: [main]
     paths:
