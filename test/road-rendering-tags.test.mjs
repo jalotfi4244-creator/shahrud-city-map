@@ -70,3 +70,15 @@ test("mapped roundabout pavement is rendered in citywide and pilot views", () =>
   assert.ok(source.includes('"fill-color": "#626763"'));
   assert.ok(source.includes("not a surveyed landscaped central island"));
 });
+
+
+test("mapped bridge decks are repainted above crossing roads in both map renderers", () => {
+  for (const prefix of ["city", "pilot"]) {
+    const deck = source.indexOf(`${prefix}-bridge-deck-asphalt`);
+    const center = source.indexOf(`${prefix}-bridge-deck-centerline`);
+    const edge = source.indexOf(`${prefix}-bridge-deck-edges`);
+    assert.ok(deck >= 0, `missing ${prefix} bridge deck asphalt layer`);
+    assert.ok(center > deck, `missing or misordered ${prefix} bridge deck centerline`);
+    assert.ok(edge > center, `missing or misordered ${prefix} bridge deck edge layer`);
+  }
+});
