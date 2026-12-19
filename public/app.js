@@ -529,13 +529,23 @@ function addCityLayers(mapInstance) {
     });
   }
 
+  const mappedCrossing = ["all", line, ["==", ["get", "footway"], "crossing"]];
+  mapInstance.addLayer({
+    id: "city-pedestrian-crossings-bed", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: mappedCrossing,
+    paint: {
+      "line-color": "#454b48",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 19, 6.5],
+      "line-dasharray": [2.4, 1.2], "line-opacity": 0.95
+    }
+  });
   mapInstance.addLayer({
     id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 15,
-    filter: ["all", line, ["==", ["get", "footway"], "crossing"]],
+    filter: mappedCrossing,
     paint: {
       "line-color": "#f8f5e9",
       "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.15, 19, 3.2],
-      "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
+      "line-dasharray": [1.2, 1.2], "line-opacity": 0.99
     }
   });
   // This road-only archive has no green_open source layer; tree points are deferred.
