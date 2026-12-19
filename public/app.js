@@ -742,6 +742,24 @@ async function loadCustomBuildingSprites(mapInstance) {
     const source = mapInstance.getSource("custom-building-sprites");
     if (source) source.setData(collection);
 
+    // Hide OSM extrusion polygons that are completely covered by an approved
+    // custom-building footprint. Partial intersections need source-side clipping
+    // and are deliberately not approximated by a bounding box here.
+    const approvedFootprints = collection.features
+      .map((feature) => feature && feature.properties && feature.properties.footprint)
+      .filter((geometry) => geometry && ["Polygon", "MultiPolygon"].includes(geometry.type));
+    const maskExpressions = approvedFootprints.flatMap((geometry) =>
+      geometry.type === "Polygon"
+        ? [["!", ["within", geometry]]]
+        : geometry.coordinates.map((coordinates) => ["!", ["within", { type: "Polygon", coordinates }]])
+    );
+    if (mapInstance.getLayer("city-building-blocks")) {
+      mapInstance.setFilter("city-building-blocks", ["all",
+        ["==", ["geometry-type"], "Polygon"],
+        ...maskExpressions
+      ]);
+    }
+
     const assets = new Map();
     for (const feature of collection.features) {
       const properties = feature && feature.properties;
