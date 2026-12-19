@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ded5c2"/><stop offset="1" stop-color="#b9b09e"/></linearGradient>
+ <linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4a295"/><stop offset="1" stop-color="#77796f"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8da8a8"/><stop offset=".35" stop-color="#344e58"/><stop offset="1" stop-color="#263b45"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="256" cy="427" rx="178" ry="31" fill="#17211d" opacity=".18" filter="url(#shadow)"/>
+<!-- facade planes -->
+<path d="M92 230 250 320 250 452 92 362Z" fill="url(#left)" stroke="#756e60" stroke-width="2"/>
+<path d="M250 320 428 230 428 362 250 452Z" fill="url(#right)" stroke="#5d6059" stroke-width="2"/>
+<!-- floor bands -->
+<path d="M93 274 250 365 427 276M93 318 250 409 427 322" fill="none" stroke="#8f8878" stroke-width="2" opacity=".8"/>
+<!-- roof slab -->
+<path d="M92 230 270 142 428 230 250 320Z" fill="#e1d7c2" stroke="#8b806d" stroke-width="2"/>
+<path d="M92 230 270 142 428 230" fill="none" stroke="#f6edd9" stroke-width="7"/>
+<path d="M92 230 250 320 428 230" fill="none" stroke="#b3a78f" stroke-width="4"/>
+<!-- rooftop stair core -->
+<path d="M218 192 270 164 326 195 270 226Z" fill="#c6bca7" stroke="#8b806d" stroke-width="2"/>
+<path d="M218 192 270 226 270 250 218 216Z" fill="#a69b85"/>
+<path d="M270 226 326 195 326 219 270 250Z" fill="#898474"/>
+<!-- left facade windows -->
+<g fill="url(#glass)" stroke="#e9dfca" stroke-width="2">
+ <path d="M115 263 139 249 139 276 115 290Z"/><path d="M163 291 187 277 187 304 163 318Z"/><path d="M211 318 235 304 235 331 211 345Z"/>
+ <path d="M115 297 139 283 139 310 115 324Z"/><path d="M163 325 187 311 187 338 163 352Z"/><path d="M211 352 235 338 235 365 211 379Z"/>
+ <path d="M115 331 139 317 139 344 115 358Z"/><path d="M163 359 187 345 187 372 163 386Z"/><path d="M211 386 235 372 235 399 211 413Z"/>
+</g>
+<g stroke="#c6d0c8" stroke-width="2" opacity=".9"><path d="M127 256 127 283M175 284 175 311M223 311 223 338M127 290 127 317M175 318 175 345M223 345 223 372M127 324 127 351M175 352 175 379M223 379 223 406"/></g>
+<!-- right facade windows -->
+<g fill="url(#glass)" stroke="#d7d0bd" stroke-width="2">
+ <path d="M287 299 311 286 311 313 287 326Z"/><path d="M353 265 377 252 377 279 353 292Z"/>
+ <path d="M287 333 311 320 311 347 287 360Z"/><path d="M353 299 377 286 377 313 353 326Z"/>
+ <path d="M287 367 311 354 311 381 287 394Z"/><path d="M353 333 377 320 377 347 353 360Z"/>
+</g>
+<g stroke="#c3cbc3" stroke-width="2"><path d="M299 293 299 320M365 259 365 286M299 327 299 354M365 293 365 320M299 361 299 388M365 327 365 354"/></g>
+<!-- balconies -->
+<g fill="none" stroke="#eee5d3" stroke-width="2.5"><path d="M111 302 143 320 143 329 111 311ZM159 330 191 348 191 357 159 339ZM207 357 239 375 239 384 207 366Z"/><path d="M111 302 111 311M143 320 143 329M159 330 159 339M191 348 191 357M207 357 207 366M239 375 239 384"/></g>
+<!-- entrance -->
+<path d="M185 342 213 326 213 385 185 401Z" fill="#35464a" stroke="#d9c9a8" stroke-width="2"/>
+<path d="M199 334 199 393" stroke="#c8b58e" stroke-width="2"/>
+<!-- landscaping -->
+<g><path d="M68 385v-29" stroke="#76563a" stroke-width="5"/><circle cx="58" cy="352" r="13" fill="#557b56"/><circle cx="75" cy="346" r="15" fill="#648a61"/><circle cx="68" cy="333" r="13" fill="#4d744f"/><ellipse cx="68" cy="391" rx="22" ry="6" fill="#82906c" opacity=".65"/></g>
+<g><path d="M448 378v-29" stroke="#76563a" stroke-width="5"/><circle cx="438" cy="345" r="13" fill="#557b56"/><circle cx="455" cy="339" r="15" fill="#648a61"/><circle cx="448" cy="326" r="13" fill="#4d744f"/><ellipse cx="448" cy="384" rx="22" ry="6" fill="#82906c" opacity=".65"/></g>
+<path d="M92 362 250 452 428 362" fill="none" stroke="#67675f" stroke-width="3"/>
+</svg>
