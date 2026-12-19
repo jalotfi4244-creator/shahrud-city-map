@@ -40,8 +40,14 @@ function addPilotStreetLayers(mapInstance) {
   const line = ["all", ["==", ["geometry-type"], "LineString"], ["has", "highway"]];
   const point = ["==", ["geometry-type"], "Point"];
   const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
     ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["case",
+      [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
+      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.2],
+      null
+    ],
     ["match", ["get", "highway"],
       "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
       "tertiary", 7, "unclassified", 6, "residential", 5.5,
@@ -54,7 +60,15 @@ function addPilotStreetLayers(mapInstance) {
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
-  const bothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const bothSidewalks = ["any",
+    ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
+    ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
+  ];
+  const sidewalkOnSide = (side) => ["in",
+    ["coalesce", ["get", "sidewalk:" + side],
+      ["case", ["==", ["get", "sidewalk"], side], side, null]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
+  ];
 
   mapInstance.addLayer({
     id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
@@ -77,7 +91,44 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": roadPx
     }
   });
-  // Polygon roundabouts are outlined only; OSM polygons do not encode the inner island.
+  // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
+  // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
+  const markedRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]
+  ];
+  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
+  mapInstance.addLayer({
+    id: "pilot-synthetic-centerline", type: "line", source, "source-layer": "pilot",
+    minzoom: 14, filter: markedRoad,
+    paint: {
+      "line-color": "#f4f1e7",
+      "line-width": laneMarkWidth,
+      "line-dasharray": [3.2, 3.2],
+      "line-opacity": 0.88
+    }
+  });
+  // On roads explicitly tagged with 3+ lanes, add two schematic separators.
+  const multiLaneRoad = ["all", markedRoad, [">=", ["to-number", ["get", "lanes"], 0], 3]];
+  for (const [side, offsetSign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "pilot-synthetic-lane-divider-" + side, type: "line", source, "source-layer": "pilot",
+      minzoom: 15, filter: multiLaneRoad,
+      paint: {
+        "line-color": "#e9e6dc",
+        "line-width": laneMarkWidth,
+        "line-offset": ["*", offsetSign, ["/", roadPx, 6]],
+        "line-dasharray": [3.2, 3.2],
+        "line-opacity": 0.78
+      }
+    });
+  }
+    // Render mapped roundabout polygons as paved asphalt areas. The OSM polygon
+  // represents the mapped paved footprint, not a surveyed landscaped central island.
+  mapInstance.addLayer({
+    id: "pilot-roundabout-pavement", type: "fill", source, "source-layer": sourceLayer, minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
+  });
   mapInstance.addLayer({
     id: "pilot-roundabout-boundaries", type: "line", source, "source-layer": sourceLayer, minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
@@ -86,6 +137,17 @@ function addPilotStreetLayers(mapInstance) {
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
       "line-opacity": 0.82
     }
+  });
+  // Repaint explicitly mapped bridge decks above crossing roads so grade separation reads clearly.
+  mapInstance.addLayer({
+    id: "pilot-bridge-deck-asphalt", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#555a58", "line-width": roadPx, "line-opacity": 1 }
+  });
+  mapInstance.addLayer({
+    id: "pilot-bridge-deck-centerline", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: ["all", markedRoad, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#f4f1e7", "line-width": laneMarkWidth, "line-dasharray": [3.2, 3.2], "line-opacity": 0.88 }
   });
   // Explicitly mapped bridges receive a subtle deck-edge treatment.
   mapInstance.addLayer({
@@ -112,6 +174,63 @@ function addPilotStreetLayers(mapInstance) {
       "line-dasharray": [2, 2], "line-opacity": 0.82
     }
   });
+  // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
+  // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
+  // Estimate only the side with missing sidewalk evidence. Preserve explicit
+  // side-specific "no" values and global declarations such as sidewalk=no/both.
+  const estimatedSidewalkRoad = (side) => ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["!", ["has", "sidewalk:" + side]],
+    ["!", ["has", "sidewalk:both"]],
+    ["!", ["in", ["get", "sidewalk"], ["literal", ["both", "yes", "no", "separate"]]]],
+    ["!=", ["get", "sidewalk"], side]
+  ];
+  const estimatedSidewalkM = ["match", ["get", "highway"],
+    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
+    "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
+  ];
+  const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
+  for (const [side, sign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: estimatedSidewalkRoad(side),
+      paint: {
+        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
+        "line-opacity": 0.9
+      }
+    });
+    mapInstance.addLayer({
+      id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: estimatedSidewalkRoad(side),
+      paint: {
+        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
+        "line-opacity": 0.9
+      }
+    });
+  }
+  // Estimated boulevard median: major trunk/primary roads are shown with a narrow
+  // central strip when lane count is >=3 OR missing. This is a visual planning estimate,
+  // not proof that a planted median exists; explicit 1-2 lane roads are excluded.
+  const estimatedMedianRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
+    ["any",
+      [">=", ["to-number", ["get", "lanes"], 0], 3],
+      ["!", ["has", "lanes"]]
+    ]
+  ];
+  const estimatedMedianPx = ["*", 2, metresToPixels];
+  mapInstance.addLayer({
+    id: "pilot-estimated-boulevard-median", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: estimatedMedianRoad,
+    paint: {
+      "line-color": "#9aab82",
+      "line-width": ["+", roadPx, estimatedMedianPx],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.95
+    }
+  });
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
@@ -126,7 +245,7 @@ function addPilotStreetLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#d8d2c4", "line-width": ["*", 2.8, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
@@ -135,7 +254,7 @@ function addPilotStreetLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "pilot-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
@@ -177,8 +296,14 @@ function addCityLayers(mapInstance) {
   // curated tile-by-tile. Verified tree points remain a separate street layer.
   // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
   const asphaltWidthM = ["coalesce",
+    ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
     ["*", ["to-number", ["get", "lanes"]], 3.2],
+    ["case",
+      [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
+      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.2],
+      null
+    ],
     ["match", ["get", "highway"],
       "motorway", 14, "trunk", 12, "primary", 10, "secondary", 8,
       "tertiary", 7, "unclassified", 6, "residential", 5.5,
@@ -191,7 +316,15 @@ function addCityLayers(mapInstance) {
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
-  const hasBothSidewalks = ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]];
+  const hasBothSidewalks = ["any",
+    ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
+    ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
+  ];
+  const sidewalkOnSide = (side) => ["in",
+    ["coalesce", ["get", "sidewalk:" + side],
+      ["case", ["==", ["get", "sidewalk"], side], side, null]],
+    ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
+  ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-roads-casing", "roads", "line", line,
@@ -207,7 +340,44 @@ function addCityLayers(mapInstance) {
         "primary", "#4d5351", "secondary", "#555b58", "tertiary", "#626864",
         "residential", "#747975", "service", "#858a84", "footway", "#c7c1b4", "#777d77"]],
       "line-width": roadPx }, 10);
-  // Mapped roundabout polygons get an outer boundary only. No fill or inner island is inferred.
+  // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
+  // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
+  const markedRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]
+  ];
+  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
+  mapInstance.addLayer({
+    id: "city-synthetic-centerline", type: "line", source, "source-layer": "roads",
+    minzoom: 14, filter: markedRoad,
+    paint: {
+      "line-color": "#f4f1e7",
+      "line-width": laneMarkWidth,
+      "line-dasharray": [3.2, 3.2],
+      "line-opacity": 0.88
+    }
+  });
+  // On roads explicitly tagged with 3+ lanes, add two schematic separators.
+  const multiLaneRoad = ["all", markedRoad, [">=", ["to-number", ["get", "lanes"], 0], 3]];
+  for (const [side, offsetSign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "city-synthetic-lane-divider-" + side, type: "line", source, "source-layer": "roads",
+      minzoom: 15, filter: multiLaneRoad,
+      paint: {
+        "line-color": "#e9e6dc",
+        "line-width": laneMarkWidth,
+        "line-offset": ["*", offsetSign, ["/", roadPx, 6]],
+        "line-dasharray": [3.2, 3.2],
+        "line-opacity": 0.78
+      }
+    });
+  }
+    // Render mapped roundabout polygons as paved asphalt areas. The OSM polygon
+  // represents the mapped paved footprint, not a surveyed landscaped central island.
+  mapInstance.addLayer({
+    id: "city-roundabout-pavement", type: "fill", source, "source-layer": "roads", minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
+  });
   mapInstance.addLayer({
     id: "city-roundabout-boundaries", type: "line", source, "source-layer": "roads", minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
@@ -216,6 +386,17 @@ function addCityLayers(mapInstance) {
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
       "line-opacity": 0.82
     }
+  });
+  // Repaint explicitly mapped bridge decks above crossing roads so grade separation reads clearly.
+  mapInstance.addLayer({
+    id: "city-bridge-deck-asphalt", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#555a58", "line-width": roadPx, "line-opacity": 1 }
+  });
+  mapInstance.addLayer({
+    id: "city-bridge-deck-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: ["all", markedRoad, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#f4f1e7", "line-width": laneMarkWidth, "line-dasharray": [3.2, 3.2], "line-opacity": 0.88 }
   });
   mapInstance.addLayer({
     id: "city-bridge-deck-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
@@ -241,6 +422,63 @@ function addCityLayers(mapInstance) {
       "line-dasharray": [2, 2], "line-opacity": 0.82
     }
   });
+  // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
+  // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
+  // Estimate only the side with missing sidewalk evidence. Preserve explicit
+  // side-specific "no" values and global declarations such as sidewalk=no/both.
+  const estimatedSidewalkRoad = (side) => ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["!", ["has", "sidewalk:" + side]],
+    ["!", ["has", "sidewalk:both"]],
+    ["!", ["in", ["get", "sidewalk"], ["literal", ["both", "yes", "no", "separate"]]]],
+    ["!=", ["get", "sidewalk"], side]
+  ];
+  const estimatedSidewalkM = ["match", ["get", "highway"],
+    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
+    "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
+  ];
+  const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
+  for (const [side, sign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      filter: estimatedSidewalkRoad(side),
+      paint: {
+        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
+        "line-opacity": 0.9
+      }
+    });
+    mapInstance.addLayer({
+      id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      filter: estimatedSidewalkRoad(side),
+      paint: {
+        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
+        "line-opacity": 0.9
+      }
+    });
+  }
+  // Estimated boulevard median: major trunk/primary roads are shown with a narrow
+  // central strip when lane count is >=3 OR missing. This is a visual planning estimate,
+  // not proof that a planted median exists; explicit 1-2 lane roads are excluded.
+  const estimatedMedianRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
+    ["any",
+      [">=", ["to-number", ["get", "lanes"], 0], 3],
+      ["!", ["has", "lanes"]]
+    ]
+  ];
+  const estimatedMedianPx = ["*", 2, metresToPixels];
+  mapInstance.addLayer({
+    id: "city-estimated-boulevard-median", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: estimatedMedianRoad,
+    paint: {
+      "line-color": "#9aab82",
+      "line-width": ["+", roadPx, estimatedMedianPx],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.95
+    }
+  });
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
@@ -255,7 +493,7 @@ function addCityLayers(mapInstance) {
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#d8d2c4",
         "line-width": ["*", 2.8, metresToPixels],
@@ -265,7 +503,7 @@ function addCityLayers(mapInstance) {
     });
     mapInstance.addLayer({
       id: "city-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
-      filter: ["all", line, ["==", ["get", "sidewalk"], side]],
+      filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#aaa397",
         "line-width": ["*", 0.35, metresToPixels],
@@ -355,7 +593,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی و پیاده‌رو فقط در محل‌های دارای دادهٔ صریح نمایش داده می‌شوند؛ هیچ خط‌کشی یا پیاده‌رویی حدس زده نمی‌شود. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
+          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی‌ها، پیاده‌روها، جدول‌ها و نوار میانی بلوار در بخش‌هایی به‌صورت شماتیک و تخمینی نمایش داده می‌شوند؛ این موارد برداشت نقشه‌برداری یا اندازه‌گیری هوایی نیستند. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
         } else {
           addPilotStreetLayers(map);
           showNotice("شبکهٔ معابر آزمایشی متصل شد", "در این مرحله فقط خیابان‌ها و کوچه‌ها نمایش داده می‌شوند؛ قطعات زمین پس از دریافت هندسهٔ معتبر ثبتی اضافه خواهند شد.");

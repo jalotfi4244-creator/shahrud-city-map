@@ -4,8 +4,8 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50395957321,
-    "artifactId": 17268699554,
+    "artifactRunId": 50402074696,
+    "artifactId": 17273018800,
     "artifactZipBytes": 4953558,
     "pmtilesBytes": 5251312,
     "layers": [
@@ -30,8 +30,8 @@
       "green_open": 518
     },
     "businessPolicy": "OSM shop/business features are not extracted into display layers; administrators create, locate and approve every store.",
-    "sourceExtractionRunId": 50395588212,
-    "sourceArtifactId": 17270956444,
+    "sourceExtractionRunId": 50401614196,
+    "sourceArtifactId": 17273445764,
     "pmtilesHeader": {
       "version": 3,
       "minZoom": 9,
@@ -73,7 +73,7 @@
       "extentErrors": 0
     }
   },
-  "note": "Live market-area pilot remains the currently published Worker asset. The latest five-layer citywide PMTiles archive is a QA artifact only, rebuilt from the validated OSM boundary candidate and clipped to its 1.5 km buffered extraction envelope. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
+  "note": "The live market-area pilot remains the published Worker asset. The five-layer citywide PMTiles archive is a QA artifact only. It is below the documented 25 MiB per-file Workers Static Assets limit; after visual review it can be published as a Worker static asset without requiring R2. The current road-only map must not enable buildings, amenities, waterways, or green-space layers. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
@@ -97,5 +97,14 @@
       "minZoom": 12,
       "maxZoom": 18
     }
+  },
+  "roadOnlyReview": {
+    "status": "qa-artifact-only",
+    "runId": 50461541108,
+    "artifactId": 17298014954,
+    "artifactName": "shahrud-city-pmtiles-review",
+    "artifactZipBytes": 8247402,
+    "pmtilesBytes": 3579414,
+    "productionUrl": ""
   }
 }

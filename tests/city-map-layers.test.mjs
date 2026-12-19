@@ -16,6 +16,25 @@ const pilotQa = await readFile(new URL("../scripts/report-pilot-qa.mjs", import.
 const storeSchema = await readFile(new URL("../database/migrations/0001_store_admin.sql", import.meta.url), "utf8");
 const storeHardening = await readFile(new URL("../database/migrations/0002_store_audit_immutability.sql", import.meta.url), "utf8");
 
+test("city vector workflow produces a separate road-only visual-review artifact", () => {
+  assert.match(workflow, /output\/shahrud-city-roads\.pmtiles/);
+  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
+  const roadOnlyBuild = workflow.slice(workflow.indexOf("Build road-only city PMTiles"), workflow.indexOf("Upload citywide vector tiles"));
+  assert.doesNotMatch(roadOnlyBuild, /-L buildings:|-L amenities:|-L waterways:|-L green_open:/);
+  assert.match(roadOnlyBuild, /productionEnabled:false/);
+  const upload = workflow.slice(workflow.indexOf("Upload citywide vector tiles"));
+  assert.ok(upload.includes("output/shahrud-city-roads.pmtiles"));
+  assert.ok(upload.includes("output/road-only-review.json"));
+});
+
+test("latest road-only review artifact is traceable and remains unpublished", () => {
+  assert.equal(config.roadOnlyReview.status, "qa-artifact-only");
+  assert.equal(config.roadOnlyReview.runId, 50461541108);
+  assert.equal(config.roadOnlyReview.artifactId, 17298014954);
+  assert.equal(config.roadOnlyReview.pmtilesBytes, 3579414);
+  assert.equal(config.roadOnlyReview.productionUrl, "");
+});
+
 test("citywide archive stays disabled until production hosting is configured", () => {
   assert.equal(config.cityPmtilesUrl, "");
   assert.ok(["citywide-qa-artifact-only", "market-pilot-only"].includes(config.coverage));
@@ -100,4 +119,22 @@ test("store database schema exposes only admin-approved records to public map re
   assert.match(storeHardening, /stores_creation_identity_immutable/);
   assert.match(storeHardening, /stores_no_hard_delete/);
   assert.match(storeHardening, /must be retired, not deleted/);
+});
+
+
+
+test("road-only city renderer never displays buildings, public places, water or park polygons", () => {
+  const start = app.indexOf("function addCityLayers(mapInstance)");
+  const end = app.indexOf("async function initMap()", start);
+  assert.ok(start >= 0 && end > start, "city renderer function must be present");
+  const cityRenderer = app.slice(start, end);
+
+  for (const forbidden of ['"source-layer": "buildings"', '"source-layer": "amenities"', '"source-layer": "waterways"']) {
+    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public layer: ${forbidden}`);
+  }
+  assert.equal(cityRenderer.includes('id: "city-buildings"'), false);
+  assert.equal(cityRenderer.includes('id: "city-amenities"'), false);
+  assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
+  assert.equal(cityRenderer.includes('type: "fill", source, "source-layer": "green_open"'), false);
+  assert.match(cityRenderer, /filter: \["all", point, \["==", \["get", "natural"\], "tree"\]\]/);
 });
