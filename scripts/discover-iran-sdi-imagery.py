@@ -59,13 +59,26 @@ def probe(job):
 with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
     results = list(pool.map(probe, URLS))
 responses = [x for x in results if "status_code" in x]
-candidates = [x for x in responses if x.get("keyword_hits") or x.get("layer_names")]
+# A gateway/error page must never be treated as a layer catalogue just because
+# its HTML contains a generic <Title> such as "502 - Bad Gateway".
+def is_real_catalog_response(item):
+    if not (200 <= item.get("status_code", 0) < 300):
+        return False
+    content_type = item.get("content_type", "").lower()
+    if "text/html" in content_type:
+        return False
+    names = [n for n in item.get("layer_names", [])
+             if n.strip().lower() not in {"502 - bad gateway", "404 not found",
+                                          "403 forbidden", "service unavailable"}]
+    return ("xml" in content_type or "json" in content_type) and bool(
+        item.get("keyword_hits") or names)
+candidates = [x for x in responses if is_real_catalog_response(x)]
 report = {"purpose": "Find public aerial imagery indexes/services for Shahrud",
           "probes": len(URLS), "successful_http_responses": len(responses),
           "imagery_candidates": candidates, "responses": responses,
           "errors": [x for x in results if "status_code" not in x],
           "status": "imagery_candidates_found" if candidates else
-                    ("endpoints_responded_no_imagery_terms" if responses else "all_endpoints_unreachable")}
+                    ("endpoints_responded_no_verified_imagery_catalogue" if responses else "all_endpoints_unreachable")}
 Path("output").mkdir(exist_ok=True)
 Path("output/iran-sdi-imagery-discovery.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps({"probes":len(URLS),"responses":len(responses),"candidates":len(candidates),
