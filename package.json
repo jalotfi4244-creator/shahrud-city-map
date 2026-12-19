@@ -12,6 +12,13 @@
   "devDependencies": {
     "wrangler": "^4.69.0",
     "@turf/boolean-valid": "^7.2.0",
-    "@turf/kinks": "^7.2.0"
+    "@turf/kinks": "^7.2.0",
+    "esbuild": "^0.27.0"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "pmtiles": "^4.3.0",
+    "@mapbox/vector-tile": "^2.1.0",
+    "pbf": "^4.1.0"
   }
 }
