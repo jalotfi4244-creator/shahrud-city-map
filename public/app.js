@@ -371,17 +371,18 @@ function addCityLayers(mapInstance) {
       }
     });
   }
-    // Render mapped roundabout polygons as paved asphalt areas. The OSM polygon
-  // represents the mapped paved footprint, not a surveyed landscaped central island.
+  // Roundabout/circular geometry is styled only where the source explicitly maps it.
+  // Polygon footprints are paved areas; no unrecorded central island is fabricated.
+  const mappedRoundabout = ["in", ["get", "junction"], ["literal", ["roundabout", "circular"]]];
+  const roundaboutPolygon = ["all", ["==", ["geometry-type"], "Polygon"], mappedRoundabout];
   mapInstance.addLayer({
     id: "city-roundabout-pavement", type: "fill", source, "source-layer": "roads", minzoom: 13,
-    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    filter: roundaboutPolygon,
     paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
   });
-  // Subtle 2.5D relief for mapped roundabout pavement only. No guessed island geometry is added.
   mapInstance.addLayer({
     id: "city-roundabout-relief", type: "fill-extrusion", source, "source-layer": "roads", minzoom: 14,
-    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    filter: roundaboutPolygon,
     paint: {
       "fill-extrusion-color": "#505653",
       "fill-extrusion-height": 0.45,
@@ -391,11 +392,23 @@ function addCityLayers(mapInstance) {
   });
   mapInstance.addLayer({
     id: "city-roundabout-boundaries", type: "line", source, "source-layer": "roads", minzoom: 13,
-    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    filter: roundaboutPolygon,
     paint: {
       "line-color": "#b7b8ad",
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.9, 18, 2.2],
       "line-opacity": 0.96
+    }
+  });
+  // A mapped roundabout/circular way gets a distinct outside curb edge around its
+  // asphalt stroke. This follows the mapped ring geometry; it does not imply an island.
+  mapInstance.addLayer({
+    id: "city-roundabout-way-edge", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, mappedRoundabout],
+    paint: {
+      "line-color": "#b7b8ad",
+      "line-width": ["+", roadPx, ["*", 1.8, metresToPixels]],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.94
     }
   });
   // Grade-separated roads around Velayat and other mapped bridges get a small directional shadow.
