@@ -680,6 +680,63 @@ function addCityLayers(mapInstance) {
       ["any", ["has", "leisure"], ["has", "landuse"], ["has", "natural"]]],
     paint: { "line-color": "#748b68", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 18, 1.4], "line-opacity": 0.75 }
   });
+  // Boulevard medians and traffic islands are drawn only from explicit OSM geometry.
+  // They are not inferred from arbitrary gaps between parallel roads.
+  mapInstance.addLayer({
+    id: "city-boulevard-medians",
+    type: "fill",
+    source,
+    "source-layer": "green_open",
+    minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["in", ["get", "area:highway"], ["literal", ["traffic_island", "green", "grass", "separator"]]]],
+    paint: { "fill-color": "#829a70", "fill-opacity": 0.96 }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-median-edges",
+    type: "line",
+    source,
+    "source-layer": "green_open",
+    minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["in", ["get", "area:highway"], ["literal", ["traffic_island", "green", "grass", "separator"]]]],
+    paint: { "line-color": "#536d4b",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 18, 2.0],
+      "line-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "city-traffic-island-points",
+    type: "circle",
+    source,
+    "source-layer": "green_open",
+    minzoom: 15,
+    filter: ["all", point, ["==", ["get", "highway"], "traffic_island"]],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 19, 6],
+      "circle-color": "#829a70", "circle-stroke-color": "#536d4b",
+      "circle-stroke-width": 1.1, "circle-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-tree-rows",
+    type: "line",
+    source,
+    "source-layer": "green_open",
+    minzoom: 14,
+    filter: ["all", line, ["==", ["get", "natural"], "tree_row"]],
+    paint: { "line-color": "#547a4c",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 14, 2.2, 18, 8],
+      "line-opacity": 0.95, "line-blur": 0.35 }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-hedges",
+    type: "line",
+    source,
+    "source-layer": "green_open",
+    minzoom: 15,
+    filter: ["all", line, ["==", ["get", "barrier"], "hedge"]],
+    paint: { "line-color": "#466b42",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.4, 19, 4.5],
+      "line-opacity": 0.98 }
+  });
   mapInstance.addLayer({
     id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "green_open", minzoom: 15,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
