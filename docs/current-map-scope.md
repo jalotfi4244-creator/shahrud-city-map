@@ -32,6 +32,19 @@ Each parcel feature should carry:
 
 Parcel boundaries must be separate from buildings. Later, each manually constructed building object will reference one parcel ID and retain its own footprint, orientation, dimensions, and source evidence. Do not infer parcel shape, area, frontage, setbacks, or building placement from nearby building footprints.
 
+## NCC Rasa index: verified role and next check
+
+The public documentation for NCC's Rasa catalogue says the service exposes digital product indexes/footprints and product metadata as map services. The user can navigate to an AOI, switch product-index layers on/off, and identify which NCC products may exist there. It separately instructs users to place an order for the actual aerial photograph or map after identifying the product. The guide states that the old `rasa.ncc.org.ir` address moved to `https://iransdi.ncc.gov.ir/layersf/rasa`.
+
+Important distinction:
+- Rasa is a catalogue/index discovery route, not proof that the full-resolution aerial image itself is a free downloadable raster.
+- A visible footprint/index tile is not the imagery and must not be used as if it were the source photograph.
+- Product existence, Shahrud coverage, image date, GSD, positional accuracy, price, delivery format and commercial derivative rights all remain unverified until the NCC product record and written terms are obtained.
+- Do not purchase the third-party reseller's paid URL spreadsheet just to discover services; prefer the official Rasa portal and official NCC ordering channel.
+- The existing automated NCC probe already tests `/layersf/rasa`, WMS, WMTS and WFS capability endpoints. Its previous run did not confirm an accessible imagery catalogue, so a manual portal inspection or an official service URL is still needed.
+
+Next operational path: use the Rasa portal's AOI/product-index view for Shahrud; if an aerial-photo index intersects the city, record its product/flight identifiers and request the official metadata and licensing/price quote from NCC. Only after written confirmation of commercial derivative-vector rights can the imagery enter the digitization pipeline.
+
 ## Google Earth / Google Maps imagery policy for this project
 
 Reviewed 19 December 2026 against Google's published Geo Guidelines and Maps Platform policies.
