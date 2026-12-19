@@ -292,3 +292,12 @@ No production map data changed. No imagery has been downloaded or licensed.
 Added `data/queries/shahrud-rasa-search-envelope.geojson`, a WGS84 GeoJSON FeatureCollection containing the project's approximate rectangular search envelope (54.9–55.1E, 36.35–36.5N). Its properties explicitly mark it as a search envelope, not an official municipal boundary, and imagery coverage as unverified. It is a reusable GIS input for preparing an AOI query; the current Rasa guide confirms polygon-based search in general but does not confirm that the live portal accepts GeoJSON specifically. If the portal rejects GeoJSON, convert this geometry to its accepted upload format (for example, a single-feature KML or zipped shapefile) without changing the coordinates.
 
 The Rasa guide states that its product indexes are exposed as web services and can be queried by coordinates/geographic name; aerial-photo metadata includes photo number, flight line, and project/flight name or number. This remains a secondary guide, not proof of Shahrud coverage. Source: https://xkmap.com/NCC_PRODUCT_HELP/.
+
+
+## Rasa vector-upload format verified against guide — 2026-12-19
+
+The detailed Rasa guide specifies that its vector-file upload expects a shapefile containing exactly one polygon feature, with no Z dimension, and asks the user to select the appropriate coordinate reference system before choosing the file. Therefore the newly committed GeoJSON is a canonical source geometry for the AOI, but it is NOT itself confirmed as an accepted upload file. Prepare a shapefile bundle (.shp, .shx, .dbf, .prj; optionally .cpg) from the same single polygon and choose the matching geographic CRS (WGS 84 / EPSG:4326) in Rasa. Confirm the portal's accepted packaging convention before upload; the guide describes a shapefile but does not clearly specify ZIP packaging. Source: https://xkmap.com/NCC_PRODUCT_HELP/ (vector-file workflow, figures 13–14).
+
+The guide also warns that activating a layer without immediately seeing an index does not establish that no product exists; the map may need more time to render. For a Shahrud search, inspect the available index layers one or a few at a time, wait for rendering, and record product metadata/footprints rather than concluding absence from a blank initial view. Source: same guide, browser workflow.
+
+No portal upload was performed. No Shahrud product footprint or photo ID has yet been confirmed.
