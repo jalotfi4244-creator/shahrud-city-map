@@ -29,12 +29,12 @@ test("city vector workflow produces a separate road-only visual-review artifact"
   assert.ok(upload.includes("output/road-only-review.json"));
 });
 
-test("production publishing preserves asphalt surface polygons and road centerlines", () => {
+test("production publishing includes asphalt surfaces, road centerlines and 2.5D buildings", () => {
   assert.match(publishWorkflow, /layers: \['road_surfaces', 'roads'\]/);
   assert.match(publishWorkflow, /surfaceGeometry: 'merged-asphalt-polygons-estimated-from-osm-centerlines'/);
   assert.match(publishWorkflow, /not aerial-traced/);
-  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads"]);
-  assert.equal(config.publishedRoadOnly.buildings, false);
+  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads", "buildings"]);
+  assert.equal(config.publishedRoadOnly.buildings, "2.5d-extrusion-from-real-footprints");
   assert.equal(config.publishedRoadOnly.amenities, false);
   assert.equal(config.publishedRoadOnly.waterways, false);
 });
@@ -103,7 +103,7 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
   assert.ok(app.includes("addCityLayers(map)"));
-  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads"]);
+  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads", "buildings"]);
   assert.ok(app.includes('"source-layer": "road_surfaces"'));
   assert.ok(app.includes('layer("city-roads", "roads", "line"'));
   assert.ok(app.includes('layer("city-roads-casing", "roads", "line"'));
