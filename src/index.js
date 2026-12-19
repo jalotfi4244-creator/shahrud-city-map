@@ -8,6 +8,49 @@ function json(data, status = 200) {
   });
 }
 
+async function serveApprovedBuildings(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json({ error: "Method Not Allowed" }, 405);
+  }
+  const result = await env.DB.prepare(
+    "SELECT id, anchor_longitude, anchor_latitude, asset_path, scale, rotation, sprite_anchor, height_m, updated_at FROM public_approved_custom_buildings ORDER BY id"
+  ).all();
+  const features = (result.results || []).flatMap((row) => {
+    const filename = row.asset_path.split("/").pop();
+    const sprite = filename.replace(/\\.png$/i, "").toLowerCase();
+    if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(sprite)) return [];
+    return [{
+      type: "Feature",
+      id: row.id,
+      geometry: {
+        type: "Point",
+        coordinates: [row.anchor_longitude, row.anchor_latitude]
+      },
+      properties: {
+        id: row.id,
+        sprite,
+        asset_url: row.asset_path,
+        scale: row.scale,
+        rotation: row.rotation,
+        sprite_anchor: row.sprite_anchor,
+        height_m: row.height_m,
+        updated_at: row.updated_at
+      }
+    }];
+  });
+  const response = json({
+    type: "FeatureCollection",
+    features,
+    count: features.length
+  });
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", "public, max-age=60, stale-while-revalidate=300");
+  return new Response(request.method === "HEAD" ? null : response.body, {
+    status: 200,
+    headers
+  });
+}
+
 async function servePmtiles(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -47,6 +90,10 @@ export default {
         stage: "foundation",
         mapDataReady: false
       });
+    }
+
+    if (url.pathname === "/api/buildings") {
+      return serveApprovedBuildings(request, env);
     }
 
     if (url.pathname.startsWith("/api/")) {
