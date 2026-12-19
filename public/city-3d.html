@@ -18,7 +18,7 @@
       const status=document.getElementById("world-status");if(status)status.textContent="خطا در آماده‌سازی نقشه";
     });
   </script>
-  <script type="module" src="/city-3d-runtime-v5.js"></script>
+  <script type="module" src="/city-3d-runtime-v6.js"></script>
 </head>
 <body>
   <main class="world-shell">
@@ -41,9 +41,9 @@
       <div class="world-legend"><span><i class="legend-road"></i> مسیر خیابان</span><span><i class="legend-car"></i> ترافیک شبیه‌سازی‌شده</span><span><i class="legend-signal"></i> تقاطع کنترل‌شده آزمایشی</span></div>
     </section>
     <section class="traffic-panel">
-      <div class="traffic-heading"><div><b>مدیریت ترافیک نمایشی</b><small>خودروها به‌صورت خودکار روی شبکه معابر حرکت می‌کنند.</small></div><strong id="vehicle-count">۰ خودرو</strong></div>
+      <div class="traffic-heading"><div><b>مدیریت ترافیک خودروهای ایرانی</b><small>پراید، سمند، پژو ۲۰۶ و ۴۰۵، کوییک، ساینا، نیسان بار، مینی‌بوس، اتوبوس و خاور.</small></div><strong id="vehicle-count">۰ خودرو</strong></div>
       <label class="density-control" for="traffic-density"><span>تراکم خودرو</span><input id="traffic-density" type="range" min="0" max="100" value="55"><output id="density-value">۵۵٪</output></label>
-      <p class="simulation-note">چراغ‌ها و الگوی توقف در این نمونه شبیه‌سازی هستند و هنوز به داده واقعی چراغ‌های راهنمایی شهر متصل نشده‌اند.</p>
+      <p class="simulation-note">مدل‌ها از نظر ابعاد و فرم بدنه متفاوت‌اند؛ جزئیات ظاهری و بافت خیابان‌ها در حال تکمیل است. چراغ‌ها و الگوی توقف فعلاً شبیه‌سازی آزمایشی‌اند.</p>
     </section>
     <footer>پیش‌نمونه فنی · بدون آواتار و حرکت آزاد کاربر · <a href="/">بازگشت به نقشه اصلی</a></footer>
   </main>
