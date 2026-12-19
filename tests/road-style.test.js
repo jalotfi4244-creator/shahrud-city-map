@@ -185,3 +185,16 @@ test("mapped crossing pavement bed is continuous beneath zebra stripes", () => {
   assert.ok(bed.includes('15, 3.8, 19, 8'));
   assert.ok(!bed.includes('"line-dasharray"'));
 });
+
+test("mapped directional sidewalk widths use OSM width tags with safe bounds", () => {
+  const pilot = app.slice(app.indexOf("function addPilotStreetLayers"), app.indexOf("function addCityLayers"));
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  for (const section of [pilot, city]) {
+    assert.match(section, /const mappedSidewalkPx = \(side\) =>/);
+    assert.match(section, /sidewalk:" \+ side \+ ":width/);
+    assert.match(section, /"width:sidewalk:" \+ side/);
+    assert.match(section, /"line-width": mappedSidewalkPx\(side\)/);
+    assert.match(section, /mappedSidewalkPx\(side\), \["\*", 0\.175, metresToPixels\]/);
+    assert.match(section, /\["min", 8, \["max", 0\.8/);
+  }
+});
