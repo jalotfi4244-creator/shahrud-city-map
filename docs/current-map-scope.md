@@ -301,3 +301,10 @@ The detailed Rasa guide specifies that its vector-file upload expects a shapefil
 The guide also warns that activating a layer without immediately seeing an index does not establish that no product exists; the map may need more time to render. For a Shahrud search, inspect the available index layers one or a few at a time, wait for rendering, and record product metadata/footprints rather than concluding absence from a blank initial view. Source: same guide, browser workflow.
 
 No portal upload was performed. No Shahrud product footprint or photo ID has yet been confirmed.
+
+
+Rasa upload preparation helper:
+
+    python scripts/export-rasa-shapefile.py
+
+The script reads the canonical GeoJSON and writes `data/queries/shahrud-rasa-search-envelope-shapefile.zip` containing a single polygon shapefile and WGS84 .prj. It uses only Python's standard library. The output is a preparation artifact only; it has not been uploaded to Rasa, and the portal's exact ZIP acceptance convention must still be confirmed in the live UI. The generated archive is intentionally not committed as a binary artifact; regenerate it locally when needed.
