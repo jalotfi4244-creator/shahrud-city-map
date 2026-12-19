@@ -10,6 +10,9 @@ on:
       - "public/city-3d.html"
       - "public/city-3d.css"
       - "public/city-3d.js"
+      - "scripts/build.mjs"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/deploy-admin.yml"
 
 permissions:
@@ -36,4 +39,5 @@ jobs:
           set -euo pipefail
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           npm install --no-audit --no-fund
+          npm run build
           npx wrangler deploy
