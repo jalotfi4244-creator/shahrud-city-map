@@ -214,3 +214,14 @@ test("sidewalks and curbs use rounded joins and caps for cleaner intersection co
     assert.match(block, /"line-join": "round"/, id + " must have rounded joins");
   }
 });
+
+
+test("estimated curb edges sit just outside the sidewalk including curb half-width", () => {
+  const pilot = app.slice(app.indexOf("function addPilotStreetLayers"), app.indexOf("function addCityLayers"));
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  for (const section of [pilot, city]) {
+    const curbLayers = [...section.matchAll(/id: "(?:pilot|city)-estimated-curb-" \+ side[\\s\\S]*?line-offset": (.*?),\\n        "line-opacity"/g)];
+    assert.equal(curbLayers.length, 2, "left and right estimated curb layers must exist");
+    for (const [, offset] of curbLayers) assert.match(offset, /estimatedSidewalkPx, \["\\*", 0\\.175, metresToPixels\]/);
+  }
+});
