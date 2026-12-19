@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-shahrud-city-roads
+  group: deploy-shahrud-worker
   cancel-in-progress: false
 
 jobs:
