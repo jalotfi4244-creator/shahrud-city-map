@@ -154,7 +154,7 @@ function addPilotStreetLayers(mapInstance) {
     id: "pilot-bridge-deck-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
     paint: {
-      "line-color": "#a79f91",
+      "line-color": "#858c87",
       "line-width": ["+", roadPx, ["*", 2.8, metresToPixels]],
       "line-gap-width": roadPx,
       "line-opacity": 0.96
@@ -195,7 +195,7 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: estimatedSidewalkRoad(side),
       paint: {
-        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-color": "#c5c8c3", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
         "line-opacity": 0.9
       }
@@ -204,7 +204,7 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: estimatedSidewalkRoad(side),
       paint: {
-        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
         "line-opacity": 0.9
       }
@@ -225,7 +225,7 @@ function addPilotStreetLayers(mapInstance) {
     id: "pilot-estimated-boulevard-median", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
     filter: estimatedMedianRoad,
     paint: {
-      "line-color": "#9aab82",
+      "line-color": "#87977d",
       "line-width": ["+", roadPx, estimatedMedianPx],
       "line-gap-width": roadPx,
       "line-opacity": 0.95
@@ -234,12 +234,12 @@ function addPilotStreetLayers(mapInstance) {
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
@@ -247,7 +247,7 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
-        "line-color": "#d8d2c4", "line-width": ["*", 2.8, metresToPixels],
+        "line-color": "#c5c8c3", "line-width": ["*", 2.8, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
         "line-opacity": 0.98
       }
@@ -256,7 +256,7 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
-        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
         "line-opacity": 0.95
       }
@@ -329,16 +329,16 @@ function addCityLayers(mapInstance) {
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-roads-casing", "roads", "line", line,
     { "line-color": "#3e4543", "line-width": ["+", roadPx, ["*", 0.45, metresToPixels]], "line-opacity": 1 }, 10);
+  // Keep all motor-vehicle streets in a consistent asphalt palette. OSM surface
+  // tags such as ground/compacted are often incomplete or stale in this city dataset;
+  // they must not turn mapped streets brown. Pedestrian-only ways remain light concrete.
   layer("city-roads", "roads", "line", line,
-    { "line-color": ["match", ["get", "surface"],
-
-      "asphalt", "#505654", "paved", "#555b58", "concrete", "#777d79",
-      "concrete:plates", "#858b86", "paving_stones", "#858981",
-      "sett", "#777b75", "compacted", "#a39b88", "gravel", "#b0a58e",
-      "ground", "#b5a88e", "dirt", "#b9a17f", "sand", "#c7b58f",
-      ["match", ["get", "highway"], "motorway", "#454b49", "trunk", "#4a504e",
-        "primary", "#505654", "secondary", "#555b58", "tertiary", "#5d6360",
-        "residential", "#626865", "service", "#696f6b", "footway", "#c5c6c1", "#606663"]],
+    { "line-color": ["match", ["get", "highway"],
+      "motorway", "#454b49", "trunk", "#4a504e", "primary", "#4d5351",
+      "secondary", "#535a57", "tertiary", "#59605d", "unclassified", "#5b625f",
+      "residential", "#606764", "living_street", "#646b68", "service", "#68706c",
+      "track", "#727873", "footway", "#bfc2bd", "path", "#c4c6c1",
+      "pedestrian", "#bfc2bd", "#5b625f"],
       "line-width": roadPx }, 10);
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
@@ -426,7 +426,7 @@ function addCityLayers(mapInstance) {
     id: "city-bridge-deck-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
     paint: {
-      "line-color": "#a79f91",
+      "line-color": "#858c87",
       "line-width": ["+", roadPx, ["*", 2.8, metresToPixels]],
       "line-gap-width": roadPx,
       "line-opacity": 0.96
@@ -467,7 +467,7 @@ function addCityLayers(mapInstance) {
       id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: estimatedSidewalkRoad(side),
       paint: {
-        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-color": "#c5c8c3", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
         "line-opacity": 0.9
       }
@@ -476,7 +476,7 @@ function addCityLayers(mapInstance) {
       id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: estimatedSidewalkRoad(side),
       paint: {
-        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
         "line-opacity": 0.9
       }
@@ -497,7 +497,7 @@ function addCityLayers(mapInstance) {
     id: "city-estimated-boulevard-median", type: "line", source, "source-layer": "roads", minzoom: 15,
     filter: estimatedMedianRoad,
     paint: {
-      "line-color": "#9aab82",
+      "line-color": "#87977d",
       "line-width": ["+", roadPx, estimatedMedianPx],
       "line-gap-width": roadPx,
       "line-opacity": 0.95
@@ -506,12 +506,12 @@ function addCityLayers(mapInstance) {
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#d8d2c4", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#aaa397", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
@@ -519,7 +519,7 @@ function addCityLayers(mapInstance) {
       id: "city-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
-        "line-color": "#d8d2c4",
+        "line-color": "#c5c8c3",
         "line-width": ["*", 2.8, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
         "line-opacity": 0.98
@@ -529,7 +529,7 @@ function addCityLayers(mapInstance) {
       id: "city-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
-        "line-color": "#aaa397",
+        "line-color": "#747b77",
         "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
         "line-opacity": 0.95
