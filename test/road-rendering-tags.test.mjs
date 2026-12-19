@@ -40,14 +40,12 @@ test("schematic lane markings render on both city and pilot motor-road layers", 
 
 
 
-test("estimated sidewalks, curb edges and boulevard medians are present in both map renderers", () => {
+test("estimated sidewalks and curb edges are present without guessed boulevard medians", () => {
   for (const id of [
     'id: "city-estimated-sidewalk-" + side',
     'id: "city-estimated-curb-" + side',
-    'id: "city-estimated-boulevard-median"',
     'id: "pilot-estimated-sidewalk-" + side',
     'id: "pilot-estimated-curb-" + side',
-    'id: "pilot-estimated-boulevard-median"'
   ]) assert.ok(source.includes(id), `missing estimated street layer declaration: ${id}`);
   assert.ok(source.includes("not aerially surveyed measurements"));
   assert.ok(source.includes("visual planning estimate"));
