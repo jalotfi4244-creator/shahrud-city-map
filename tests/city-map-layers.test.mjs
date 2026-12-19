@@ -32,7 +32,7 @@ test("city vector workflow produces a separate road-only visual-review artifact"
 test("production publishing includes asphalt surfaces, road centerlines and 2.5D buildings", () => {
   assert.ok(publishWorkflow.includes("layers: ['road_surfaces', 'roads', 'buildings']"));
   assert.match(publishWorkflow, /surfaceGeometry: 'merged-asphalt-polygons-estimated-from-osm-centerlines'/);
-  assert.match(publishWorkflow, /not aerial-traced/);
+  assert.match(publishWorkflow, /estimated from OSM road centerlines/);
   assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads", "buildings"]);
   assert.equal(config.publishedRoadOnly.buildings, "2.5d-extrusion-from-real-footprints");
   assert.equal(config.publishedRoadOnly.amenities, false);
