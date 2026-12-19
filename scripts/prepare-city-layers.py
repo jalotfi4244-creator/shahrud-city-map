@@ -100,7 +100,7 @@ def write_merged_road_surfaces(input_path, output_path, extent):
         buffers.append(metric_line.buffer(estimated_carriageway_width(props) / 2, cap_style=1, join_style=1, resolution=4))
     if not buffers:
         raise SystemExit("No motor-vehicle road centerlines available for asphalt surface generation")
-    merged = unary_union([part.buffer(3.0, join_style=1).buffer(-3.0, join_style=1) for part in buffers])
+    merged = unary_union(buffers).buffer(3.0, join_style=1).buffer(-3.0, join_style=1)
     if not merged.is_valid:
         merged = merged.buffer(0)
     polygons = [merged] if merged.geom_type == "Polygon" else list(merged.geoms) if merged.geom_type == "MultiPolygon" else []
