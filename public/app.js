@@ -1534,6 +1534,30 @@ async function initMap() {
     // A missing optional map configuration must not block the base map.
   }
 
+  const svgUrl = typeof config.citySvgUrl === "string" ? config.citySvgUrl.trim() : "";
+  if (svgUrl && window.L) {
+    try {
+      const boundsResponse = await fetch("/data/shahrud-city-base.json", { cache: "no-cache" });
+      if (!boundsResponse.ok) throw new Error("SVG bounds manifest unavailable");
+      const boundsData = await boundsResponse.json();
+      const bounds = L.latLngBounds(boundsData.southWest, boundsData.northEast);
+      initLeaflet();
+      if (!map) throw new Error("Leaflet map unavailable");
+      L.imageOverlay(svgUrl, bounds, { opacity: 1, interactive: false }).addTo(map);
+      map.fitBounds(bounds, { animate: false });
+      map.setMaxBounds(bounds.pad(0.18));
+      map.options.maxZoom = 22;
+      document.querySelector("#view-mode-button").textContent = "نقشهٔ SVG حجمی";
+      document.querySelector("#view-mode-button").disabled = true;
+      document.querySelector("#aerial-mode-button").hidden = true;
+      showNotice("نقشهٔ یکپارچهٔ SVG شاهرود فعال شد",
+        "هندسهٔ خیابان‌ها، پیاده‌روها، جدول‌ها، رودخانه و پل‌های ساحلی از فایل SVG اصلی نمایش داده می‌شوند. ساختمان‌ها و فروشگاه‌ها روی نقشهٔ پایه قرار نگرفته‌اند.");
+      return;
+    } catch (error) {
+      console.warn("SVG base map initialization failed; falling back to vector tiles.", error);
+    }
+  }
+
   const cityUrl = typeof config.cityPmtilesUrl === "string" ? config.cityPmtilesUrl.trim() : "";
   const pilotUrl = typeof config.pilotPmtilesUrl === "string" ? config.pilotPmtilesUrl.trim() : "";
   const selectedUrl = cityUrl || pilotUrl;
