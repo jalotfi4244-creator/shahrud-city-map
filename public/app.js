@@ -94,7 +94,8 @@ function addPilotStreetLayers(mapInstance) {
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["!=", ["get", "oneway"], "yes"]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
   mapInstance.addLayer({
@@ -328,19 +329,13 @@ function addCityLayers(mapInstance) {
   ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
+  layer("city-road-surfaces", "road_surfaces", "fill",
+    ["==", ["geometry-type"], "Polygon"],
+    { "fill-color": "#555b58", "fill-outline-color": "#424947", "fill-opacity": 1 }, 9);
   layer("city-roads-casing", "roads", "line", line,
-    { "line-color": "#3e4543", "line-width": ["+", roadPx, ["*", 0.45, metresToPixels]], "line-opacity": 1 }, 10);
-  // Keep all motor-vehicle streets in a consistent asphalt palette. OSM surface
-  // tags such as ground/compacted are often incomplete or stale in this city dataset;
-  // they must not turn mapped streets brown. Pedestrian-only ways remain light concrete.
+    { "line-color": "#424947", "line-width": 0, "line-opacity": 0 }, 10);
   layer("city-roads", "roads", "line", line,
-    { "line-color": ["match", ["get", "highway"],
-      "motorway", "#454b49", "trunk", "#4a504e", "primary", "#4d5351",
-      "secondary", "#535a57", "tertiary", "#59605d", "unclassified", "#5b625f",
-      "residential", "#606764", "living_street", "#646b68", "service", "#68706c",
-      "track", "#727873", "footway", "#bfc2bd", "path", "#c4c6c1",
-      "pedestrian", "#bfc2bd", "#5b625f"],
-      "line-width": roadPx }, 10);
+    { "line-color": "#555b58", "line-width": 0.1, "line-opacity": 0 }, 10);
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
