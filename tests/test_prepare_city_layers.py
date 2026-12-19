@@ -1,4 +1,5 @@
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -85,3 +86,19 @@ class PrepareCityLayersTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CarriagewayWidthConsistencyTests(unittest.TestCase):
+    def test_width_estimates_match_the_city_renderer(self):
+        estimate = runpy.run_path(str(SCRIPT))["estimated_carriageway_width"]
+        expected = {
+            "motorway": 18, "trunk": 15, "primary": 12, "secondary": 10,
+            "tertiary": 8.5, "unclassified": 7.5, "residential": 6.5,
+            "living_street": 5.5, "service": 4.5, "track": 3.5,
+        }
+        for highway, width in expected.items():
+            with self.subTest(highway=highway):
+                self.assertEqual(estimate({"highway": highway}), width)
+        self.assertAlmostEqual(estimate({"highway": "primary", "lanes": "2"}), 8.0)
+        self.assertAlmostEqual(estimate({"highway": "primary", "lanes:forward": "1", "lanes:backward": "2"}), 11.3)
+        self.assertEqual(estimate({"highway": "primary", "width:carriageway": "9.2"}), 9.2)
