@@ -143,7 +143,7 @@ jobs:
           osmium extract \
             --bbox="${BBOX}" \
             --strategy smart \
-            --option tags=highway,building,landuse,leisure,natural,amenity,man_made,waterway,width,lanes,surface,sidewalk,sidewalk:left,sidewalk:right,sidewalk:both,sidewalk:width,sidewalk:left:width,sidewalk:right:width,sidewalk:both:width,footway,crossing,kerb,bridge,tunnel,layer,oneway,junction,lit,street_lamp \
+            --option tags=highway,building,landuse,leisure,natural,amenity,man_made,waterway,width,lanes,surface,sidewalk,sidewalk:left,sidewalk:right,sidewalk:both,sidewalk:width,sidewalk:left:width,sidewalk:right:width,sidewalk:both:width,footway,crossing,kerb,bridge,tunnel,layer,oneway,junction,lit,street_lamp,area:highway,traffic_calming,barrier,cycleway,cycleway:left,cycleway:right,separation,divider,placement \
             --set-bounds \
             iran-latest.osm.pbf \
             --output output/shahrud-city.osm.pbf
@@ -158,7 +158,7 @@ jobs:
             --output-format=geojson \
             --output output/shahrud-city.geojson \
             output/shahrud-city.osm.pbf
-          jq '{type:"FeatureCollection",features:[.features[] | if .properties.shop != null then (if (.properties.building != null or .properties.highway != null or .properties.amenity != null or .properties.waterway != null or .properties.leisure != null or .properties.landuse != null or .properties.natural != null) then (.properties |= del(.shop)) else empty end) else . end]}' \
+          jq '{type:"FeatureCollection",features:[.features[] | if .properties.shop != null then (if (.properties.building != null or .properties.highway != null or .properties.amenity != null or .properties.waterway != null or .properties.leisure != null or .properties.landuse != null or .properties.natural != null or .properties.area:highway != null or .properties.barrier != null or .properties.traffic_calming != null) then (.properties |= del(.shop)) else empty end) else . end]}' \
             output/shahrud-city.geojson > output/shahrud-city.filtered.geojson
           mv output/shahrud-city.filtered.geojson output/shahrud-city.geojson
           node scripts/report-pilot-qa.mjs \
@@ -186,7 +186,7 @@ jobs:
             output/shahrud-city.geojson > output/shahrud-amenities.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.waterway != null)]}' \
             output/shahrud-city.geojson > output/shahrud-waterways.geojson
-          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.leisure != null or .properties.landuse != null or .properties.natural != null)]}' \
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.leisure != null or .properties.landuse != null or .properties.natural != null or .properties.area:highway != null or .properties.barrier != null or .properties.traffic_calming != null)]}' \
             output/shahrud-city.geojson > output/shahrud-green-and-open-space.geojson
 
       - name: Report road attribute coverage
