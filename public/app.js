@@ -138,6 +138,17 @@ function addPilotStreetLayers(mapInstance) {
       "line-opacity": 0.82
     }
   });
+  // Repaint explicitly mapped bridge decks above crossing roads so grade separation reads clearly.
+  mapInstance.addLayer({
+    id: "pilot-bridge-deck-asphalt", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#555a58", "line-width": roadPx, "line-opacity": 1 }
+  });
+  mapInstance.addLayer({
+    id: "pilot-bridge-deck-centerline", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: ["all", markedRoad, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#f4f1e7", "line-width": laneMarkWidth, "line-dasharray": [3.2, 3.2], "line-opacity": 0.88 }
+  });
   // Explicitly mapped bridges receive a subtle deck-edge treatment.
   mapInstance.addLayer({
     id: "pilot-bridge-deck-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
@@ -370,6 +381,17 @@ function addCityLayers(mapInstance) {
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
       "line-opacity": 0.82
     }
+  });
+  // Repaint explicitly mapped bridge decks above crossing roads so grade separation reads clearly.
+  mapInstance.addLayer({
+    id: "city-bridge-deck-asphalt", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#555a58", "line-width": roadPx, "line-opacity": 1 }
+  });
+  mapInstance.addLayer({
+    id: "city-bridge-deck-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: ["all", markedRoad, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: { "line-color": "#f4f1e7", "line-width": laneMarkWidth, "line-dasharray": [3.2, 3.2], "line-opacity": 0.88 }
   });
   mapInstance.addLayer({
     id: "city-bridge-deck-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
