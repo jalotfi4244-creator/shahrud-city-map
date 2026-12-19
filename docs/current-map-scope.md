@@ -32,6 +32,16 @@ Each parcel feature should carry:
 
 Parcel boundaries must be separate from buildings. Later, each manually constructed building object will reference one parcel ID and retain its own footprint, orientation, dimensions, and source evidence. Do not infer parcel shape, area, frontage, setbacks, or building placement from nearby building footprints.
 
+### Current portal and ordering observations (checked 19 December 2026)
+
+- The Rasa portal URL `https://iransdi.ncc.gov.ir/layersf/rasa` currently responds with a Geoportal shell showing search facets for category, time range, geographic extent and metadata text. A text-only page fetch does not expose the map's layer catalogue or prove any Shahrud coverage; the map/client-side service still needs an interactive session.
+- The NCC e-shop link from the Rasa guide resolves to `https://eshop.ncc.gov.ir/login`. Its public login page offers account registration and government SSO. At the time checked, it displayed a notice that order preparation/delivery would be delayed by one week because of holidays. This is an operational notice, not an image-availability statement.
+- The third-party page hosting the NCC product-service table currently lists it as a paid item (270,000 IRR). Do not buy that reseller file as a prerequisite. Prefer a service list or metadata supplied directly by NCC; the reseller page is not the authoritative source.
+- The Rasa guide explicitly describes querying product-index layers by map navigation, geographic name, bounding box, or a single-feature polygon upload. It says product details can include aerial-photo number, flight line and project/flight name or number. This is the exact metadata needed to make an NCC enquiry.
+- The portal can also be connected to Google Earth as a WMS overlay according to the guide. That is a way to display NCC's own index/service in Google Earth; it does not grant permission to scrape Google Earth imagery or use Google imagery as the digitizing source.
+
+Current status remains: no product record or flight identifier for Shahrud has yet been extracted, and no source imagery has been obtained. Next step is to interact with Rasa's map and activate aerial-photo index layers over the Shahrud AOI, then record the product identifiers before any order is considered.
+
 ## NCC Rasa index: verified role and next check
 
 The public documentation for NCC's Rasa catalogue says the service exposes digital product indexes/footprints and product metadata as map services. The user can navigate to an AOI, switch product-index layers on/off, and identify which NCC products may exist there. It separately instructs users to place an order for the actual aerial photograph or map after identifying the product. The guide states that the old `rasa.ncc.org.ir` address moved to `https://iransdi.ncc.gov.ir/layersf/rasa`.
