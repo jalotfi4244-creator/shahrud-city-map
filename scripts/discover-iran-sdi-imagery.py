@@ -24,6 +24,11 @@ URLS = [(kind, root + path) for root in ROOTS for kind, path in PATHS]
 # diagnostic and never use this insecure route as a production map source.
 URLS += [("legacy_http_rasa", "http://iransdi.ir/layersf/rasa"),
          ("legacy_http_geoserver", "http://iransdi.ir/geoserver")]
+# A third-party GIS audit identified this exact February 2026 Wayback capture
+# of the NCC Geoportal viewer. Probe it as historical evidence only; never use
+# archived content as a live tile source.
+URLS += [("archived_geoportal_viewer",
+          "https://web.archive.org/web/20260211065345/https%3A/iransdi.ncc.gov.ir/layersf/irdv")]
 KEYWORDS = ("aerial", "ortho", "photo", "imagery", "orthophoto", "هوایی", "عکس", "تصویر", "ارتو")
 
 def probe(job):
