@@ -28,13 +28,40 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 $("#world-canvas").append(renderer.domElement);
 // Custom pointer and wheel controls; no multi-touch dolly implementation.
-const controls={minZoom:.7,maxZoom:120,target:new THREE.Vector3(0,0,0)};
-const canvas=renderer.domElement,activePointers=new Map();let panPointer=null;
+const controls={minZoom:.35,maxZoom:180,target:new THREE.Vector3(0,0,0)};
+const canvas=renderer.domElement,activePointers=new Map();let panPointer=null,pinchStartDistance=0,pinchStartZoom= camera.zoom;
 canvas.style.touchAction="none";
-canvas.addEventListener("pointerdown",event=>{activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(activePointers.size===1){panPointer=event.pointerId;canvas.setPointerCapture?.(event.pointerId);}else panPointer=null;});
-canvas.addEventListener("pointermove",event=>{if(!activePointers.has(event.pointerId))return;const prev=activePointers.get(event.pointerId);activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(activePointers.size!==1||panPointer!==event.pointerId)return;const rect=canvas.getBoundingClientRect();const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));const sx=-(event.clientX-prev.x)*unit,sz=(event.clientY-prev.y)*unit;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz;});
-function releasePointer(event){activePointers.delete(event.pointerId);if(panPointer===event.pointerId)panPointer=null;if(activePointers.size===1)panPointer=activePointers.keys().next().value;}
-canvas.addEventListener("pointerup",releasePointer);canvas.addEventListener("pointercancel",releasePointer);canvas.addEventListener("lostpointercapture",releasePointer);
+function pointerDistance(){const points=[...activePointers.values()];if(points.length<2)return 0;return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);}
+canvas.addEventListener("pointerdown",event=>{
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  try{canvas.setPointerCapture(event.pointerId);}catch{}
+  if(activePointers.size===1){panPointer=event.pointerId;}
+  else if(activePointers.size===2){panPointer=null;pinchStartDistance=Math.max(1,pointerDistance());pinchStartZoom=camera.zoom;}
+});
+canvas.addEventListener("pointermove",event=>{
+  if(!activePointers.has(event.pointerId))return;
+  const prev=activePointers.get(event.pointerId);
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(activePointers.size>=2){
+    const distance=pointerDistance();
+    if(pinchStartDistance>0&&distance>0)setCameraZoom(pinchStartZoom*distance/pinchStartDistance);
+    return;
+  }
+  if(panPointer!==event.pointerId)return;
+  const rect=canvas.getBoundingClientRect();
+  const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));
+  const sx=-(event.clientX-prev.x)*unit,sz=(event.clientY-prev.y)*unit;
+  camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz;
+});
+function releasePointer(event){
+  activePointers.delete(event.pointerId);
+  if(activePointers.size<2){pinchStartDistance=0;pinchStartZoom=camera.zoom;}
+  panPointer=activePointers.size===1?activePointers.keys().next().value:null;
+  if(activePointers.size===0)panPointer=null;
+}
+canvas.addEventListener("pointerup",releasePointer);
+canvas.addEventListener("pointercancel",releasePointer);
+canvas.addEventListener("lostpointercapture",releasePointer);
 function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));camera.updateProjectionMatrix();}
 canvas.addEventListener("wheel",event=>{event.preventDefault();setCameraZoom(camera.zoom*Math.exp(-event.deltaY*.0015));},{passive:false});
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
