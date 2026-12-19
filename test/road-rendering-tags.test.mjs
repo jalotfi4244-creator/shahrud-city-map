@@ -61,3 +61,12 @@ test("estimated sidewalks, curb edges and boulevard medians are present in both 
 test("city map notice discloses schematic estimated street furniture", () => {
   assert.ok(source.includes("به‌صورت شماتیک و تخمینی نمایش داده می‌شوند"));
 });
+
+
+test("mapped roundabout pavement is rendered in citywide and pilot views", () => {
+  for (const id of ["city-roundabout-pavement", "pilot-roundabout-pavement"]) {
+    assert.ok(source.includes(id), `missing mapped roundabout pavement layer: ${id}`);
+  }
+  assert.ok(source.includes('"fill-color": "#626763"'));
+  assert.ok(source.includes("not a surveyed landscaped central island"));
+});
