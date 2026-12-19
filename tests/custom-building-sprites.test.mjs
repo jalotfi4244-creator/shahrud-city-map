@@ -24,7 +24,7 @@ test("approved transparent PNG assets are loaded from the controlled building as
   assert.match(worker, /FROM public_approved_custom_buildings/);
   assert.match(worker, /asset_path/);
   assert.match(app, /startsWith\("\/assets\/buildings\/"\)/);
-  assert.match(app, /endsWith\("\.png"\)/);
+  assert.match(app, /\\.(png|svg)\\/i.test/);
   assert.match(app, /mapInstance\.addImage\(id, image\)/);
   assert.match(app, /properties\.sprite/);
   assert.match(app, /properties\.asset_url/);
