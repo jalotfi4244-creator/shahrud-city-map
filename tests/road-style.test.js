@@ -30,12 +30,12 @@ test("synthetic centerlines exclude roads explicitly tagged as one-way", () => {
   assert.doesNotMatch(city, /const estimatedMedianRoad/);
 });
 
-test("tree symbols are limited to individually mapped tree points", () => {
+test("tree symbols are limited to individually mapped tree points in pilot and city views", () => {
   assert.match(app, /id: "pilot-tree-canopies"/);
   const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialReference"));
-  assert.doesNotMatch(city, /city-tree-canopies/);
-  assert.doesNotMatch(city, /source-layer": "green_open"/);
-  assert.match(app, /\["get", "natural"\], "tree"/);
+  assert.match(city, /id: "city-mapped-tree-canopies"/);
+  assert.match(city, /"source-layer": "green_open"/);
+  assert.match(city, /\["get", "natural"\], "tree"/);
 });
 
 test("the live pilot uses the same road-width and streetscape rendering", () => {
