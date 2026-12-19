@@ -8,6 +8,7 @@ on:
       - "src/**"
       - "database/migrations/**"
       - "package.json"
+      - ".github/workflows/deploy-d1.yml"
   workflow_dispatch:
 
 permissions:
