@@ -73,7 +73,7 @@
       "extentErrors": 0
     }
   },
-  "note": "Live market-area pilot remains the currently published Worker asset. The latest five-layer citywide PMTiles archive is a QA artifact only, rebuilt from the validated OSM boundary candidate and clipped to its 1.5 km buffered extraction envelope. Visual review and production object storage are still required before activation. Store locations remain administrator-created and approved only.",
+  "note": "The live market-area pilot remains the published Worker asset. The five-layer citywide PMTiles archive is a QA artifact only. It is below the documented 25 MiB per-file Workers Static Assets limit; after visual review it can be published as a Worker static asset without requiring R2. The current road-only map must not enable buildings, amenities, waterways, or green-space layers. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
