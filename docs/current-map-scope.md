@@ -231,3 +231,20 @@ References reviewed:
 - IRANSAR archive page: https://iransar.tech/
 - NCC/Rasa index guide (third-party guide): https://xkmap.com/ncc_product_help/
 - NCC archive statement reported by Tasnim: https://www.tasnimnews.ir/fa/news/1405/03/27/3619661/
+
+
+## Historical NCC photo-series search hints — 2026-12-19
+
+A secondary technical FAQ about NCC archive products reports useful archive-series distinctions (these details are not yet independently confirmed against an official NCC catalog):
+- Nationwide/coverage analog aerial series reportedly include 1:20,000 photography from the 1340s SH and 1:40,000 photography from the 1370s–1380s SH.
+- Older non-coverage/local commissioned photography is reported from 1335 SH, including examples at 1:6,000 and 1:12,500; availability is location-specific and must be checked for Shahrud.
+- Digital UltraCam aerial imagery is reported from the early 1390s SH onward for selected urban and non-urban areas.
+- The FAQ distinguishes scanned image resolution from a georeferenced/metric image with camera-center header metadata; visual interpretation alone does not provide positional accuracy.
+
+These are search hypotheses, not confirmed Shahrud inventory. When asking NCC, explicitly request a year-by-year index search for Shahrud across (a) 1335–1350 local/commissioned frames, (b) 1340s 1:20,000 coverage, (c) 1370s–1380s 1:40,000 coverage, and (d) 1390s onward digital UltraCam flights. Request scan micron/GSD, frame footprints, flight-line and project IDs, camera calibration/EXIF/header availability, orthorectification status, positional accuracy and derivative-use terms. Do not treat nominal map/photo scale or scan micron as ground sample distance without the flight height and camera/scan metadata.
+
+The official Rasa guide (as reproduced in a secondary technical guide) documents spatial index lookup by map navigation, geographic name, bounding box, or a single-feature polygon upload; it also specifies photo number, flight line, and flight/project name or number as key metadata. The public Rasa web client remains inaccessible to the current text-only inspection, so no Shahrud frame ID has been verified.
+
+Secondary reference reviewed:
+- https://xkmap.com/ncc_product_faqs/
+- Rasa guide: https://xkmap.com/NCC_PRODUCT_HELP/
