@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "residential-3floor",
+      "url": "/assets/buildings/residential-3floor.svg",
+      "format": "svg",
+      "category": "residential",
+      "floors": 3,
+      "style": "modern-flat-roof",
+      "description": "نمونهٔ گرافیکی سه‌طبقه؛ مدل نمایشی و نه تصویر یک ساختمان شناسایی‌شده در شهر"
+    }
+  ]
 }
