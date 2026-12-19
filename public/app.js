@@ -305,6 +305,7 @@ function addCityLayers(mapInstance) {
     "source-layer": "buildings",
     minzoom: 14,
     filter: buildingPolygon,
+    layout: { visibility: "none" },
     paint: {
       "fill-extrusion-color": ["match", ["get", "building"],
         "commercial", "#c9b99d", "retail", "#d4c2a3",
@@ -701,16 +702,15 @@ function addCityLayers(mapInstance) {
       "circle-stroke-width": 0.8, "circle-opacity": 1 }
   });
   // Buildings are intentionally out of scope while the street map is being completed.
-  mapInstance.setLayoutProperty("city-building-blocks", "visibility", "none");
-  // Keep curated building overlays disabled during the streetscape-only phase.
-  mapInstance.setLayoutProperty("city-custom-building-sprites", "visibility", "none");
-  mapInstance.setLayoutProperty("city-building-sprite-preview", "visibility", "none");
+  // Building layers are created below with visibility:none. Do not call
+  // setLayoutProperty before a layer exists: MapLibre would abort layer setup.
   mapInstance.addLayer({
     id: "city-custom-building-sprites",
     type: "symbol",
     source: "custom-building-sprites",
     minzoom: 14,
     layout: {
+      visibility: "none",
       "icon-image": ["get", "sprite"],
       "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 1],
       "icon-anchor": ["match", ["get", "sprite_anchor"], "center", "center", "bottom"],
@@ -734,6 +734,7 @@ function addCityLayers(mapInstance) {
     source: "building-sprite-preview",
     minzoom: 14,
     layout: {
+      visibility: "none",
       "icon-image": ["get", "sprite"],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.015, 16, 0.06, 18, 0.24, 20, 0.96],
       "icon-anchor": "bottom",
