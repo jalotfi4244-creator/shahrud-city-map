@@ -230,12 +230,10 @@ def main():
             pts=[project(x,y) for x,y in seg.simplify(2.5,preserve_topology=True).coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#d1edf0" stroke-width="2.0" stroke-dasharray="18 15" opacity="0.62"/>')
-    # Compact visible road edge: keep the extrusion shallow so it reads as
-    # a curb-like side face, not a long cast shadow across the map.
-    asphalt_drop=shift(asphalt,xoff=4.0,yoff=-4.0).difference(asphalt).intersection(boundary)
-    asphalt_shadow=asphalt.buffer(0.7,join_style=1).difference(asphalt).intersection(boundary)
-    add(asphalt_drop,"#394649","none",0,0.94)
-    add(asphalt_shadow,"#303a3c","none",0,0.24)
+    # Keep local streets flat. Only broad arterial roads get a shallow
+    # exposed side face; this avoids the city-wide cast-shadow appearance.
+    arterial_drop=shift(wide_asphalt,xoff=3.0,yoff=-3.0).difference(wide_asphalt).intersection(boundary) if not wide_asphalt.is_empty else GeometryCollection()
+    add(arterial_drop,"#394649","none",0,0.90)
     add(asphalt,"#596365")
     # Broad arterials receive a restrained upper-surface highlight so they read
     # wider and more substantial than residential streets at overview scale.
@@ -248,10 +246,8 @@ def main():
             chunks.append(f'<path d="{d}" fill="none" stroke="#9aa3a0" stroke-width="2.2" opacity="0.34"/>')
     # Sidewalk extrusion is also shallow: a defined stone edge without
     # the oversized dark offset that previously looked like a cast shadow.
-    sidewalk_drop=shift(sidewalk,xoff=2.0,yoff=-2.0).difference(sidewalk).intersection(boundary)
-    sidewalk_shadow=sidewalk.buffer(0.45,join_style=1).difference(sidewalk).intersection(boundary)
-    add(sidewalk_drop,"#a49b89","none",0,0.90)
-    add(sidewalk_shadow,"#8d887c","none",0,0.14)
+    sidewalk_drop=shift(sidewalk,xoff=1.5,yoff=-1.5).difference(sidewalk).intersection(boundary)
+    add(sidewalk_drop,"#a49b89","none",0,0.82)
     add(sidewalk,"#d4cdbb","#9d9687",2.0)
     add(curb,"#e7dfca","#6f6a60",3.2)
     # Crisp curb edge on both sides of the broad-road sidewalk band.
