@@ -44,3 +44,5 @@ button:focus-visible,input:focus-visible { outline:2px solid #b18b4a; outline-of
 .maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; }
 .maplibregl-ctrl-group button { width: 32px; height: 32px; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+
+.aerial-mode[aria-pressed="true"] { background:#29443d; color:#fff; border-color:#29443d; }
