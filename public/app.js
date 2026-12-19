@@ -564,6 +564,20 @@ function addCityLayers(mapInstance) {
   });
 }
 
+function addAerialReference(mapInstance) {
+  mapInstance.addSource("oam-aerial", {
+    type: "raster",
+    tiles: ["https://global.imagery.hotosm.org/{z}/{x}/{y}.png"],
+    tileSize: 256,
+    attribution: "Imagery © OpenAerialMap contributors"
+  });
+  mapInstance.addLayer({
+    id: "oam-aerial-reference", type: "raster", source: "oam-aerial",
+    layout: { visibility: "none" },
+    paint: { "raster-opacity": 1, "raster-fade-duration": 0 }
+  }, "city-road-surfaces");
+}
+
 async function initMap() {
   let config = {};
   try {
@@ -662,6 +676,26 @@ document.querySelectorAll(".category").forEach((button) => {
     button.classList.add("active");
     showNotice("فیلتر دسته‌بندی", "فیلتر «" + button.textContent.trim() + "» پس از آماده‌شدن داده‌های تأییدشدهٔ فروشگاه‌ها و مکان‌ها فعال می‌شود.");
   });
+});
+
+document.querySelector("#aerial-mode-button").addEventListener("click", () => {
+  const button = document.querySelector("#aerial-mode-button");
+  if (mapEngine !== "maplibre" || !map || !map.getLayer("oam-aerial-reference")) {
+    showNotice("تصویر هوایی در دسترس نیست", "نقشهٔ برداری برای نمایش لایهٔ مرجع هوایی باید بارگذاری شود.");
+    return;
+  }
+  const enabled = map.getLayoutProperty("oam-aerial-reference", "visibility") !== "visible";
+  map.setLayoutProperty("oam-aerial-reference", "visibility", enabled ? "visible" : "none");
+  if (map.getLayer("city-road-surfaces")) map.setPaintProperty("city-road-surfaces", "fill-opacity", enabled ? 0.42 : 1);
+  if (enabled) map.easeTo({ pitch: 0, duration: 450 });
+  button.setAttribute("aria-pressed", String(enabled));
+  button.textContent = enabled ? "تصویر هوایی: روشن" : "تصویر هوایی";
+  showNotice(
+    enabled ? "لایهٔ مرجع هوایی روشن شد" : "نمای برداری خالص فعال شد",
+    enabled
+      ? "موزاییک OpenAerialMap فقط در محدوده‌هایی تصویر واقعی دارد که در کاتالوگ پوشش ثبت شده باشد. در زوم ۱۴ به بالا تصویر موجود نمایش داده می‌شود؛ نبود تصویر به معنی نبود پوشش نیست. هندسه‌های فعلی هنوز از روی تصویر برداشت نشده‌اند."
+      : "تصویر هوایی خاموش شد و نقشهٔ برداری با رنگ کامل نمایش داده می‌شود."
+  );
 });
 
 document.querySelector("#view-mode-button").addEventListener("click", () => {
