@@ -342,7 +342,7 @@ function addCityLayers(mapInstance) {
   const markedRoad = ["all", line,
     ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]]
   ];
-  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
+  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1.1, 19, 1.6];
   mapInstance.addLayer({
     id: "city-synthetic-centerline", type: "line", source, "source-layer": "roads",
     minzoom: 14, filter: markedRoad,
