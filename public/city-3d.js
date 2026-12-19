@@ -1,9 +1,9 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js";
-import { mergeGeometries } from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js";
-import { PMTiles } from "https://cdn.jsdelivr.net/npm/pmtiles@4.3.0/+esm";
-import { VectorTile } from "https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.1.0/+esm";
-import Pbf from "https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm";
+import * as THREE from "https://esm.sh/three@0.180.0?bundle";
+import { OrbitControls } from "https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js?bundle";
+import { mergeGeometries } from "https://esm.sh/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js?bundle";
+import { PMTiles } from "https://esm.sh/pmtiles@4.3.0?bundle";
+import { VectorTile } from "https://esm.sh/@mapbox/vector-tile@2.1.0?bundle";
+import Pbf from "https://esm.sh/pbf@4.1.0?bundle";
 
 const $ = (s) => document.querySelector(s);
 const status = $("#world-status"), detail = $("#loading-detail"), loading = $("#loading-panel"), errorPanel = $("#error-panel");
