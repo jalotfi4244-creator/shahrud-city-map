@@ -158,6 +158,10 @@ def main():
     for f in load("shahrud-waterways.geojson")["features"]:
         if not f.get("geometry"): continue
         props=f.get("properties") or {}
+        # Only the mapped stream corridor running alongside Shahrud's
+        # Saheli streets: these two connected OSM ways form that local reach.
+        # Leave every other stream, qanat and water feature untouched.
+        if props.get("@id") not in {162010115,486653309}: continue
         if props.get("waterway") not in {"river","stream"}: continue
         if props.get("location") == "underground" or props.get("tunnel") not in (None,"no","false","0"): continue
         g=transform(TO_METERS,shape(f["geometry"])).intersection(boundary)
