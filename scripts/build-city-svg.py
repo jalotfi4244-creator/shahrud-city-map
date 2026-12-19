@@ -243,7 +243,7 @@ def main():
                 for rs in lineal(rail):
                     pts=[project(x,y) for x,y in rs.coords]
                     d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
-                    chunks.append(f'<path d="{d}" fill="none" stroke="#f4eddd" stroke-width="5.2" opacity="1.0"/>')
+                    chunks.append(f'<path d="{d}" fill="none" stroke="#344247" stroke-width="4.0" opacity="0.98"/>')
             # Short transverse expansion joints give the deck a built structure.
             dist=8.0
             while dist < bl.length-5:
