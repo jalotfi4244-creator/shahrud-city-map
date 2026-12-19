@@ -237,7 +237,7 @@ async function loadTreesFromBaseSvg(){
   const svg = await response.text();
   const bounds = {west:54.91426356888572,east:55.02625404045267,south:36.373672742773905,north:36.44884374325922};
   const seen = new Set();
-  const pattern = /<g\\s+class="tree-2-5d"\\s+transform="translate\\(([\\d.]+)\\s+([\\d.]+)\\) scale\\([\\d.]+\\)">/g;
+  const pattern = /<g\s+class="tree-2-5d"\s+transform="translate\(([0-9.]+)\s+([0-9.]+)\) scale\([0-9.]+\)">/g;
   let match;
   while((match=pattern.exec(svg))!==null){
     const x=Number(match[1]), y=Number(match[2]);
