@@ -143,7 +143,7 @@ jobs:
           osmium extract \
             --bbox="${BBOX}" \
             --strategy smart \
-            --option tags=building,landuse,leisure,natural,amenity \
+            --option tags=highway,building,landuse,leisure,natural,amenity,man_made,waterway,width,lanes,surface,sidewalk,sidewalk:left,sidewalk:right,sidewalk:both,sidewalk:width,sidewalk:left:width,sidewalk:right:width,sidewalk:both:width,footway,crossing,kerb,bridge,tunnel,layer,oneway,junction,lit,street_lamp \
             --set-bounds \
             iran-latest.osm.pbf \
             --output output/shahrud-city.osm.pbf
