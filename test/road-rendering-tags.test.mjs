@@ -87,5 +87,5 @@ test("estimated sidewalks respect explicit no tags independently on each side", 
   assert.match(filter, /\["!", \["has", "sidewalk:both"\]\]/);
   assert.match(filter, /\["get", "sidewalk"\], \["literal", \["both", "yes", "no", "separate"\]\]/);
   assert.match(filter, /\["!=", \["get", "sidewalk"\], side\]/);
-  assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 2);
+  assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 4);
 });
