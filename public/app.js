@@ -294,7 +294,7 @@ function addCityLayers(mapInstance) {
 
   // This phase intentionally renders only the street network. Building,
   // public-place and generic green/water overlays stay hidden until manually
-  // curated tile-by-tile. Verified tree points remain a separate street layer.
+  // curated tile-by-tile. The road-only city archive has no tree/green source layer.
   // Widths use mapped OSM width first, then lane count, then a cartographic class estimate.
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width:carriageway"]],
@@ -557,7 +557,7 @@ function addAerialReference(mapInstance) {
     id: "oam-aerial-reference", type: "raster", source: "oam-aerial",
     layout: { visibility: "none" },
     paint: { "raster-opacity": 1, "raster-fade-duration": 0 }
-  }, "city-road-surfaces");
+  }, "city-roads-casing");
 }
 
 async function initMap() {
@@ -669,7 +669,8 @@ document.querySelector("#aerial-mode-button").addEventListener("click", () => {
   }
   const enabled = map.getLayoutProperty("oam-aerial-reference", "visibility") !== "visible";
   map.setLayoutProperty("oam-aerial-reference", "visibility", enabled ? "visible" : "none");
-  if (map.getLayer("city-road-surfaces")) map.setPaintProperty("city-road-surfaces", "fill-opacity", enabled ? 0.42 : 1);
+  if (map.getLayer("city-roads")) map.setPaintProperty("city-roads", "line-opacity", enabled ? 0.42 : 1);
+      if (map.getLayer("city-roads-casing")) map.setPaintProperty("city-roads-casing", "line-opacity", enabled ? 0.42 : 1);
   if (enabled) map.easeTo({ pitch: 0, duration: 450 });
   button.setAttribute("aria-pressed", String(enabled));
   button.textContent = enabled ? "تصویر هوایی: روشن" : "تصویر هوایی";
