@@ -97,5 +97,14 @@
       "minZoom": 12,
       "maxZoom": 18
     }
+  },
+  "roadOnlyReview": {
+    "status": "qa-artifact-only",
+    "runId": 50461541108,
+    "artifactId": 17298014954,
+    "artifactName": "shahrud-city-pmtiles-review",
+    "artifactZipBytes": 8247402,
+    "pmtilesBytes": 3579414,
+    "productionUrl": ""
   }
 }
