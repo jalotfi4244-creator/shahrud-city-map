@@ -101,8 +101,9 @@ function addPilotStreetLayers(mapInstance) {
   });
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
+  // Only larger streets receive lane paint. Residential alleys and access lanes stay clean.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]],
     ["!", ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
@@ -195,7 +196,7 @@ function addPilotStreetLayers(mapInstance) {
     ["!=", ["get", "sidewalk"], side]
   ];
   const estimatedSidewalkM = ["match", ["get", "highway"],
-    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
+    "trunk", 4, "primary", 3.5, "secondary", 3, "tertiary", 2.5,
     "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
   ];
   const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
@@ -331,7 +332,7 @@ function addCityLayers(mapInstance) {
     "source-layer": "road_surfaces",
     minzoom: 9,
     filter: ["==", ["geometry-type"], "Polygon"],
-    paint: { "fill-color": "#555b58", "fill-opacity": 1 }
+    paint: { "fill-color": "#626966", "fill-opacity": 1 }
   });
   mapInstance.addLayer({
     id: "city-road-surface-edges",
@@ -397,6 +398,63 @@ function addCityLayers(mapInstance) {
     { "line-color": "#424947", "line-width": ["+", roadPx, ["*", 2.4, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
     { "line-color": "#555b58", "line-width": roadPx, "line-opacity": 1 }, 10);
+
+  // A playful boulevard treatment: broad planted median ribbons on major multi-lane
+  // corridors. These are intentionally schematic visual accents, not surveyed medians.
+  const boulevardRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]],
+    [">=", ["to-number", ["get", "lanes"], 4]]
+  ];
+  mapInstance.addLayer({
+    id: "city-boulevard-median-shadow", type: "line", source, "source-layer": "roads",
+    minzoom: 13, filter: boulevardRoad,
+    paint: {
+      "line-color": "#536a48",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.8, 16, 5.5, 19, 13],
+      "line-opacity": 0.9,
+      "line-blur": 0.4
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-median-green", type: "line", source, "source-layer": "roads",
+    minzoom: 13, filter: boulevardRoad,
+    paint: {
+      "line-color": "#91aa72",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.2, 16, 4.2, 19, 10],
+      "line-opacity": 0.98
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-median-dashes", type: "line", source, "source-layer": "roads",
+    minzoom: 16, filter: boulevardRoad,
+    paint: {
+      "line-color": "#c5d49b",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.6, 19, 1.4],
+      "line-dasharray": [1.2, 2.4],
+      "line-opacity": 0.75
+    }
+  });
+  // Small warm lamp symbols repeat along main streets to give the map a friendly game-world feel.
+  mapInstance.addLayer({
+    id: "city-schematic-street-lamps", type: "symbol", source, "source-layer": "roads",
+    minzoom: 15, filter: ["all", line,
+      ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]]
+    ],
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 115,
+      "text-field": "✦",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 15, 7, 19, 11],
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#f6d783",
+      "text-halo-color": "#5c6254",
+      "text-halo-width": 1.2,
+      "text-opacity": 0.9
+    }
+  });
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
@@ -1302,7 +1360,7 @@ async function initMap() {
           sources: {
             [vectorSource]: { type: "vector", url: "pmtiles://" + selectedUrl, attribution: "© OpenStreetMap contributors" }
           },
-          layers: [{ id: "map-background", type: "background", paint: { "background-color": "#eae8e0" } }]
+          layers: [{ id: "map-background", type: "background", paint: { "background-color": "#dfe6d6" } }]
         },
         maxZoom: 22
       });
