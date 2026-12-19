@@ -63,7 +63,7 @@ def main():
     boundary_fc=load("shahrud-city-boundary-candidate.geojson")
     boundary=unary_union([transform(TO_METERS,shape(f["geometry"])) for f in boundary_fc["features"]])
     roads_fc=load("shahrud-roads.geojson")
-    road_polys=[]; road_classes=Counter(); bridge_polys=[]; tunnel_polys=[]
+    road_polys=[]; road_classes=Counter(); bridge_polys=[]; bridge_lines=[]; tunnel_polys=[]
     wide_road_polys=[]; marking_lines=[]; furnishing_lines=[]; arterial_candidates=[]; median_lines=[]; roundabout_parts=[]
     for f in roads_fc["features"]:
         p=f.get("properties") or {}; hw=p.get("highway")
@@ -96,7 +96,9 @@ def main():
                         arterial_candidates.append((ln,width,hw,p.get('name'),p.get('oneway') in ('yes','1','true')))
                     if hw in {"trunk","primary","secondary"}:
                         marking_lines.append((ln,width))
-                if p.get("bridge") not in (None,"no","false","0"): bridge_polys.append(surf)
+                if p.get("bridge") not in (None,"no","false","0"):
+                    bridge_polys.append(surf)
+                    bridge_lines.append((ln,width,hw,p.get("name")))
                 if p.get("tunnel") not in (None,"no","false","0"): tunnel_polys.append(surf)
     if not road_polys: raise RuntimeError("No roads intersect the validated Shahrud boundary")
 
@@ -149,12 +151,28 @@ def main():
         g=transform(TO_METERS,shape(f["geometry"])).intersection(boundary)
         greens += polygonal(g)
     green=unary_union(greens).intersection(boundary) if greens else GeometryCollection()
-    waters=[]
+    # Above-ground seasonal streams are drawn as natural wadis: broad
+    # pale gravel/sand banks, a narrower darker riverbed, and a winding
+    # blue water thread. Underground qanats are deliberately not surfaced.
+    stream_lines=[]
     for f in load("shahrud-waterways.geojson")["features"]:
         if not f.get("geometry"): continue
+        props=f.get("properties") or {}
+        if props.get("waterway") not in {"river","stream"}: continue
+        if props.get("location") == "underground" or props.get("tunnel") not in (None,"no","false","0"): continue
         g=transform(TO_METERS,shape(f["geometry"])).intersection(boundary)
-        waters += lineal(g)
-    water=unary_union([x.buffer(1.3,cap_style=1) for x in waters]).intersection(boundary) if waters else GeometryCollection()
+        stream_lines += [x.simplify(1.8,preserve_topology=True) for x in lineal(g) if x.length >= 35]
+    # Widths are cartographic estimates because these OSM stream ways have no
+    # mapped width tags. The channel is intentionally narrow within its bed.
+    river_bank=unary_union([x.buffer(22.0,resolution=8,cap_style=1,join_style=1) for x in stream_lines]).intersection(boundary) if stream_lines else GeometryCollection()
+    river_bed=unary_union([x.buffer(13.0,resolution=8,cap_style=1,join_style=1) for x in stream_lines]).intersection(boundary) if stream_lines else GeometryCollection()
+    water=unary_union([x.buffer(4.8,resolution=8,cap_style=1,join_style=1) for x in stream_lines]).intersection(boundary) if stream_lines else GeometryCollection()
+    # Only bridges that actually cross the mapped stream corridor receive
+    # the detailed bridge-deck treatment.
+    river_crossing_bridges=[]
+    for ln,bw,hw,bname in bridge_lines:
+        if not river_bank.is_empty and ln.intersects(river_bank):
+            river_crossing_bridges.append((ln,bw,hw,bname))
     minx,miny,maxx,maxy=boundary.bounds
     aspect=(maxx-minx)/(maxy-miny); H=round((W-2*PAD)/aspect+2*PAD)
     scale=min((W-2*PAD)/(maxx-minx),(H-2*PAD)/(maxy-miny))
@@ -165,7 +183,21 @@ def main():
         if d: chunks.append(f'<path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{stroke}" stroke-width="{sw}" opacity="{opacity}" {extra}/>')
     chunks.append(f'<path d="{path_d(boundary,project)}" fill="#e7e4d7" fill-rule="evenodd"/>')
     for b in blocks: add(b,"#f0ede2","#ddd8ca",0.9)
-    add(green,"#a8c59a"); add(water,"#8dbbc5")
+    add(green,"#a8c59a")
+    if not river_bank.is_empty:
+        add(river_bank,"#c9b995","#b5a47f",1.4)
+        add(river_bed,"#b5a27e","#a18d6b",1.0)
+        # A broken, sandy edge makes the seasonal channel read as a natural corridor.
+        bank_edge=river_bed.difference(water.buffer(2.2))
+        add(bank_edge,"#c8b58d","none",0,0.72)
+    add(water,"#78b8c8","#5f9eae",1.3)
+    # Subtle moving-water highlights follow the actual meanders.
+    for wl in stream_lines:
+        for seg in lineal(wl):
+            if seg.length < 45: continue
+            pts=[project(x,y) for x,y in seg.simplify(2.5,preserve_topology=True).coords]
+            d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
+            chunks.append(f'<path d="{d}" fill="none" stroke="#d1edf0" stroke-width="2.0" stroke-dasharray="18 15" opacity="0.62"/>')
     add(asphalt,"#596365")
     # Soft cast shadow, raised curb lip and warm concrete sidewalk, layered above asphalt.
     sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
@@ -190,7 +222,33 @@ def main():
     if not median_geom.is_empty:
         add(median_geom,"#8eae79","#e9dfc6",2.0)
         add(median_geom.buffer(-0.9).intersection(median_geom),"#a8c78b","none",0)
-    if bridge_polys: add(unary_union(bridge_polys),"#4c5659","#d4cbb8",1.3)
+    if bridge_polys:
+        bridge_geom=unary_union(bridge_polys)
+        river_bridge_geom=unary_union([ln.buffer(bw/2+1.8,cap_style=1,join_style=1) for ln,bw,hw,bname in river_crossing_bridges]) if river_crossing_bridges else GeometryCollection()
+        if not river_bridge_geom.is_empty:
+            add(river_bridge_geom.buffer(2.0).difference(river_bridge_geom),"#34464b","none",0,0.34)
+        add(bridge_geom,"#59666a","#e2d9c6",3.0)
+        # Detailed parapet rails and deck joints on bridges crossing the river.
+        for bl,bw,bhw,bname in river_crossing_bridges:
+            for side in (-1,1):
+                try: rail=bl.parallel_offset(bw/2+1.4,"left" if side<0 else "right",join_style=1)
+                except: continue
+                for rs in lineal(rail):
+                    pts=[project(x,y) for x,y in rs.coords]
+                    d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
+                    chunks.append(f'<path d="{d}" fill="none" stroke="#e9e0cd" stroke-width="2.8" opacity="0.98"/>')
+            # Short transverse expansion joints give the deck a built structure.
+            dist=8.0
+            while dist < bl.length-5:
+                q=bl.interpolate(dist)
+                p0=bl.interpolate(max(0,dist-0.8)); p1=bl.interpolate(min(bl.length,dist+0.8))
+                dx,dy=p1.x-p0.x,p1.y-p0.y; norm=math.hypot(dx,dy)
+                if norm:
+                    nx,ny=-dy/norm,dx/norm
+                    a=project(q.x-nx*bw*0.52,q.y-ny*bw*0.52)
+                    b=project(q.x+nx*bw*0.52,q.y+ny*bw*0.52)
+                    chunks.append(f'<path d="M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}" stroke="#39484b" stroke-width="1.5" opacity=".58"/>')
+                dist+=12.0
     if tunnel_polys: add(unary_union(tunnel_polys),"#41494b")
 
     # Sparse center dashes on long arterial roads only; never on local streets,
@@ -264,5 +322,6 @@ def main():
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
 </svg>'''
     OUT.write_text(svg,encoding="utf-8")
-    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,"median_segments":len(median_lines),"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
+    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,
+      "mapped_stream_segments":len(stream_lines),"river_crossing_bridges":len(river_crossing_bridges),"median_segments":len(median_lines),"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
 if __name__=="__main__": main()
