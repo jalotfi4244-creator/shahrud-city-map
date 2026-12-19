@@ -67,6 +67,13 @@ jobs:
           echo "DNS lookup:" >> inspect/report.txt
           getent ahosts shahrnama.shahrood.ir >> inspect/report.txt 2>&1 || true
           echo >> inspect/report.txt
+          echo "Additional connectivity probes:" >> inspect/report.txt
+          for target in "https://shahrnama.shahrood.ir/" "http://shahrnama.shahrood.ir/Shahrnama/index.html" "https://shahrood.ir/" "https://www.shahrood.ir/"; do
+            echo "---- $target" >> inspect/report.txt
+            curl -A "Mozilla/5.0" -I -L --connect-timeout 8 --max-time 15 -sS -o /dev/null -w "HTTP %{http_code}; remote %{remote_ip}; TLS verify %{ssl_verify_result}; final %{url_effective}\n" "$target" >> inspect/report.txt 2>&1 || true
+          done
+          echo "TCP 443 test to resolved Shahrnama IP:" >> inspect/report.txt
+          timeout 8 bash -c '</dev/tcp/46.100.105.149/443' >> inspect/report.txt 2>&1 && echo "TCP 443 reachable" >> inspect/report.txt || echo "TCP 443 connection failed/timed out" >> inspect/report.txt
           echo "Report completed." >> inspect/report.txt
           cat inspect/report.txt
       - name: Upload source audit report
