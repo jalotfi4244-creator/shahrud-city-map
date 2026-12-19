@@ -9,6 +9,7 @@
     "artifactZipBytes": 4953558,
     "pmtilesBytes": 5251312,
     "layers": [
+      "road_surfaces",
       "roads",
       "buildings",
       "amenities",
@@ -110,6 +111,7 @@
     "sourceRunId": 50476118147,
     "assetPath": "/data/shahrud-city-roads.pmtiles",
     "layers": [
+      "road_surfaces",
       "roads"
     ],
     "buildings": false,
