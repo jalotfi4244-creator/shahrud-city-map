@@ -33,3 +33,11 @@ test("approved transparent PNG assets are loaded from the controlled building as
 test("custom PNG building layer is drawn after the fixed street layers", () => {
   assert.ok(app.indexOf('id: "city-custom-building-sprites"') > app.indexOf('id: "city-pedestrian-crossings"'));
 });
+
+
+test("approved custom footprints mask fully covered OSM building extrusions", () => {
+  assert.match(app, /approvedFootprints/);
+  assert.match(app, /\["within", geometry\]/);
+  assert.match(app, /mapInstance\.setFilter\("city-building-blocks"/);
+  assert.match(app, /Partial intersections need source-side clipping/);
+});
