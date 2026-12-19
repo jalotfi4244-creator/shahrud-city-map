@@ -125,6 +125,93 @@ def write_merged_road_surfaces(input_path, output_path, extent):
     return {"surface_polygons": written, "centerlines_buffered": len(buffers), "non_motor_or_invalid_skipped": skipped}
 
 
+
+def derive_boulevard_medians(road_features, extent):
+    """Infer planted strips only between nearby opposing one-way main-road carriageways."""
+    from shapely.strtree import STRtree
+    to_metric = Transformer.from_crs("EPSG:4326", "EPSG:32640", always_xy=True).transform
+    to_wgs84 = Transformer.from_crs("EPSG:32640", "EPSG:4326", always_xy=True).transform
+    classes = {"trunk", "primary", "secondary"}
+    one_way = {"yes", "1", "true", "-1"}
+    records = []
+    for feature in road_features:
+        props = feature.get("properties") or {}
+        geom_doc = feature.get("geometry")
+        if props.get("highway") not in classes or str(props.get("oneway", "")).lower() not in one_way or not geom_doc:
+            continue
+        geom = transform(to_metric, shape(geom_doc).intersection(extent))
+        parts = [geom] if isinstance(geom, LineString) else list(geom.geoms) if isinstance(geom, MultiLineString) else []
+        for part in parts:
+            if part.length >= 45:
+                records.append({"geometry": part, "highway": props["highway"], "width": estimated_carriageway_width(props)})
+    if len(records) < 2:
+        return []
+    lines = [r["geometry"] for r in records]
+    tree = STRtree(lines)
+
+    def tangent(line, distance):
+        a = line.interpolate(max(0, distance - 6))
+        b = line.interpolate(min(line.length, distance + 6))
+        dx, dy = b.x - a.x, b.y - a.y
+        norm = (dx * dx + dy * dy) ** 0.5
+        return (dx / norm, dy / norm) if norm else (0.0, 0.0)
+
+    best = {}
+    for i, record in enumerate(records):
+        a = record["geometry"]
+        count = min(80, max(4, int(a.length / 25) + 1))
+        samples = [a.interpolate(a.length * k / (count - 1)) for k in range(count)]
+        candidates = []
+        for raw_j in tree.query(a.buffer(45)):
+            j = int(raw_j)
+            if j <= i or records[j]["highway"] != record["highway"]:
+                continue
+            b = records[j]["geometry"]
+            gaps, midpoints = [], []
+            for point in samples:
+                projected = b.project(point)
+                nearest = b.interpolate(projected)
+                gap = point.distance(nearest)
+                if not 10 <= gap <= 45:
+                    continue
+                ta, tb = tangent(a, a.project(point)), tangent(b, projected)
+                if ta[0] * tb[0] + ta[1] * tb[1] > -0.84:
+                    continue
+                gaps.append(gap)
+                midpoints.append(((point.x + nearest.x) / 2, (point.y + nearest.y) / 2))
+            if len(gaps) < max(4, int(count * 0.68)):
+                continue
+            midline = LineString(midpoints)
+            if midline.length < 40:
+                continue
+            width = min(16, sum(gaps) / len(gaps) - (record["width"] + records[j]["width"]) / 2)
+            if width >= 2.5:
+                candidates.append((sum(gaps) / len(gaps), j, midline, width))
+        if candidates:
+            candidates.sort(key=lambda item: item[0])
+            best[i] = candidates[0]
+
+    output, paired = [], set()
+    for i, match in best.items():
+        _, j, midline, width = match
+        reverse = best.get(j)
+        if reverse is None or reverse[1] != i or (i, j) in paired:
+            continue
+        paired.add((i, j))
+        polygon = midline.buffer(width / 2, cap_style=2, join_style=2, resolution=4)
+        for part in ([polygon] if polygon.geom_type == "Polygon" else list(polygon.geoms)):
+            if part.is_empty or part.area < 100:
+                continue
+            geographic = transform(to_wgs84, part.simplify(0.6, preserve_topology=True))
+            clipped = geographic.intersection(extent)
+            if not clipped.is_empty:
+                output.append({"type": "Feature", "properties": {
+                    "kind": "schematic_planted_median", "highway": records[i]["highway"],
+                    "source": "inferred-between-opposing-oneway-main-roads"
+                }, "geometry": mapping(clipped)})
+    return output
+
+
 def main():
     extent_doc = json.loads((INPUT / "shahrud-city-extract-bbox.json").read_text())
     b = extent_doc["bufferedBounds"]
@@ -191,6 +278,12 @@ def main():
         if stats["written"] == 0:
             errors.append(f"{layer}: no features written")
     report["road_surfaces"] = write_merged_road_surfaces(INPUT / LAYERS["roads"], OUTPUT / "road_surfaces.geojsonl", extent)
+    road_collection = json.loads((INPUT / LAYERS["roads"]).read_text(encoding="utf-8"))
+    medians = derive_boulevard_medians(road_collection.get("features", []), extent)
+    with (OUTPUT / "boulevard_medians.geojsonl").open("w", encoding="utf-8") as out:
+        for median in medians:
+            out.write(json.dumps(median, ensure_ascii=False, separators=(",", ":")) + "\\n")
+    report["boulevard_medians"] = {"features": len(medians), "policy": "inferred only between opposing one-way trunk/primary/secondary roads; schematic, not surveyed"}
     report["errors"] = errors
     QA.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(report, ensure_ascii=False, indent=2))
