@@ -55,19 +55,10 @@ test("footprint preview supports undo and local GeoJSON export without server wr
   assert.match(app, /این فایل هنوز به سرور یا پایگاه داده ارسال نشده است/);
 });
 
-test("the first transparent 2.5D sprite is registered and can be previewed on a locally drawn footprint", () => {
-  assert.equal(sprites.assets.length, 1);
-  assert.equal(sprites.assets[0].id, "residential-3floor");
-  assert.equal(sprites.assets[0].floors, 3);
-  assert.equal(sprites.assets[0].url.endsWith(".svg"), true);
-  assert.ok(app.includes('fetch("/data/building-sprites.json"'));
-  assert.match(app, /const image = new Image\(\)/);
-  assert.match(app, /image\.onload = \(\) =>/);
-  assert.match(app, /mapInstance\.addImage\(id, image\)/);
-  assert.match(app, /building-sprite-preview/);
-  assert.match(app, /footprint-sprite-preview-button/);
-  assert.match(app, /spriteSelect\.value/);
-  assert.match(app, /footprint-sprite-select/);
-  assert.match(app, /نمونهٔ سه‌طبقه روی محدوده قرار گرفت/);
-  assert.match(app, /در پایگاه داده ذخیره نمی‌شود/);
+test("streetscape phase disables building rendering and shows only mapped public green and street furniture", () => {
+  assert.match(app, /city-green-areas/);
+  assert.match(app, /city-mapped-tree-canopies/);
+  assert.match(app, /city-mapped-street-lamps/);
+  assert.match(app, /setLayoutProperty\("city-building-blocks", "visibility", "none"\)/);
+  assert.match(app, /setLayoutProperty\("city-custom-building-sprites", "visibility", "none"\)/);
 });
