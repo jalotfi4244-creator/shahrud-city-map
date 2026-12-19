@@ -158,5 +158,7 @@ test("city renderer enables mapped trees and street lamps while keeping building
   assert.ok(cityRenderer.includes('id: "city-mapped-tree-canopies"'), "individually mapped tree points must render");
   assert.ok(cityRenderer.includes('id: "city-mapped-street-lamps"'), "mapped street lamps must render");
   assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
-  assert.ok(cityRenderer.includes('setLayoutProperty("city-building-blocks", "visibility", "none")'), "buildings must remain hidden during streetscape work");
+  const buildingLayerStart = cityRenderer.indexOf('id: "city-building-blocks"');
+  const buildingLayerEnd = cityRenderer.indexOf("});", buildingLayerStart);
+  assert.ok(buildingLayerStart >= 0 && cityRenderer.slice(buildingLayerStart, buildingLayerEnd).includes('layout: { visibility: "none" }'), "buildings must remain hidden during streetscape work");
 });
