@@ -101,3 +101,20 @@ test("store database schema exposes only admin-approved records to public map re
   assert.match(storeHardening, /stores_no_hard_delete/);
   assert.match(storeHardening, /must be retired, not deleted/);
 });
+
+
+test("road-only city renderer never displays buildings, public places, water or park polygons", () => {
+  const start = app.indexOf("function addCityLayers(mapInstance)");
+  const end = app.indexOf("async function initMap()", start);
+  assert.ok(start >= 0 && end > start, "city renderer function must be present");
+  const cityRenderer = app.slice(start, end);
+
+  for (const forbidden of ["source-layer: \"buildings\"", "source-layer: \"amenities\"", "source-layer: \"waterways\""]) {
+    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public layer: ${forbidden}`);
+  }
+  assert.equal(cityRenderer.includes('id: "city-buildings"'), false);
+  assert.equal(cityRenderer.includes('id: "city-amenities"'), false);
+  assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
+  assert.equal(cityRenderer.includes('source-layer: "green_open", type: "fill"'), false);
+  assert.match(cityRenderer, /filter: \["all", point, \["==", \["get", "natural"\], "tree"\]\]/);
+});
