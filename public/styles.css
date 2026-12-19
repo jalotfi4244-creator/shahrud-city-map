@@ -59,3 +59,6 @@ button:focus-visible,input:focus-visible { outline:2px solid #b18b4a; outline-of
 .footprint-tool:disabled { opacity:.4; cursor:not-allowed; }
 
 .footprint-tool:disabled { opacity:.4; cursor:not-allowed; }
+
+#footprint-sprite-select { max-width: 190px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border, #b8b8b8); border-radius: 8px; background: var(--surface, #fff); color: inherit; }
+@media (max-width: 640px) { #footprint-sprite-select { max-width: 100%; flex: 1 1 100%; } }
