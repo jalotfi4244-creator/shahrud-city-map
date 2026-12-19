@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#263d37"><title>مدیریت تجهیزات شهری شاهرود</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
 <link rel="stylesheet" href="/admin.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'"></script>
 <script src="/admin.js" defer></script>
 </head>
 <body>
@@ -38,6 +38,6 @@
   </section>
   <div class="counts" id="counts">۰ عنصر ثبت شده</div>
 </aside>
-<section class="map-area"><div class="map-head"><b>نقشهٔ پایهٔ شاهرود</b><span>برای جانمایی، روی نقشه انتخاب کن</span></div><div id="admin-map"></div><div class="map-legend">نقشهٔ پایه ثابت است؛ جانمایی‌ها در یک لایهٔ جدا ذخیره می‌شوند.</div></section>
+<section class="map-area"><div class="map-head"><b>نقشهٔ پایهٔ شاهرود</b><span>برای جانمایی، روی نقشه انتخاب کن</span></div><div id="admin-map"></div><div id="map-status" role="status">در حال بارگذاری نقشه…</div><div class="map-legend">نقشهٔ پایه ثابت است؛ جانمایی‌ها در یک لایهٔ جدا ذخیره می‌شوند.</div></section>
 </main>
 </body></html>
