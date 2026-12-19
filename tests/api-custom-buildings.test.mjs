@@ -38,7 +38,7 @@ test("public building API reads only the approved view and returns anchored GeoJ
   }]);
   const response = await worker.fetch(new Request("https://map.example/api/buildings"), env);
   assert.equal(response.status, 200);
-  assert.match(env.calls[0], /FROM public_approved_custom_buildings/);
+  assert.match(env.calls[0], /geometry_json[\s\S]*FROM public_approved_custom_buildings/);
   const body = await response.json();
   assert.equal(body.type, "FeatureCollection");
   assert.equal(body.count, 1);
