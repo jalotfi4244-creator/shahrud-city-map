@@ -9,7 +9,7 @@ const config = JSON.parse(
 
 test("map remains north-up in both viewing modes", () => {
   assert.match(app, /bearing:\s*0/);
-  assert.match(app, /pitch:\s*is2_5DView/);
+  assert.match(app, /pitch:\s*is2_5DView\s*\?/);
 });
 
 test("current city renderer contains road-network layers and mapped street furniture only", () => {
