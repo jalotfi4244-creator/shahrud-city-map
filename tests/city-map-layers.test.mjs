@@ -18,7 +18,8 @@ const storeHardening = await readFile(new URL("../database/migrations/0002_store
 
 test("city vector workflow produces a separate road-only visual-review artifact", () => {
   assert.match(workflow, /output\/shahrud-city-roads\.pmtiles/);
-  assert.match(workflow, /-L road_surfaces:ndjson\/road_surfaces\.geojsonl/);\n  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
+  assert.match(workflow, /-L road_surfaces:ndjson\/road_surfaces\.geojsonl/);
+  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
   const roadOnlyBuild = workflow.slice(workflow.indexOf("Build road-only city PMTiles"), workflow.indexOf("Upload citywide vector tiles"));
   assert.doesNotMatch(roadOnlyBuild, /-L buildings:|-L amenities:|-L waterways:|-L green_open:/);
   assert.match(roadOnlyBuild, /productionEnabled:false/);
@@ -90,7 +91,8 @@ test("store locations are explicitly admin-managed, not inferred from OSM", () =
 test("city archive takes precedence only when a URL is explicitly configured", () => {
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
-  assert.ok(app.includes("addCityLayers(map)"));\n  assert.ok(app.includes(`layer("city-road-surfaces", "road_surfaces", "fill"`));
+  assert.ok(app.includes("addCityLayers(map)"));
+  assert.ok(app.includes(`layer("city-road-surfaces", "road_surfaces", "fill"`));
   assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
 });
 
