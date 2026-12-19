@@ -329,6 +329,18 @@ def main():
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
 </svg>'''
     OUT.write_text(svg,encoding="utf-8")
+    # Geographic image bounds include the SVG's internal 100px safety padding.
+    TO_WGS84 = Transformer.from_crs("EPSG:32640", "EPSG:4326", always_xy=True).transform
+    pad_m = PAD / scale
+    west, south = TO_WGS84(minx-pad_m, miny-pad_m)
+    east, north = TO_WGS84(maxx+pad_m, maxy+pad_m)
+    bounds_path = OUT.with_suffix(".json")
+    bounds_path.write_text(json.dumps({
+        "southWest": [south, west],
+        "northEast": [north, east],
+        "crs": "EPSG:4326",
+        "source": "OSM candidate city boundary"
+    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,
       "mapped_stream_segments":len(stream_lines),"river_crossing_bridges":len(river_crossing_bridges),"median_segments":len(median_lines),"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
 if __name__=="__main__": main()
