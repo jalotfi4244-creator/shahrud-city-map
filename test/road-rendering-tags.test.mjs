@@ -88,15 +88,12 @@ test("estimated sidewalks respect explicit no tags independently on each side", 
   assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 4);
 });
 
-test("boulevard medians are visibly rendered from road lines without green-space source data", () => {
-  const start = source.indexOf('id: "city-boulevard-median-curb-shadow"');
-  const end = source.indexOf('id: "city-boulevard-median-dashes"', start);
-  assert.ok(start >= 0 && end > start, "missing boulevard median ribbon layers");
-  const block = source.slice(start, end);
-  assert.ok(block.includes('"source-layer": "roads"'), "median must use the published road-only source");
-  assert.ok(block.includes('12, 4.5, 13, 6.5, 14, 9.5'), "median curb must be visible at normal zoom");
-  assert.ok(block.includes('"line-color": "#82a866"'), "missing green median surface");
-  assert.ok(block.includes('"line-color": "#c5d99b"'), "missing raised curb highlight");
-  assert.ok(source.includes('id: "city-boulevard-decorative-trees"'));
-  assert.ok(source.includes('"text-allow-overlap": true'));
+test("boulevard median polygons render from the precomputed vector layer", () => {
+  assert.ok(source.includes('id: "city-boulevard-median-shadow"'));
+  assert.ok(source.includes('id: "city-boulevard-median-green"'));
+  assert.ok(source.includes('id: "city-boulevard-median-curb"'));
+  assert.ok(source.includes('"source-layer": "boulevard_medians"'));
+  assert.ok(source.includes('"fill-color": "#82a866"'));
+  assert.ok(source.includes('"line-color": "#c5d99b"'));
+  assert.doesNotMatch(source, /city-boulevard-decorative-trees|city-boulevard-median-dashes/);
 });
