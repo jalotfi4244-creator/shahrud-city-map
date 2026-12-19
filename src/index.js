@@ -8,6 +8,34 @@ function json(data, status = 200) {
   });
 }
 
+function parseBuildingFootprint(value) {
+  try {
+    const geometry = JSON.parse(value);
+    if (!geometry || !["Polygon", "MultiPolygon"].includes(geometry.type)) return null;
+    const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+    if (!Array.isArray(polygons) || polygons.length === 0) return null;
+    for (const polygon of polygons) {
+      if (!Array.isArray(polygon) || polygon.length === 0) return null;
+      for (const ring of polygon) {
+        if (!Array.isArray(ring) || ring.length < 4) return null;
+        for (const coordinate of ring) {
+          if (!Array.isArray(coordinate) || coordinate.length < 2) return null;
+          const [longitude, latitude] = coordinate;
+          if (!Number.isFinite(longitude) || !Number.isFinite(latitude) ||
+              longitude < 54.8 || longitude > 55.2 ||
+              latitude < 36.2 || latitude > 36.6) return null;
+        }
+        const first = ring[0];
+        const last = ring[ring.length - 1];
+        if (first[0] !== last[0] || first[1] !== last[1]) return null;
+      }
+    }
+    return geometry;
+  } catch {
+    return null;
+  }
+}
+
 async function serveApprovedBuildings(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return json({ error: "Method Not Allowed" }, 405);
@@ -16,6 +44,8 @@ async function serveApprovedBuildings(request, env) {
     "SELECT id, anchor_longitude, anchor_latitude, asset_path, scale, rotation, sprite_anchor, height_m, updated_at FROM public_approved_custom_buildings ORDER BY id"
   ).all();
   const features = (result.results || []).flatMap((row) => {
+    const footprint = parseBuildingFootprint(row.geometry_json);
+    if (!footprint) return [];
     const filename = row.asset_path.split("/").pop();
     const sprite = filename.replace(/\.png$/i, "").toLowerCase();
     if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(sprite)) return [];
@@ -28,6 +58,7 @@ async function serveApprovedBuildings(request, env) {
       },
       properties: {
         id: row.id,
+        footprint,
         sprite,
         asset_url: row.asset_path,
         scale: row.scale,
