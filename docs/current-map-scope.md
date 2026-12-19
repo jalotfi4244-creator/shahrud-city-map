@@ -362,3 +362,19 @@ Next data-discovery sequence:
 4. Only use vector features or orthophotos after confirming geometry suitability and written derivative/public-commercial use permission. A display-only WMS is not equivalent to a downloadable/licensable vector dataset.
 
 No live Shahrud layer record was confirmed, no data was downloaded, and production geometry remains unchanged.
+
+
+## Correction: distinguish the 357-city master plan from later delivery milestones — 2026-12-19
+
+The NCC technical journal issue 122 (Winter 1403), in its article on the comprehensive production/revision plan for large-scale urban maps, describes an initial plan targeting **357 cities** that lacked maps or had outdated maps. It says the plan was developed in 1399–1400, a first official resolution was adopted at the 121st Supreme Council of Surveying meeting on 29 Khordad 1400, and a memorandum with the Statistical Center was signed in Mehr 1401 for urban maps needed for the 1405 register-based census. The same article says some city maps were being produced from UAV imagery by qualified private consultants under NCC technical supervision, with the remaining cities' process expected to continue through 1405. Source: NCC journal issue 122, pp. 6 onward, https://ncc.gov.ir/uploads/1/2025/Jul/07/نشریه%20شماره%20122.pdf .
+
+This 357-city master-plan target is not interchangeable with later public reports of 176 completed/delivered cities or 350 newly prepared maps. The figures may refer to different scopes, phases, reporting dates, or deliverables. Do not infer Shahrud inclusion from any aggregate count. Request the official city lists and delivery registers for each separately:
+- 357-city master plan: original target list, province, project phase, consultant, completion status.
+- 176-city report: phase 1 (46) and phase 2 (130), full city list and product type.
+- 350-city report: full list, delivery date and product type sent to Statistical Center.
+
+The NCC journal also notes that the program used UAV aerial photography for some urban mapping and private-sector survey consultants under NCC technical supervision. It does not disclose that Shahrud was one of those cities, nor does it establish that a road-only vector layer or reusable orthophoto is publicly accessible.
+
+The journal provides a distinct public link for the National Country Divisions Database at https://iransdi.ncc.gov.ir/layersf/irdv; this is administrative boundaries/place division data, not a road-network dataset. Do not mistake it for the required road layer.
+
+No Shahrud inclusion in the 357/176/350 lists has been verified, no map product has been obtained, and production geometry remains unchanged.
