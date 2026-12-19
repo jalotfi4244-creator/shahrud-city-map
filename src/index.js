@@ -17,7 +17,7 @@ async function serveApprovedBuildings(request, env) {
   ).all();
   const features = (result.results || []).flatMap((row) => {
     const filename = row.asset_path.split("/").pop();
-    const sprite = filename.replace(/\\.png$/i, "").toLowerCase();
+    const sprite = filename.replace(/\.png$/i, "").toLowerCase();
     if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(sprite)) return [];
     return [{
       type: "Feature",
