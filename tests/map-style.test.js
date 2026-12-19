@@ -24,8 +24,11 @@ test("current city renderer contains road-network layers and mapped street furni
   assert.match(app, /id: "city-bridge-deck-edges"/);
 });
 
-test("buildings and public-place overlays are not rendered in the current map phase", () => {
-  assert.doesNotMatch(app, /id: "city-buildings-2-5d"/);
+test("mapped buildings render as 2.5D blocks and custom PNG assets have a separate overlay", () => {
+  assert.match(app, /id: "city-building-blocks"/);
+  assert.match(app, /"source-layer": "buildings"/);
+  assert.match(app, /id: "city-custom-building-sprites"/);
+  assert.match(app, /loadCustomBuildingSprites\(map\)/);
   assert.doesNotMatch(app, /id: "city-building-shadows"/);
   assert.doesNotMatch(app, /layer\("city-amenities"/);
   assert.doesNotMatch(app, /layer\("city-green-polygons"/);
@@ -46,9 +49,9 @@ test("parcel polygons are not fabricated from building footprints or landuse", (
 });
 
 test("citywide QA tiles are not silently promoted to production", () => {
-  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-roads.pmtiles");
+  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-map.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
-  assert.equal(config.coverage, "citywide-roads-only");
+  assert.equal(config.coverage, "citywide-roads-and-buildings");
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
 });
 
