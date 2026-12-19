@@ -61,6 +61,7 @@ jobs:
           name: shahrud-city-filled-svg
           path: |
             output/shahrud-city-base.svg
+            output/shahrud-city-base.json
             output/NOTICE.txt
           if-no-files-found: error
           retention-days: 30
