@@ -140,5 +140,6 @@ test("road-only city renderer never displays buildings, public places, water or 
   assert.equal(cityRenderer.includes('id: "city-amenities"'), false);
   assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
   assert.equal(cityRenderer.includes('type: "fill", source, "source-layer": "green_open"'), false);
-  assert.match(cityRenderer, /filter: \["all", point, \["==", \["get", "natural"\], "tree"\]\]/);
+  assert.equal(cityRenderer.includes('"source-layer": "green_open"'), false);
+  assert.equal(cityRenderer.includes('id: "city-tree-canopies"'), false);
 });
