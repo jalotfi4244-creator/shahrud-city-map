@@ -765,7 +765,7 @@ async function loadCustomBuildingSprites(mapInstance) {
               /^[a-z0-9][a-z0-9_-]{0,63}$/.test(asset.id) &&
               typeof asset.url === "string" &&
               asset.url.startsWith("/assets/buildings/") &&
-              /\\.(png|svg)$/i.test(asset.url)) {
+              /\.(png|svg)$/i.test(asset.url)) {
             assets.set(asset.id, asset.url);
           }
         }
@@ -811,7 +811,7 @@ async function loadCustomBuildingSprites(mapInstance) {
           !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(properties.sprite) ||
           typeof properties.asset_url !== "string" ||
           !properties.asset_url.startsWith("/assets/buildings/") ||
-          !/\\.(png|svg)$/i.test(properties.asset_url)) continue;
+          !/\.(png|svg)$/i.test(properties.asset_url)) continue;
       assets.set(properties.sprite, properties.asset_url);
     }
     for (const [id, url] of assets) {
