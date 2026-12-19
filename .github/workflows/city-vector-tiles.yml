@@ -114,7 +114,7 @@ jobs:
       - name: Spatial extent QA and prepare vector layers
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check shapely
+          python -m pip install --disable-pip-version-check shapely pyproj
           git show HEAD:scripts/prepare-city-layers.py > prepare-city-layers.py
           python prepare-city-layers.py
           python -m py_compile prepare-city-layers.py
@@ -136,6 +136,7 @@ jobs:
             --drop-densest-as-needed \
             --extend-zooms-if-still-dropping \
             --read-parallel \
+            -L road_surfaces:ndjson/road_surfaces.geojsonl \
             -L roads:ndjson/roads.geojsonl \
             -L buildings:ndjson/buildings.geojsonl \
             -L amenities:ndjson/amenities.geojsonl \
@@ -155,6 +156,7 @@ jobs:
             --drop-densest-as-needed \
             --extend-zooms-if-still-dropping \
             --read-parallel \
+            -L road_surfaces:ndjson/road_surfaces.geojsonl \
             -L roads:ndjson/roads.geojsonl
           test -s output/shahrud-city-roads.pmtiles
           stat -c 'Road-only PMTiles size: %s bytes' output/shahrud-city-roads.pmtiles
