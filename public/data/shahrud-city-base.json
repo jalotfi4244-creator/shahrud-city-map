@@ -1,0 +1,12 @@
+{
+  "southWest": [
+    36.37366056644196,
+    54.9162147763141
+  ],
+  "northEast": [
+    36.448855843009895,
+    55.02440245708049
+  ],
+  "crs": "EPSG:4326",
+  "source": "OSM candidate city boundary"
+}\n
