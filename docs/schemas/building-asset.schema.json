@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahrud-city-map.local/schemas/building-asset.schema.json",
+  "title": "Shahrud custom building asset",
+  "description": "A building is one logical object even when its footprint intersects multiple 20 metre edit tiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "geometry",
+    "anchor",
+    "asset",
+    "display"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^BLD-[A-Z0-9-]{3,60}$"
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "const": "Polygon"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longitude",
+        "latitude"
+      ],
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "minimum": 54.8,
+          "maximum": 55.2
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": 36.2,
+          "maximum": 36.6
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "format"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^/assets/buildings/[a-z0-9][a-z0-9_-]{0,63}\\.png$"
+        },
+        "format": {
+          "const": "png"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scale",
+        "rotation",
+        "anchor"
+      ],
+      "properties": {
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "anchor": {
+          "enum": [
+            "bottom",
+            "center"
+          ]
+        },
+        "height_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 150
+        }
+      }
+    },
+    "tile_ids": {
+      "type": "array",
+      "description": "Derived index only; recompute from geometry whenever footprint changes. Never split the building record per tile.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^T20-E-?[0-9]+-N-?[0-9]+$"
+      }
+    }
+  }
+}
