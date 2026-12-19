@@ -943,6 +943,8 @@ function addFootprintPreview(mapInstance) {
   const startButton = document.querySelector("#footprint-start-button");
   const finishButton = document.querySelector("#footprint-finish-button");
   const clearButton = document.querySelector("#footprint-clear-button");
+  const undoButton = document.querySelector("#footprint-undo-button");
+  const exportButton = document.querySelector("#footprint-export-button");
   let drawing = false;
   let coordinates = [];
   let completedFeature = null;
@@ -1006,6 +1008,8 @@ function addFootprintPreview(mapInstance) {
     mapInstance.doubleClickZoom.enable();
     startButton.textContent = "ترسیم دوباره";
     finishButton.disabled = true;
+    undoButton.disabled = true;
+    exportButton.disabled = false;
     render();
     const area = approximateArea(coordinates);
     showNotice("پیش‌نمایش محدودهٔ ساختمان آماده است",
@@ -1023,6 +1027,8 @@ function addFootprintPreview(mapInstance) {
     if (completedFeature) {
       coordinates = [];
       completedFeature = null;
+      exportButton.disabled = true;
+      undoButton.disabled = true;
       render();
     }
     drawing = true;
@@ -1032,6 +1038,33 @@ function addFootprintPreview(mapInstance) {
     showNotice("ترسیم محدوده فعال شد", "روی گوشه‌های محدودهٔ ساختمان ضربه بزن؛ حداقل سه نقطه لازم است. سپس «پایان محدوده» را انتخاب کن.");
   });
   finishButton.addEventListener("click", finish);
+  undoButton.addEventListener("click", () => {
+    if (!drawing || coordinates.length === 0) return;
+    coordinates.pop();
+    finishButton.disabled = coordinates.length < 3;
+    undoButton.disabled = coordinates.length === 0;
+    render();
+    showNotice("آخرین نقطه برگشت", coordinates.length
+      ? "تعداد نقاط فعلی: " + coordinates.length + ". می‌توانی نقطهٔ دیگری اضافه کنی یا محدوده را نهایی کنی."
+      : "هنوز نقطه‌ای برای محدوده ثبت نشده است.");
+  });
+  exportButton.addEventListener("click", () => {
+    if (!completedFeature) return;
+    const collection = {
+      type: "FeatureCollection",
+      name: "shahrud-building-footprint-preview",
+      features: [completedFeature]
+    };
+    const blob = new Blob([JSON.stringify(collection, null, 2)], { type: "application/geo+json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "shahrud-building-footprint.geojson";
+    link.click();
+    URL.revokeObjectURL(url);
+    showNotice("فایل محدوده آماده شد", "فایل GeoJSON روی دستگاهت ذخیره می‌شود. این فایل هنوز به سرور یا پایگاه داده ارسال نشده است.");
+  });
+
   clearButton.addEventListener("click", () => {
     drawing = false;
     coordinates = [];
@@ -1039,6 +1072,8 @@ function addFootprintPreview(mapInstance) {
     mapInstance.doubleClickZoom.enable();
     startButton.textContent = "شروع ترسیم";
     finishButton.disabled = true;
+    undoButton.disabled = true;
+    exportButton.disabled = true;
     render();
     showNotice("محدوده پاک شد", "هیچ اطلاعاتی ذخیره نشده بود؛ پیش‌نمایش محلی پاک شد.");
   });
@@ -1046,6 +1081,8 @@ function addFootprintPreview(mapInstance) {
   mapInstance.on("click", (event) => {
     if (!drawing) return;
     coordinates.push([event.lngLat.lng, event.lngLat.lat]);
+    finishButton.disabled = coordinates.length < 3;
+    undoButton.disabled = false;
     render();
     showNotice("نقطهٔ " + coordinates.length + " ثبت شد",
       "گوشه‌های بعدی محدوده را روی نقشه انتخاب کن. پس از حداقل سه نقطه می‌توانی محدوده را نهایی کنی.");
