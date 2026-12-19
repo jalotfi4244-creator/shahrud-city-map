@@ -92,7 +92,9 @@ test("city archive takes precedence only when a URL is explicitly configured", (
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
   assert.ok(app.includes("addCityLayers(map)"));
-  assert.ok(app.includes(`layer("city-road-surfaces", "road_surfaces", "fill"`));
+  assert.ok(app.includes('layer("city-roads", "roads", "line"'));
+  assert.ok(app.includes('layer("city-roads-casing", "roads", "line"'));
+  assert.ok(app.includes('}, "city-roads-casing");'));
   assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
 });
 
