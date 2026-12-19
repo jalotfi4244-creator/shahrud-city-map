@@ -1,4 +1,4 @@
-name: Publish Shahrud road-only city map
+name: Publish Shahrud city map with 2.5D buildings
 
 on:
   workflow_run:
@@ -51,7 +51,7 @@ jobs:
           test "$(printf '%s' "${RUN}" | jq -r '.head_branch')" = "main"
           echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
 
-      - name: Download road-only PMTiles artifact
+      - name: Download multi-layer city PMTiles artifact
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ steps.source.outputs.run_id }}
@@ -70,14 +70,14 @@ jobs:
             "${API}/actions/artifacts/${ARTIFACT_ID}/zip" --output city-roads.zip
           mkdir -p /tmp/city-roads
           unzip -q city-roads.zip -d /tmp/city-roads
-          test -s /tmp/city-roads/shahrud-city-roads.pmtiles
+          test -s /tmp/city-roads/shahrud-city-multilayer.pmtiles
           SIZE=$(stat -c '%s' /tmp/city-roads/shahrud-city-roads.pmtiles)
           test "${SIZE}" -le 25000000
           mkdir -p public/data
           cp /tmp/city-roads/shahrud-city-roads.pmtiles public/data/
           test -s /tmp/city-roads/NOTICE.txt
-          cp /tmp/city-roads/NOTICE.txt public/data/shahrud-city-roads-NOTICE.txt
-          echo "Road-only PMTiles size: ${SIZE} bytes"
+          cp /tmp/city-roads/NOTICE.txt public/data/shahrud-city-map-NOTICE.txt
+          echo "Multi-layer PMTiles size: ${SIZE} bytes"
 
       - name: Enable citywide road-only map in configuration
         env:
@@ -87,20 +87,20 @@ jobs:
           import fs from 'node:fs';
           const path = 'public/map-config.json';
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
-          config.cityPmtilesUrl = '/data/shahrud-city-roads.pmtiles';
-          config.coverage = 'citywide-roads-only';
+          config.cityPmtilesUrl = '/data/shahrud-city-map.pmtiles';
+          config.coverage = 'citywide-roads-and-buildings';
           config.publishedRoadOnly = {
             status: 'published-worker-asset',
             sourceRunId: Number(process.env.RUN_ID),
-            assetPath: '/data/shahrud-city-roads.pmtiles',
-            layers: ['road_surfaces', 'roads'],
+            assetPath: '/data/shahrud-city-map.pmtiles',
+            layers: ['road_surfaces', 'roads', 'buildings'],
             surfaceGeometry: 'merged-asphalt-polygons-estimated-from-osm-centerlines',
-            buildings: false,
+            buildings: '2.5d-extrusion-from-real-footprints',
             amenities: false,
             waterways: false,
             greenOpen: false,
             stores: 'admin-created-only',
-            note: 'Road surfaces are estimated from OSM road centerlines and tagged widths/lanes; they are not aerial-traced.'
+            note: 'Road surfaces are estimated from OSM road centerlines. Building footprints are from OSM; 3D heights use mapped values or a visual fallback.'
           };
           fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
@@ -110,7 +110,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/shahrud-city-roads.pmtiles public/data/shahrud-city-roads-NOTICE.txt public/map-config.json
+          git add public/data/shahrud-city-map.pmtiles public/data/shahrud-city-roads-NOTICE.txt public/map-config.json
           if git diff --cached --quiet; then
             echo "Road-only map asset is already current."
           else
