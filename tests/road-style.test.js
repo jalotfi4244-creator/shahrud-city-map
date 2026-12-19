@@ -77,11 +77,12 @@ test("crossing markings are limited to explicitly mapped crossing paths", () => 
   assert.doesNotMatch(app, /\["has", "crossing"\]/);
 });
 
-test("citywide roads use mapped surface materials before highway-class fallback", () => {
+test("citywide motor streets stay charcoal asphalt despite incomplete surface tags", () => {
   const cityRoadStyle = app.slice(app.indexOf('layer("city-roads"'), app.indexOf('layer("city-amenities"'));
-  assert.match(cityRoadStyle, /\["get", "surface"\]/);
-  assert.match(cityRoadStyle, /"asphalt", "#505654"/);
-  assert.match(cityRoadStyle, /"gravel", "#b0a58e"/);
+  assert.match(cityRoadStyle, /\["get", "highway"\]/);
+  assert.match(cityRoadStyle, /"primary", "#4d5351"/);
+  assert.match(cityRoadStyle, /"residential", "#606764"/);
+  assert.doesNotMatch(cityRoadStyle, /"gravel", "#b0a58e"/);
 });
 
 test("broad pilot sidewalks and curb bands are painted above asphalt", () => {
