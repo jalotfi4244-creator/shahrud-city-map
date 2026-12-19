@@ -250,6 +250,14 @@ test("paired sidewalks and outer curbs honor mapped sidewalk widths in pilot and
   }
 });
 
+test("one-way multi-lane arterials receive separators without a false centerline", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  assert.match(city, /const mappedOneWayMultiLane = \["all", line,[\s\S]*?\["get", "oneway"\]/);
+  assert.match(city, /id: "city-oneway-lane-separators"[\s\S]*?filter: mappedOneWayMultiLane/);
+  assert.match(city, /\["get", "lanes"\], 0\], 2\]/);
+  assert.match(city, /"line-offset": \["\*", roadPx, 0\.18\]/);
+});
+
 test("mapped below-grade roads without tunnel tags receive underpass treatment", () => {
   const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
   assert.match(city, /const mappedUnderpass = \["all", line,[\s\S]*?\["<", \["to-number", \["get", "layer"\], 0\], 0\]/);
