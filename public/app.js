@@ -745,14 +745,45 @@ function addCityLayers(mapInstance) {
         ["==", ["get", "natural"], "wood"]
       ]
     ],
-    paint: { "fill-color": ["match", ["get", "natural"], "wood", "#78936c", "#9caf88"],
-      "fill-opacity": 0.78 }
+    paint: {
+      "fill-color": ["case",
+        ["==", ["get", "natural"], "wood"], "#719267",
+        ["==", ["get", "leisure"], "playground"], "#a8c987",
+        ["==", ["get", "leisure"], "garden"], "#8fb875",
+        ["==", ["get", "leisure"], "park"], "#8fba78",
+        ["==", ["get", "landuse"], "forest"], "#78986b",
+        "#a3c487"
+      ],
+      "fill-opacity": 0.94
+    }
+  });
+  // A soft outer rim gives mapped park polygons the raised, toy-city look of the selected style.
+  mapInstance.addLayer({
+    id: "city-park-boundary-shadow", type: "line", source, "source-layer": "green_open", minzoom: 12,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["any", ["in", ["get", "leisure"], ["literal", ["park", "garden", "playground", "recreation_ground"]]],
+        ["in", ["get", "landuse"], ["literal", ["grass", "recreation_ground", "village_green", "forest", "meadow"]]]]],
+    paint: { "line-color": "#536e4b", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.1, 17, 3.2],
+      "line-opacity": 0.48, "line-blur": 0.7 }
   });
   mapInstance.addLayer({
     id: "city-green-area-edges", type: "line", source, "source-layer": "green_open", minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"],
       ["any", ["has", "leisure"], ["has", "landuse"], ["has", "natural"]]],
-    paint: { "line-color": "#748b68", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 18, 1.4], "line-opacity": 0.75 }
+    paint: { "line-color": "#58774f", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.0, 18, 2.3], "line-opacity": 0.92 }
+  });
+  // Park paths use existing mapped pedestrian ways; the warm surface reads like a miniature park trail.
+  mapInstance.addLayer({
+    id: "city-park-walkway-shadow", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["in", ["get", "highway"], ["literal", ["footway", "path", "pedestrian"]]]],
+    paint: { "line-color": "#71816a", "line-width": ["interpolate", ["linear"], ["zoom"], 14, 1.4, 18, 4.8],
+      "line-opacity": 0.58, "line-blur": 0.4 }
+  });
+  mapInstance.addLayer({
+    id: "city-park-walkways", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", line, ["in", ["get", "highway"], ["literal", ["footway", "path", "pedestrian"]]]],
+    paint: { "line-color": "#e6d6a8", "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.8, 18, 2.8],
+      "line-opacity": 0.98, "line-dasharray": [1.4, 0.7] }
   });
   // Boulevard medians and traffic islands are drawn only from explicit OSM geometry.
   // They are not inferred from arbitrary gaps between parallel roads.
@@ -814,16 +845,16 @@ function addCityLayers(mapInstance) {
   mapInstance.addLayer({
     id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "green_open", minzoom: 15,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
-    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.8],
-      "circle-color": "#36533b", "circle-opacity": 0.48, "circle-translate": [1.5, 2.2] }
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 3.4, 18, 7.8],
+      "circle-color": "#34543b", "circle-opacity": 0.58, "circle-translate": [1.8, 2.8] }
   });
   mapInstance.addLayer({
     id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
-    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 18, 6.1],
-      "circle-color": ["match", ["get", "leaf_type"], "needleleaved", "#557a54", "broadleaved", "#6f925c", "#628557"],
-      "circle-stroke-color": "#36583c", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 15, 0.5, 18, 1.2],
-      "circle-opacity": 0.98 }
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 3.0, 18, 6.8],
+      "circle-color": ["match", ["get", "leaf_type"], "needleleaved", "#52794f", "broadleaved", "#78a65d", "#689454"],
+      "circle-stroke-color": "#36583c", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 15, 0.7, 18, 1.4],
+      "circle-opacity": 1 }
   });
   mapInstance.addLayer({
     id: "city-mapped-street-lamps", type: "circle", source, "source-layer": "amenities", minzoom: 16,
