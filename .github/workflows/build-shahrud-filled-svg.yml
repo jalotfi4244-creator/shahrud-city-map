@@ -7,6 +7,14 @@ on:
     paths:
       - ".github/workflows/build-shahrud-filled-svg.yml"
       - "scripts/build-city-svg.py"
+      - "public/admin.html"
+      - "public/admin.css"
+      - "public/admin.js"
+      - "public/app.js"
+      - "public/index.html"
+      - "public/styles.css"
+      - "src/index.js"
+      - "wrangler.jsonc"
   workflow_dispatch:
 
 permissions:
