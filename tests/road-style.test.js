@@ -81,10 +81,12 @@ test("crossing markings are limited to explicitly mapped crossing paths", () => 
 });
 
 test("citywide streets render as visible asphalt-width road strokes", () => {
+  assert.match(app, /id: "city-road-surfaces"/);
+  assert.match(app, /"source-layer": "road_surfaces"/);
   assert.match(app, /layer\("city-roads-casing", "roads", "line"/);
   assert.match(app, /layer\("city-roads", "roads", "line"/);
   assert.match(app, /"line-color": "#555b58", "line-width": roadPx, "line-opacity": 1/);
-  assert.doesNotMatch(app, /city-road-surfaces/);
+
   const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialReference"));
   assert.doesNotMatch(city, /"line-opacity": 0(?:[,}\\s]|$)/);
 });
