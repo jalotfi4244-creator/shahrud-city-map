@@ -24,7 +24,7 @@ test("approved transparent PNG assets are loaded from the controlled building as
   assert.match(worker, /FROM public_approved_custom_buildings/);
   assert.match(worker, /asset_path/);
   assert.match(app, /startsWith\("\/assets\/buildings\/"\)/);
-  assert.match(app, /\\.(png|svg)\\/i.test/);
+  assert.ok(app.includes('/\\.(png|svg)$/i.test(properties.asset_url)'));
   assert.match(app, /mapInstance\.addImage\(id, image\)/);
   assert.match(app, /properties\.sprite/);
   assert.match(app, /properties\.asset_url/);
@@ -57,7 +57,7 @@ test("the first transparent 2.5D sprite is registered and can be previewed on a 
   assert.equal(sprites.assets[0].id, "residential-3floor");
   assert.equal(sprites.assets[0].floors, 3);
   assert.match(sprites.assets[0].url, /residential-3floor\\.svg$/);
-  assert.match(app, /fetch\\("\/data\/building-sprites\\.json"/);
+  assert.ok(app.includes('fetch("/data/building-sprites.json"'));
   assert.match(app, /building-sprite-preview/);
   assert.match(app, /footprint-sprite-preview-button/);
   assert.match(app, /نمونهٔ سه‌طبقه روی محدوده قرار گرفت/);
