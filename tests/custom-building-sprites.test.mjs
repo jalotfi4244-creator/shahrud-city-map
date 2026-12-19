@@ -51,3 +51,15 @@ test("footprint preview supports undo and local GeoJSON export without server wr
   assert.match(app, /link\.download = "shahrud-building-footprint\.geojson"/);
   assert.match(app, /این فایل هنوز به سرور یا پایگاه داده ارسال نشده است/);
 });
+
+test("the first transparent 2.5D sprite is registered and can be previewed on a locally drawn footprint", () => {
+  assert.equal(sprites.assets.length, 1);
+  assert.equal(sprites.assets[0].id, "residential-3floor");
+  assert.equal(sprites.assets[0].floors, 3);
+  assert.match(sprites.assets[0].url, /residential-3floor\\.svg$/);
+  assert.match(app, /fetch\\("\/data\/building-sprites\\.json"/);
+  assert.match(app, /building-sprite-preview/);
+  assert.match(app, /footprint-sprite-preview-button/);
+  assert.match(app, /نمونهٔ سه‌طبقه روی محدوده قرار گرفت/);
+  assert.match(app, /در پایگاه داده ذخیره نمی‌شود/);
+});
