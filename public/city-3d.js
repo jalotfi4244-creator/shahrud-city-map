@@ -31,7 +31,7 @@ const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=.065; controls.enablePan=true;
 controls.enableRotate=false;
 // Allow close-up inspection: 60x orthographic zoom, with a slightly faster wheel/pinch response.
-controls.minZoom=.7; controls.maxZoom=60; controls.zoomSpeed=1.5;
+controls.minZoom=.7; controls.maxZoom=120; controls.zoomSpeed=1.6;
 controls.target.set(0,0,0); controls.update();
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,9000,6000); world.add(sun);
@@ -193,6 +193,9 @@ function animate(){
 const clock=new THREE.Clock();
 function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
 window.addEventListener("resize",resize);
+function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));camera.updateProjectionMatrix();}
+$("#zoom-in").addEventListener("click",()=>setCameraZoom(camera.zoom*1.6));
+$("#zoom-out").addEventListener("click",()=>setCameraZoom(camera.zoom/1.6));
 $("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();});
 $("#pause-traffic").addEventListener("click",e=>{paused=!paused;e.currentTarget.textContent=paused?"ادامه حرکت خودروها":"توقف خودروها";e.currentTarget.setAttribute("aria-pressed",String(paused));});
 $("#traffic-density").addEventListener("input",e=>setDensity(e.target.value));
