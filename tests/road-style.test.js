@@ -18,9 +18,16 @@ test("sidewalk rendering follows mapped sidewalk tags and directional sides", ()
   assert.match(app, /id: "city-curb-" \+ side/);
 });
 
-test("lane-divider markings are not inferred from lane count", () => {
-  assert.doesNotMatch(app, /id: "(?:pilot|city)-lane-markings"/);
-  assert.doesNotMatch(app, /"line-dasharray": \[3, 3\]/);
+test("synthetic centerlines exclude roads explicitly tagged as one-way", () => {
+  const pilot = app.slice(app.indexOf("function addPilotStreetLayers"), app.indexOf("function addCityLayers"));
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialReference"));
+  for (const section of [pilot, city]) {
+    assert.match(section, /\["get", "oneway"\]/);
+    assert.match(section, /\["yes", "1", "true", "-1"\]/);
+    assert.match(section, /id: "(?:pilot|city)-synthetic-centerline"/);
+  }
+  assert.doesNotMatch(city, /city-estimated-boulevard-median/);
+  assert.doesNotMatch(city, /const estimatedMedianRoad/);
 });
 
 test("tree symbols are limited to individually mapped tree points", () => {
