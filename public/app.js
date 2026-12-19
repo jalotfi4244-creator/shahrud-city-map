@@ -468,6 +468,35 @@ function addCityLayers(mapInstance) {
       "line-opacity": 0.96
     }
   });
+  // Explicit negative OSM layer values identify roads passing below grade even
+  // when a mapper did not add tunnel=yes. Keep this separate from tunnel styling.
+  const mappedUnderpass = ["all", line,
+    ["<", ["to-number", ["get", "layer"], 0], 0],
+    ["!", ["has", "tunnel"]],
+    ["!", ["has", "bridge"]]
+  ];
+  mapInstance.addLayer({
+    id: "city-underpass-shadow", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: mappedUnderpass,
+    paint: {
+      "line-color": "#252b29",
+      "line-width": ["+", roadPx, ["*", 2.2, metresToPixels]],
+      "line-translate": [0, 2.5],
+      "line-translate-anchor": "viewport",
+      "line-opacity": 0.38,
+      "line-blur": 1.1
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-underpass-edge-casing", type: "line", source, "source-layer": "roads", minzoom: 14,
+    filter: mappedUnderpass,
+    paint: {
+      "line-color": "#393e3d",
+      "line-width": ["+", roadPx, ["*", 1.8, metresToPixels]],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.96
+    }
+  });
   mapInstance.addLayer({
     id: "city-tunnel-edge-casing", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, ["has", "tunnel"], ["!=", ["get", "tunnel"], "no"]],
