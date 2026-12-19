@@ -27,43 +27,77 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 $("#world-canvas").append(renderer.domElement);
-// Custom pointer and wheel controls; no multi-touch dolly implementation.
-const controls={minZoom:.35,maxZoom:180,target:new THREE.Vector3(0,0,0)};
-const canvas=renderer.domElement,activePointers=new Map();let panPointer=null,pinchStartDistance=0,pinchStartZoom= camera.zoom;
+// Native iOS touch controls (Touch Events) plus mouse pan/wheel. Avoid OrbitControls.
+const controls={minZoom:.2,maxZoom:240,target:new THREE.Vector3(0,0,0)};
+const canvas=renderer.domElement;
+let mousePointer=null,mousePrev=null;
+let touchPrev=null,pinchStartDistance=0,pinchStartZoom=camera.zoom;
 canvas.style.touchAction="none";
-function pointerDistance(){const points=[...activePointers.values()];if(points.length<2)return 0;return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);}
-canvas.addEventListener("pointerdown",event=>{
-  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-  try{canvas.setPointerCapture(event.pointerId);}catch{}
-  if(activePointers.size===1){panPointer=event.pointerId;}
-  else if(activePointers.size===2){panPointer=null;pinchStartDistance=Math.max(1,pointerDistance());pinchStartZoom=camera.zoom;}
-});
-canvas.addEventListener("pointermove",event=>{
-  if(!activePointers.has(event.pointerId))return;
-  const prev=activePointers.get(event.pointerId);
-  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-  if(activePointers.size>=2){
-    const distance=pointerDistance();
+function setCameraZoom(value){
+  camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));
+  camera.updateProjectionMatrix();
+}
+function distanceBetweenTouches(touches){
+  if(!touches||touches.length<2)return 0;
+  return Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+}
+function panCamera(dx,dy,rect){
+  const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));
+  const sx=-dx*unit,sz=dy*unit;
+  camera.position.x+=sx;camera.position.z+=sz;
+  controls.target.x+=sx;controls.target.z+=sz;
+}
+// iPhone/iPad: native touch events are more reliable than synthetic multi-pointer dolly.
+canvas.addEventListener("touchstart",event=>{
+  event.preventDefault();
+  if(event.touches.length>=2){
+    touchPrev=null;
+    pinchStartDistance=Math.max(1,distanceBetweenTouches(event.touches));
+    pinchStartZoom=camera.zoom;
+  }else if(event.touches.length===1){
+    touchPrev={x:event.touches[0].clientX,y:event.touches[0].clientY};
+    pinchStartDistance=0;
+  }
+},{passive:false});
+canvas.addEventListener("touchmove",event=>{
+  event.preventDefault();
+  if(event.touches.length>=2){
+    const distance=distanceBetweenTouches(event.touches);
     if(pinchStartDistance>0&&distance>0)setCameraZoom(pinchStartZoom*distance/pinchStartDistance);
     return;
   }
-  if(panPointer!==event.pointerId)return;
-  const rect=canvas.getBoundingClientRect();
-  const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));
-  const sx=-(event.clientX-prev.x)*unit,sz=(event.clientY-prev.y)*unit;
-  camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz;
-});
-function releasePointer(event){
-  activePointers.delete(event.pointerId);
-  if(activePointers.size<2){pinchStartDistance=0;pinchStartZoom=camera.zoom;}
-  panPointer=activePointers.size===1?activePointers.keys().next().value:null;
-  if(activePointers.size===0)panPointer=null;
+  if(event.touches.length===1&&touchPrev){
+    const touch=event.touches[0],rect=canvas.getBoundingClientRect();
+    panCamera(touch.clientX-touchPrev.x,touch.clientY-touchPrev.y,rect);
+    touchPrev={x:touch.clientX,y:touch.clientY};
+  }
+},{passive:false});
+function finishTouch(event){
+  if(!event.touches||event.touches.length===0){touchPrev=null;pinchStartDistance=0;pinchStartZoom=camera.zoom;}
+  else if(event.touches.length===1){const t=event.touches[0];touchPrev={x:t.clientX,y:t.clientY};pinchStartDistance=0;}
 }
-canvas.addEventListener("pointerup",releasePointer);
-canvas.addEventListener("pointercancel",releasePointer);
-canvas.addEventListener("lostpointercapture",releasePointer);
-function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));camera.updateProjectionMatrix();}
-canvas.addEventListener("wheel",event=>{event.preventDefault();setCameraZoom(camera.zoom*Math.exp(-event.deltaY*.0015));},{passive:false});
+canvas.addEventListener("touchend",finishTouch,{passive:true});
+canvas.addEventListener("touchcancel",finishTouch,{passive:true});
+// Desktop mouse pan.
+canvas.addEventListener("pointerdown",event=>{
+  if(event.pointerType!=="mouse")return;
+  mousePointer=event.pointerId;mousePrev={x:event.clientX,y:event.clientY};
+  try{canvas.setPointerCapture(event.pointerId);}catch{}
+});
+canvas.addEventListener("pointermove",event=>{
+  if(event.pointerType!=="mouse"||mousePointer!==event.pointerId||!mousePrev)return;
+  const rect=canvas.getBoundingClientRect();
+  panCamera(event.clientX-mousePrev.x,event.clientY-mousePrev.y,rect);
+  mousePrev={x:event.clientX,y:event.clientY};
+});
+function releaseMouse(event){if(mousePointer===event.pointerId){mousePointer=null;mousePrev=null;}}
+canvas.addEventListener("pointerup",releaseMouse);
+canvas.addEventListener("pointercancel",releaseMouse);
+canvas.addEventListener("lostpointercapture",releaseMouse);
+canvas.addEventListener("wheel",event=>{
+  event.preventDefault();
+  setCameraZoom(camera.zoom*Math.exp(-event.deltaY*.002));
+},{passive:false});
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,9000,6000); world.add(sun);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000,20000),new THREE.MeshStandardMaterial({color:"#a9b99f",roughness:1}));
