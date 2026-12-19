@@ -205,10 +205,23 @@ def main():
     for ln,bw,hw,bname in bridge_lines:
         if not river_bank.is_empty and ln.intersects(river_bank):
             river_crossing_bridges.append((ln,bw,hw,bname))
-    minx,miny,maxx,maxy=boundary.bounds
+    # Leaflet's imageOverlay is positioned in Web Mercator (EPSG:3857).
+    # Build the SVG in that same projection so its roads align exactly with
+    # geographic bounds in the interactive app instead of stretching a UTM
+    # drawing into a Web-Mercator rectangle.
+    TO_WEBMERCATOR = Transformer.from_crs("EPSG:32640", "EPSG:3857", always_xy=True).transform
+    TO_WGS84_FROM_WEB = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True).transform
+    minx_utm,miny_utm,maxx_utm,maxy_utm=boundary.bounds
+    corners=[TO_WEBMERCATOR(x,y) for x,y in [
+        (minx_utm,miny_utm),(minx_utm,maxy_utm),(maxx_utm,miny_utm),(maxx_utm,maxy_utm)
+    ]]
+    minx=min(p[0] for p in corners); maxx=max(p[0] for p in corners)
+    miny=min(p[1] for p in corners); maxy=max(p[1] for p in corners)
     aspect=(maxx-minx)/(maxy-miny); H=round((W-2*PAD)/aspect+2*PAD)
     scale=min((W-2*PAD)/(maxx-minx),(H-2*PAD)/(maxy-miny))
-    def project(x,y): return PAD+(x-minx)*scale, H-PAD-(y-miny)*scale
+    def project(x,y):
+        mx,my=TO_WEBMERCATOR(x,y)
+        return PAD+(mx-minx)*scale, H-PAD-(my-miny)*scale
     chunks=[]
     def add(g,fill,stroke="none",sw=0,opacity=1,extra=""):
         d=path_d(g,project)
@@ -373,11 +386,11 @@ def main():
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
 </svg>'''
     OUT.write_text(svg,encoding="utf-8")
-    # Geographic image bounds include the SVG's internal 100px safety padding.
-    TO_WGS84 = Transformer.from_crs("EPSG:32640", "EPSG:4326", always_xy=True).transform
+    # The image overlay bounds are the exact Web-Mercator rectangle used
+    # to draw the SVG, converted back to WGS84 for Leaflet's LatLngBounds.
     pad_m = PAD / scale
-    west, south = TO_WGS84(minx-pad_m, miny-pad_m)
-    east, north = TO_WGS84(maxx+pad_m, maxy+pad_m)
+    west, south = TO_WGS84_FROM_WEB(minx-pad_m, miny-pad_m)
+    east, north = TO_WGS84_FROM_WEB(maxx+pad_m, maxy+pad_m)
     bounds_path = OUT.with_suffix(".json")
     bounds_path.write_text(json.dumps({
         "southWest": [south, west],
