@@ -194,8 +194,9 @@ def derive_boulevard_medians(road_features, extent):
     output, paired = [], set()
     for i, match in best.items():
         _, j, midline, width = match
-        reverse = best.get(j)
-        if reverse is None or reverse[1] != i or (i, j) in paired:
+        # Candidate indices are considered only once (j > i), so no reverse
+        # lookup is needed; requiring one would accidentally discard every pair.
+        if (i, j) in paired:
             continue
         paired.add((i, j))
         polygon = midline.buffer(width / 2, cap_style=2, join_style=2, resolution=4)
