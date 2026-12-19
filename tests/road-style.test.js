@@ -255,7 +255,7 @@ test("one-way multi-lane arterials receive separators without a false centerline
   assert.match(city, /const mappedOneWayMultiLane = \["all", line,[\s\S]*?\["get", "oneway"\]/);
   assert.match(city, /id: "city-oneway-lane-separators"[\s\S]*?filter: mappedOneWayMultiLane/);
   assert.match(city, /\["get", "lanes"\], 0\], 2\]/);
-  assert.match(city, /"line-offset": \["\*", roadPx, 0\.18\]/);
+  assert.match(city, /"line-offset": 0/);
 });
 
 test("mapped below-grade roads without tunnel tags receive underpass treatment", () => {
