@@ -95,8 +95,8 @@ def main():
     # Keep ordinary alleys free of added sidewalk/curb furniture; build these
     # treatments only around qualifying wide arterial surfaces.
     wide_asphalt=unary_union(wide_road_polys).buffer(0) if wide_road_polys else GeometryCollection()
-    sidewalk=wide_asphalt.buffer(4.2,join_style=1).difference(wide_asphalt).intersection(boundary)
-    curb=wide_asphalt.buffer(1.15,join_style=1).difference(wide_asphalt).intersection(boundary)
+    sidewalk=wide_asphalt.buffer(6.0,join_style=1).difference(wide_asphalt).intersection(boundary)
+    curb=wide_asphalt.buffer(1.7,join_style=1).difference(wide_asphalt).intersection(boundary)
     roundabout_exclusion=(unary_union(roundabout_parts).buffer(18) if roundabout_parts else GeometryCollection())
     blocks=[]
     greens=[]
@@ -122,7 +122,12 @@ def main():
     chunks.append(f'<path d="{path_d(boundary,project)}" fill="#e7e4d7" fill-rule="evenodd"/>')
     for b in blocks: add(b,"#f0ede2","#ddd8ca",0.9)
     add(green,"#a8c59a"); add(water,"#8dbbc5")
-    add(sidewalk,"#c9c4b5","#a59f91",1.4); add(curb,"#f1ead7","#aaa18d",1.6); add(asphalt,"#596365")
+    add(asphalt,"#596365")
+    # Soft cast shadow, raised curb lip and warm concrete sidewalk, layered above asphalt.
+    sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
+    add(sidewalk_shadow,"#8d887c","none",0,0.28)
+    add(sidewalk,"#d4cdbb","#9d9687",2.0)
+    add(curb,"#f4edda","#8f8878",2.4)
     # Decorative raised boulevard medians: restrained green islands with bright curb lips.
     median_shapes=[]
     for ml in median_lines:
@@ -143,7 +148,7 @@ def main():
             if seg.length < 90: continue
             pts=[project(x,y) for x,y in seg.coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
-            chunks.append(f'<path d="{d}" fill="none" stroke="#f5f0d9" stroke-width="2.4" stroke-dasharray="22 18" opacity="0.92"/>')
+            chunks.append(f'<path d="{d}" fill="none" stroke="#fff5d5" stroke-width="4.2" stroke-dasharray="30 22" opacity="0.98"/>')
 
     # 2.5D roadside objects: offset planting beds, layered tree crowns and
     # slim streetlight poles with cast shadows. They sit only on wide arterials.
