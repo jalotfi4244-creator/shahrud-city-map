@@ -198,3 +198,19 @@ test("mapped directional sidewalk widths use OSM width tags with safe bounds", (
     assert.match(section, /\["min", 8, \["max", 0\.8/);
   }
 });
+
+test("sidewalks and curbs use rounded joins and caps for cleaner intersection connections", () => {
+  const ids = [
+    "pilot-estimated-sidewalk-", "pilot-estimated-curb-", "pilot-sidewalks", "pilot-curb-edges",
+    "pilot-sidewalk-", "pilot-curb-", "city-estimated-sidewalk-", "city-estimated-curb-",
+    "city-sidewalks", "city-curb-edges", "city-sidewalk-", "city-curb-"
+  ];
+  for (const id of ids) {
+    const start = app.indexOf('id: "' + id);
+    assert.ok(start >= 0, id + " layer must exist");
+    const next = app.indexOf("mapInstance.addLayer({", start + 1);
+    const block = app.slice(start, next < 0 ? app.length : next);
+    assert.match(block, /"line-cap": "round"/, id + " must have rounded caps");
+    assert.match(block, /"line-join": "round"/, id + " must have rounded joins");
+  }
+});
