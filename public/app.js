@@ -402,8 +402,7 @@ function addCityLayers(mapInstance) {
   // A playful boulevard treatment: broad planted median ribbons on major multi-lane
   // corridors. These are intentionally schematic visual accents, not surveyed medians.
   const boulevardRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]],
-    [">=", ["to-number", ["get", "lanes"], 4]]
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]]
   ];
   mapInstance.addLayer({
     id: "city-boulevard-median-shadow", type: "line", source, "source-layer": "roads",
@@ -458,7 +457,7 @@ function addCityLayers(mapInstance) {
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]],
     ["!", ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.8, 16, 1.25, 19, 1.7];
@@ -627,15 +626,14 @@ function addCityLayers(mapInstance) {
   // Estimate only the side with missing sidewalk evidence. Preserve explicit
   // side-specific "no" values and global declarations such as sidewalk=no/both.
   const estimatedSidewalkRoad = (side) => ["all", line,
-    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary"]]],
     ["!", ["has", "sidewalk:" + side]],
     ["!", ["has", "sidewalk:both"]],
     ["!", ["in", ["get", "sidewalk"], ["literal", ["both", "yes", "no", "separate"]]]],
     ["!=", ["get", "sidewalk"], side]
   ];
   const estimatedSidewalkM = ["match", ["get", "highway"],
-    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
-    "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
+    "trunk", 4, "primary", 3.5, "secondary", 3, "tertiary", 2.5, 2.5
   ];
   const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
