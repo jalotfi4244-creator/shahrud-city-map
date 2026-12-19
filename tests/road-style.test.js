@@ -143,3 +143,11 @@ test("two-sided sidewalk bands leave the carriageway visible and place curbs at 
     assert.match(paint, /"line-gap-width": \["\+", roadPx, \["\*", 3\.2, metresToPixels\]\]/, "curb strokes must sit at the outside edge of the sidewalk band");
   }
 });
+test("citywide road widths use realistic lane-based estimates and visible initial markings", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  assert.match(city, /\["\+", \["\*", \["to-number", \["get", "lanes"\]\], 3\.3\], 1\.4\]/);
+  assert.match(city, /"residential", 6\.5/);
+  assert.match(city, /id: "city-synthetic-centerline"[\s\S]*?minzoom: 13/);
+  assert.match(city, /id: "city-synthetic-lane-divider-" \+ side[\s\S]*?minzoom: 14/);
+  assert.match(app, /zoom: isCityMap \? 14 : 15\.8/);
+});
