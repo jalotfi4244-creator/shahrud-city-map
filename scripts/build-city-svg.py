@@ -36,6 +36,13 @@ def width_m(p):
         n=float(p.get("lanes",0))
         if 0 < n <= 12: return max(3.5,n*3.25)
     except: pass
+    # OSM often maps the two directions of a divided boulevard as separate
+    # one-way ways. Their fallback width must be per carriageway, not the
+    # full two-way road width, otherwise the planted median disappears.
+    if p.get("oneway") in ("yes","1","true"):
+        return {"motorway":10.5,"trunk":9.5,"primary":8.5,"secondary":7.5,
+          "tertiary":6.5,"unclassified":6.0,"residential":5.5,
+          "living_street":4.8,"service":4.2}.get(p.get("highway"),5.5)
     return {"motorway":22,"trunk":18,"primary":15,"secondary":12,
       "tertiary":9,"unclassified":7.5,"residential":6.5,
       "living_street":5.5,"service":4.5,"track":3.5,
@@ -85,7 +92,7 @@ def main():
                     wide_road_polys.append(surf)
                     furnishing_lines.append((ln,width))
                     if hw in {"trunk","primary","secondary"}:
-                        arterial_candidates.append((ln,width,hw))
+                        arterial_candidates.append((ln,width,hw,p.get('name'),p.get('oneway') in ('yes','1','true')))
                     if hw in {"trunk","primary","secondary"}:
                         marking_lines.append((ln,width))
                 if p.get("bridge") not in (None,"no","false","0"): bridge_polys.append(surf)
@@ -97,11 +104,11 @@ def main():
     # A single broad road centerline is never treated as a median.
     paired_midlines=[]
     used_pairs=set()
-    for i,(a,wa,ha) in enumerate(arterial_candidates):
-        if a.length < 180: continue
+    for i,(a,wa,ha,name_a,oneway_a) in enumerate(arterial_candidates):
+        if i in used_pairs or not oneway_a or not name_a or a.length < 180: continue
         for j in range(i+1,len(arterial_candidates)):
-            b,wb,hb=arterial_candidates[j]
-            if j in used_pairs or b.length < 180: continue
+            b,wb,hb,name_b,oneway_b=arterial_candidates[j]
+            if j in used_pairs or not oneway_b or name_b != name_a or b.length < 180: continue
             ratio=min(a.length,b.length)/max(a.length,b.length)
             if ratio < 0.62: continue
             # Align line direction before sampling corresponding positions.
@@ -125,7 +132,8 @@ def main():
             half_gap=max(1.0,(gap-(wa+wb)/2)/2)
             if half_gap < 1.2: continue
             paired_midlines.append((mid,half_gap))
-            used_pairs.add(j)
+            used_pairs.update((i,j))
+            break
     asphalt=unary_union(road_polys).buffer(0)
     # Keep ordinary alleys free of added sidewalk/curb furniture; build these
     # treatments only around qualifying wide arterial surfaces.
@@ -172,10 +180,6 @@ def main():
             d='M'+' L'.join(f'{x:.1f},{y:.1f}' for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#f2ead5" stroke-width="3.0" opacity="0.95"/>')
     # Decorative raised boulevard medians: restrained green islands with bright curb lips.
-    median_shapes=[]
-    for ml,half_gap in median_lines:
-        clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
-        median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
     median_lines=paired_midlines
     median_shapes=[]
     for ml,half_gap in median_lines:
