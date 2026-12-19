@@ -903,6 +903,155 @@ function addEditableTileGrid(mapInstance) {
   refresh();
 }
 
+
+function addFootprintPreview(mapInstance) {
+  mapInstance.addSource("building-footprint-preview", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] }
+  });
+  mapInstance.addLayer({
+    id: "building-footprint-preview-fill",
+    type: "fill",
+    source: "building-footprint-preview",
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: { "fill-color": "#d9a441", "fill-opacity": 0.28 }
+  });
+  mapInstance.addLayer({
+    id: "building-footprint-preview-line",
+    type: "line",
+    source: "building-footprint-preview",
+    filter: ["in", ["geometry-type"], ["literal", ["Polygon", "LineString"]]],
+    paint: {
+      "line-color": "#9b6b20",
+      "line-width": 2.5,
+      "line-dasharray": [2, 1]
+    }
+  });
+  mapInstance.addLayer({
+    id: "building-footprint-preview-points",
+    type: "circle",
+    source: "building-footprint-preview",
+    filter: ["==", ["geometry-type"], "Point"],
+    paint: {
+      "circle-radius": 5,
+      "circle-color": "#f0c46b",
+      "circle-stroke-color": "#76501a",
+      "circle-stroke-width": 1.5
+    }
+  });
+
+  const startButton = document.querySelector("#footprint-start-button");
+  const finishButton = document.querySelector("#footprint-finish-button");
+  const clearButton = document.querySelector("#footprint-clear-button");
+  let drawing = false;
+  let coordinates = [];
+  let completedFeature = null;
+
+  const source = () => mapInstance.getSource("building-footprint-preview");
+  const render = () => {
+    const features = [];
+    if (completedFeature) {
+      features.push(completedFeature);
+    } else if (coordinates.length >= 2) {
+      if (coordinates.length >= 3) {
+        features.push({
+          type: "Feature",
+          properties: { preview: true },
+          geometry: { type: "Polygon", coordinates: [[...coordinates, coordinates[0]]] }
+        });
+      } else {
+        features.push({
+          type: "Feature",
+          properties: { preview: true },
+          geometry: { type: "LineString", coordinates }
+        });
+      }
+    }
+    for (const coordinate of coordinates) {
+      features.push({
+        type: "Feature",
+        properties: { vertex: true },
+        geometry: { type: "Point", coordinates: coordinate }
+      });
+    }
+    source().setData({ type: "FeatureCollection", features });
+  };
+  const approximateArea = (ring) => {
+    const latitude = ring.reduce((sum, point) => sum + point[1], 0) / ring.length;
+    const metresPerDegreeLon = 111320 * Math.cos(latitude * Math.PI / 180);
+    const originLon = ring[0][0];
+    const originLat = ring[0][1];
+    const points = ring.map(([lon, lat]) => ({
+      x: (lon - originLon) * metresPerDegreeLon,
+      y: (lat - originLat) * 111320
+    }));
+    let twiceArea = 0;
+    for (let i = 0; i < points.length; i++) {
+      const next = points[(i + 1) % points.length];
+      twiceArea += points[i].x * next.y - next.x * points[i].y;
+    }
+    return Math.abs(twiceArea) / 2;
+  };
+  const finish = () => {
+    if (coordinates.length < 3) {
+      showNotice("نقاط کافی نیست", "برای ساخت محدودهٔ ساختمان حداقل سه نقطه روی نقشه ثبت کن.");
+      return;
+    }
+    completedFeature = {
+      type: "Feature",
+      properties: { preview: true, persistent: false },
+      geometry: { type: "Polygon", coordinates: [[...coordinates, coordinates[0]]] }
+    };
+    drawing = false;
+    mapInstance.doubleClickZoom.enable();
+    startButton.textContent = "ترسیم دوباره";
+    finishButton.disabled = true;
+    render();
+    const area = approximateArea(coordinates);
+    showNotice("پیش‌نمایش محدودهٔ ساختمان آماده است",
+      "مساحت تقریبی: " + area.toFixed(1) + " مترمربع. این فقط پیش‌نمایش محلی است و در پایگاه داده ذخیره نشده؛ اندازه‌گیری شبکه‌ای و ثبت نهایی بعد از آماده‌شدن ابزار ادمین انجام می‌شود.");
+  };
+
+  startButton.addEventListener("click", () => {
+    if (drawing) {
+      drawing = false;
+      mapInstance.doubleClickZoom.enable();
+      startButton.textContent = "ادامهٔ ترسیم";
+      showNotice("ترسیم متوقف شد", "برای ادامه، دوباره دکمهٔ ترسیم را بزن یا محدودهٔ فعلی را پاک کن.");
+      return;
+    }
+    if (completedFeature) {
+      coordinates = [];
+      completedFeature = null;
+      render();
+    }
+    drawing = true;
+    mapInstance.doubleClickZoom.disable();
+    startButton.textContent = "توقف ترسیم";
+    finishButton.disabled = false;
+    showNotice("ترسیم محدوده فعال شد", "روی گوشه‌های محدودهٔ ساختمان ضربه بزن؛ حداقل سه نقطه لازم است. سپس «پایان محدوده» را انتخاب کن.");
+  });
+  finishButton.addEventListener("click", finish);
+  clearButton.addEventListener("click", () => {
+    drawing = false;
+    coordinates = [];
+    completedFeature = null;
+    mapInstance.doubleClickZoom.enable();
+    startButton.textContent = "شروع ترسیم";
+    finishButton.disabled = true;
+    render();
+    showNotice("محدوده پاک شد", "هیچ اطلاعاتی ذخیره نشده بود؛ پیش‌نمایش محلی پاک شد.");
+  });
+
+  mapInstance.on("click", (event) => {
+    if (!drawing) return;
+    coordinates.push([event.lngLat.lng, event.lngLat.lat]);
+    render();
+    showNotice("نقطهٔ " + coordinates.length + " ثبت شد",
+      "گوشه‌های بعدی محدوده را روی نقشه انتخاب کن. پس از حداقل سه نقطه می‌توانی محدوده را نهایی کنی.");
+  });
+}
+
 async function initMap() {
   let config = {};
   try {
@@ -953,6 +1102,7 @@ async function initMap() {
         if (isCityMap) {
           addCityLayers(map);
           addEditableTileGrid(map);
+          addFootprintPreview(map);
           loadCustomBuildingSprites(map);
           addAerialTracedSurfaces(map);
           addAerialReference(map);
