@@ -308,3 +308,12 @@ Rasa upload preparation helper:
     python scripts/export-rasa-shapefile.py
 
 The script reads the canonical GeoJSON and writes `data/queries/shahrud-rasa-search-envelope-shapefile.zip` containing a single polygon shapefile and WGS84 .prj. It uses only Python's standard library. The output is a preparation artifact only; it has not been uploaded to Rasa, and the portal's exact ZIP acceptance convention must still be confirmed in the live UI. The generated archive is intentionally not committed as a binary artifact; regenerate it locally when needed.
+
+
+## NCC urban mapping program — official journal follow-up — 2026-12-19
+
+The NCC's own winter 1403 issue 122 describes a national urban-mapping initiative tied to the 1405 population/housing register census. It says the first phase concerned urban maps required for the 1405 census, that NCC and the Statistical Center of Iran signed an MoU in Mehr 1401, and that some cities were already being mapped using UAV imagery by qualified private-sector consultants under NCC technical supervision. The article says the process was intended to continue through 1405 for remaining cities. This is an official NCC publication, but the cited passage does not name Shahrud or establish that Shahrud is among the covered cities. Source: https://ncc.gov.ir/uploads/1/2025/Jul/07/نشریه%20شماره%20122.pdf (winter 1403, issue 122, printed page 6 / PDF page 7).
+
+New targeted inquiry: ask NCC whether Shahrud is included in the 1405 urban-mapping program or its contractor deliverables; if yes, request the AOI boundary, imagery acquisition date, orthophoto availability, GSD, horizontal accuracy, coordinate reference system, and written permission for derivative road-feature digitization and commercial publication. Also ask the Statistical Center of Iran or Semnan provincial planning/management organization whether Shahrud urban-map procurement has a published scope or deliverable. This is a new official lead, not evidence that Shahrud imagery already exists.
+
+The issue's separate passage about cadastral-zone orthophoto work does not state 20 cm GSD; do not infer a 20 cm resolution from it. No imagery has been obtained or licensed, and no production road geometry has been changed.
