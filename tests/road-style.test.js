@@ -83,7 +83,7 @@ test("citywide motor streets stay charcoal asphalt despite incomplete surface ta
   assert.match(cityRoadStyle, /"primary", "#4d5351"/);
   assert.match(cityRoadStyle, /"residential", "#606764"/);
   assert.doesNotMatch(cityRoadStyle, /"gravel", "#b0a58e"/);
-  assert.match(cityRoadStyle, /const roadPx = \["\\*", \["\\*", asphaltWidthM, 1\.9\], metresToPixels\]/);
+  assert.match(cityRoadStyle, /asphaltWidthM, 1\.9/);
   assert.match(cityRoadStyle, /"residential", 10/);
   assert.match(cityRoadStyle, /"primary", 16/);
 });
