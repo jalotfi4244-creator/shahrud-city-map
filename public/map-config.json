@@ -106,7 +106,7 @@
     "productionUrl": ""
   },
   "publishedRoadOnly": {
-    "status": "committed-awaiting-worker-deploy",
+    "status": "published-worker-asset",
     "sourceRunId": 50461900680,
     "assetPath": "/data/shahrud-city-roads.pmtiles",
     "layers": [
