@@ -115,7 +115,18 @@ jobs:
             echo "City map asset is already current."
           else
             git commit -m "data: publish citywide Shahrud map with buildings"
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not publish after three fast-forward attempts."
+                exit 1
+              fi
+              echo "Remote main advanced during publish; retrying rebase and push."
+            done
           fi
 
       - name: Deploy Worker to Cloudflare
