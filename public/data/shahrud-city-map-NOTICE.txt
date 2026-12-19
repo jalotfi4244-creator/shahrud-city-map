@@ -1,0 +1,1 @@
+Derived from OpenStreetMap data. © OpenStreetMap contributors.\nThis is an experimental city extraction, not a cadastral or legal boundary dataset. Store locations are not sourced from OSM; administrators create, locate and approve stores.\nThis artifact is for QA only and is not deployed to production hosting.\n
