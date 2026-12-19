@@ -354,7 +354,8 @@ function makeCar(index){
       addBox(L*.42,.10,W*.96,trim,-L*.27,2.55,0);
     }
   }else if(kind==="minibus"||kind==="bus"){
-    const cabin=new THREE.Mesh(makeProfileGeometry(cabinProfile,W*.96,.025),glass);car.add(cabin);
+    const cabin=new THREE.Mesh(makeProfileGeometry(cabinProfile,W*.96,.025),paint);car.add(cabin);
+    addBox(.045,H*.34,W*.72,glass,L/2-.055,H*.68,0);
     const count=kind==="bus"?7:4;
     for(let i=0;i<count;i++){
       const x=-L*.31+i*(L*.62/Math.max(1,count-1));
@@ -379,7 +380,7 @@ function makeCar(index){
     for(const side of [-1,1])addSidePanel(windowProfile,side);
     addBox(.035,.5,W*.72,glass,L*.29,1.48,0);
   }
-  const axlePositions=kind==="bus"?[-WB*.42,WB*.40,WB*.47]:kind==="truck"?[-WB*.40,WB*.38]:[-WB*.39,WB*.39];
+  const axlePositions=kind==="bus"?[-WB*.47,-WB*.40,WB*.42]:kind==="truck"?[-WB*.40,WB*.38]:[-WB*.39,WB*.39];
   for(const x of axlePositions)for(const z of [-1,1]){
     const radius=kind==="bus"?.48:kind==="truck"?.43:kind==="minibus"?.39:.34;
     const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.24,12),rubber);
@@ -401,6 +402,7 @@ function makeCar(index){
   }
   trafficGroup.add(car);
   const distance=edge.length*((index*.61803398875)%1);
+  car.name=type.name;car.userData.vehicleType=type.id;
   return {mesh:car,edge,direction,distance,speed:(kind==="bus"||kind==="truck"||kind==="minibus"?4.2:5.5)+(index%5)*.8,waiting:0,index,type};
 }
 function setDensity(value){
