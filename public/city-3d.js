@@ -43,7 +43,20 @@ const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), cars=[], signals=new Map();
 const treePositions=[], mappedSignalPoints=[];
 let elapsed=0, paused=false, desiredCars=0, allRoads=[];
-const carColors=["#d9a64e","#e8e4d8","#b94e42","#436e83","#303a39","#c7c4b8","#a67c52"];
+const vehiclePalette=["#ece9df","#d7d9d5","#aeb6b7","#9c292b","#254b70","#c5b18a","#f2f0e8","#343a3b"];
+const vehicleTypes=[
+  {id:"pride",name:"پراید",kind:"hatch",length:3.72,width:1.60,height:1.34,wheelbase:2.34,weight:18},
+  {id:"samand",name:"سمند",kind:"sedan",length:4.51,width:1.72,height:1.46,wheelbase:2.67,weight:12},
+  {id:"peugeot206",name:"پژو ۲۰۶",kind:"hatch",length:3.83,width:1.65,height:1.43,wheelbase:2.44,weight:14},
+  {id:"peugeot405",name:"پژو ۴۰۵",kind:"sedan",length:4.40,width:1.70,height:1.43,wheelbase:2.67,weight:11},
+  {id:"quick",name:"کوییک",kind:"hatch",length:4.00,width:1.68,height:1.50,wheelbase:2.41,weight:11},
+  {id:"saina",name:"ساینا",kind:"sedan",length:4.21,width:1.66,height:1.48,wheelbase:2.41,weight:10},
+  {id:"nissan",name:"نیسان بار",kind:"pickup",length:4.70,width:1.72,height:2.05,wheelbase:2.80,weight:8},
+  {id:"minibus",name:"مینی‌بوس",kind:"minibus",length:6.35,width:2.05,height:2.75,wheelbase:3.65,weight:6},
+  {id:"bus",name:"اتوبوس",kind:"bus",length:10.50,width:2.48,height:3.25,wheelbase:5.60,weight:5},
+  {id:"khavar",name:"خاور",kind:"truck",length:7.25,width:2.28,height:3.05,wheelbase:4.25,weight:5}
+];
+const vehiclePool=vehicleTypes.flatMap((type)=>Array(type.weight).fill(type));
 const fmt = n => new Intl.NumberFormat("fa-IR").format(n);
 function worldPoint(lon,lat){return {x:(lon-CENTER.lon)*111320*Math.cos(CENTER.lat*Math.PI/180),z:-(lat-CENTER.lat)*110540};}
 function tileX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
@@ -193,29 +206,130 @@ function buildSignals(){
   }
 }
 function isGreen(key){const signal=signals.get(key);if(!signal)return true;return ((elapsed+signal.phase)%8)>4;}
+function makeProfileGeometry(points,depth,bevel=0){
+  const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+  shape.closePath();
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel>0,bevelSegments:1,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:2});
+  geometry.translate(0,0,-depth/2);
+  return geometry;
+}
 function makeCar(index){
   const edge=allRoads[(index*7+Math.floor(index/3))%allRoads.length];
   const direction=index%2?1:-1;
+  const type=vehiclePool[(index*17+Math.floor(index/7)*11)%vehiclePool.length];
+  const {length:L,width:W,height:H,wheelbase:WB,kind}=type;
   const car=new THREE.Group();
-  const color=carColors[index%carColors.length];
-  const paint=new THREE.MeshStandardMaterial({color,roughness:.43,metalness:.18});
-  const dark=new THREE.MeshStandardMaterial({color:"#27302e",roughness:.8});
-  const glass=new THREE.MeshStandardMaterial({color:"#8ca6a5",roughness:.22,metalness:.12});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(4.5,1.05,1.95),paint);body.position.y=.95;car.add(body);
-  const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.35,.9,1.55),glass);cabin.position.set(-.25,1.82,0);car.add(cabin);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,1.5),paint);roof.position.set(-.25,2.3,0);car.add(roof);
-  for(const x of [-1.4,1.4])for(const z of [-1.02,1.02]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,10),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.55,z);car.add(wheel);}
-  const head=new THREE.Mesh(new THREE.BoxGeometry(.13,.2,.48),new THREE.MeshBasicMaterial({color:"#fff0be"}));head.position.set(2.23,1,.52);car.add(head);
-  const tail=new THREE.Mesh(new THREE.BoxGeometry(.13,.2,.48),new THREE.MeshBasicMaterial({color:"#e15c4d"}));tail.position.set(2.23,1,-.52);car.add(tail);
+  const color=vehiclePalette[(index*5+Math.floor(index/3))%vehiclePalette.length];
+  const paint=new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.12});
+  const dark=new THREE.MeshStandardMaterial({color:"#202625",roughness:.9});
+  const rubber=new THREE.MeshStandardMaterial({color:"#171a19",roughness:1});
+  const glass=new THREE.MeshStandardMaterial({color:"#526c72",roughness:.2,metalness:.18});
+  const trim=new THREE.MeshStandardMaterial({color:"#9da5a2",roughness:.45,metalness:.55});
+  const lampFront=new THREE.MeshStandardMaterial({color:"#fff0c4",emissive:"#66522c",emissiveIntensity:.3});
+  const lampRear=new THREE.MeshStandardMaterial({color:"#b52e28",emissive:"#5c100d",emissiveIntensity:.25});
+  const addBox=(w,h,d,mat,x,y,z,bevel=0)=>{
+    const g=bevel?new THREE.BoxGeometry(w,h,d):new THREE.BoxGeometry(w,h,d);
+    const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);car.add(m);return m;
+  };
+  const addSidePanel=(points,side,mat=glass,depth=.025)=>{
+    const mesh=new THREE.Mesh(makeProfileGeometry(points,depth,0),mat);
+    mesh.position.z=side*(W/2+.018);car.add(mesh);
+  };
+  let bodyProfile,cabinProfile,windowProfile;
+  const floor=.42;
+  if(kind==="hatch"){
+    bodyProfile=[[-L/2,floor],[-L/2,.94],[-L*.34,1.05],[-L*.19,1.62],[L*.12,1.66],[L*.34,1.08],[L/2,.96],[L/2,floor]];
+    cabinProfile=[[-L*.34,1.02],[-L*.20,1.57],[L*.11,1.60],[L*.34,1.04]];
+    windowProfile=[[-L*.29,1.13],[-L*.18,1.49],[-L*.02,1.49],[-L*.02,1.13]];
+  }else if(kind==="sedan"){
+    bodyProfile=[[-L/2,floor],[-L/2,.94],[-L*.28,1.03],[-L*.16,1.58],[L*.12,1.58],[L*.31,1.02],[L/2,.94],[L/2,floor]];
+    cabinProfile=[[-L*.28,1.01],[-L*.16,1.53],[L*.10,1.53],[L*.31,1.01]];
+    windowProfile=[[-L*.22,1.12],[-L*.12,1.45],[-L*.015,1.45],[-L*.015,1.12]];
+  }else if(kind==="pickup"){
+    bodyProfile=[[-L/2,floor],[-L/2,.9],[-L*.12,.9],[-L*.12,1.05],[L*.13,1.05],[L*.13,.92],[L/2,.92],[L/2,floor]];
+    cabinProfile=[[L*.02,.98],[L*.08,1.83],[L*.34,1.83],[L*.43,1.02]];
+    windowProfile=[[L*.12,1.14],[L*.16,1.68],[L*.29,1.68],[L*.36,1.14]];
+  }else if(kind==="minibus"){
+    bodyProfile=[[-L/2,floor],[-L/2,H*.86],[-L*.38,H],[L*.36,H],[L/2,H*.88],[L/2,floor]];
+    cabinProfile=[[-L*.38,H*.86],[-L*.34,H*.94],[L*.35,H*.94],[L*.43,H*.84]];
+    windowProfile=[[-L*.30,H*.68],[-L*.30,H*.84],[-L*.14,H*.84],[-L*.14,H*.68]];
+  }else if(kind==="bus"){
+    bodyProfile=[[-L/2,floor],[-L/2,H*.94],[-L*.46,H],[L*.45,H],[L/2,H*.93],[L/2,floor]];
+    cabinProfile=[[-L*.46,H*.88],[-L*.42,H*.96],[L*.43,H*.96],[L*.47,H*.88]];
+    windowProfile=[[-L*.40,H*.58],[-L*.40,H*.84],[-L*.28,H*.84],[-L*.28,H*.58]];
+  }else{
+    bodyProfile=[[-L/2,floor],[-L/2,.94],[-L*.12,.94],[-L*.12,1.05],[L*.12,1.05],[L*.12,.92],[L/2,.92],[L/2,floor]];
+    cabinProfile=[[L*.04,.98],[L*.10,2.05],[L*.34,2.05],[L*.44,1.02]];
+    windowProfile=[[L*.15,1.18],[L*.18,1.87],[L*.30,1.87],[L*.37,1.18]];
+  }
+  const body=new THREE.Mesh(makeProfileGeometry(bodyProfile,W,.045),paint);car.add(body);
+  if(kind==="pickup"||kind==="truck"){
+    const cab=new THREE.Mesh(makeProfileGeometry(cabinProfile,W*.94,.035),paint);car.add(cab);
+    if(kind==="pickup"){
+      addBox(L*.34,.12,W*.90,dark,-L*.30,.99,0);
+      addBox(.09,.42,W*.90,paint,-L*.13,1.18,0);
+      addBox(L*.28,.12,.10,paint,-L*.30,1.18,W*.46);
+      addBox(L*.28,.12,.10,paint,-L*.30,1.18,-W*.46);
+    }else{
+      addBox(L*.42,H*.48,W*.94,new THREE.MeshStandardMaterial({color:index%3===0?"#d8d5ca":"#b9c0bd",roughness:.78}),-L*.27,1.72,0);
+      addBox(L*.42,.10,W*.96,trim,-L*.27,2.55,0);
+    }
+  }else if(kind==="minibus"||kind==="bus"){
+    const cabin=new THREE.Mesh(makeProfileGeometry(cabinProfile,W*.96,.025),glass);car.add(cabin);
+    const count=kind==="bus"?7:4;
+    for(let i=0;i<count;i++){
+      const x=-L*.31+i*(L*.62/Math.max(1,count-1));
+      for(const side of [-1,1]){
+        const win=addBox(kind==="bus"?1.05:1.0,H*.25,.035,glass,x,H*.68,side*(W/2+.025));
+        win.rotation.y=0;
+      }
+    }
+    addBox(L*.84,.08,W*.88,dark,0,.52,0);
+  }else{
+    const cabin=new THREE.Mesh(makeProfileGeometry(cabinProfile,W*.91,.025),glass);car.add(cabin);
+    for(const side of [-1,1]){
+      addSidePanel(windowProfile,side);
+      const rearWindow=windowProfile.map(([x,y])=>[x+L*.19,y-.015]);
+      addSidePanel(rearWindow,side);
+    }
+    const windshield=addBox(.035,.48,W*.70,glass,L*.25,1.35,0);
+    windshield.rotation.z=-.12;
+    addBox(.035,.40,W*.68,glass,-L*.30,1.32,0);
+  }
+  if(kind==="pickup"||kind==="truck"){
+    for(const side of [-1,1])addSidePanel(windowProfile,side);
+    addBox(.035,.5,W*.72,glass,L*.29,1.48,0);
+  }
+  const axlePositions=kind==="bus"?[-WB*.42,WB*.40,WB*.47]:kind==="truck"?[-WB*.40,WB*.38]:[-WB*.39,WB*.39];
+  for(const x of axlePositions)for(const z of [-1,1]){
+    const radius=kind==="bus"?.48:kind==="truck"?.43:kind==="minibus"?.39:.34;
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.24,12),rubber);
+    wheel.rotation.x=Math.PI/2;wheel.position.set(x,radius,z*(W/2+.015));car.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(radius*.43,radius*.43,.255,10),trim);
+    hub.rotation.x=Math.PI/2;hub.position.set(x,radius,z*(W/2+.02));car.add(hub);
+  }
+  for(const side of [-1,1]){
+    addBox(.10,.19,.28,lampFront,L/2-.06,.82,side*(W*.34));
+    addBox(.10,.22,.24,lampRear,-L/2+.06,.78,side*(W*.34));
+    addBox(.22,.07,.07,trim,L*.20,1.10,side*(W/2+.06));
+  }
+  if(kind==="bus"||kind==="minibus"){
+    for(let i=0;i<4;i++)addBox(.04,.18,.04,lampRear,-L*.36+i*L*.23,.76,-W/2-.04);
+    addBox(.06,.42,W*.18,dark,L/2-.02,1.3,0);
+  }else{
+    addBox(.08,.18,.10,dark,L*.28,1.15,W/2+.04);
+    addBox(.08,.18,.10,dark,L*.28,1.15,-W/2-.04);
+  }
   trafficGroup.add(car);
   const distance=edge.length*((index*.61803398875)%1);
-  return {mesh:car,edge,direction,distance,speed:5.5+(index%5)*1.25,waiting:0,index};
+  return {mesh:car,edge,direction,distance,speed:(kind==="bus"||kind==="truck"||kind==="minibus"?4.2:5.5)+(index%5)*.8,waiting:0,index,type};
 }
 function setDensity(value){
   desiredCars=Math.round(Number(value)/100*72);
   while(cars.length<desiredCars)cars.push(makeCar(cars.length));
   while(cars.length>desiredCars){const car=cars.pop();trafficGroup.remove(car.mesh);car.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
-  $("#vehicle-count").textContent=fmt(cars.length)+" خودرو";
+  $("#vehicle-count").textContent=fmt(cars.length)+" خودروی ایرانی";
   $("#density-value").textContent=fmt(Number(value))+"٪";
 }
 function sampleEdge(edge,distance,direction){
