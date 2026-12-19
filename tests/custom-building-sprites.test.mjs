@@ -3,24 +3,31 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
+const worker = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 const placements = JSON.parse(await readFile(new URL("../public/data/custom-buildings.geojson", import.meta.url), "utf8"));
 const sprites = JSON.parse(await readFile(new URL("../public/data/building-sprites.json", import.meta.url), "utf8"));
 
-test("custom 2.5D building placements are an independent GeoJSON layer", () => {
+test("custom 2.5D building placements use a live GeoJSON source populated by the approved-buildings API", () => {
   assert.equal(placements.type, "FeatureCollection");
   assert.deepEqual(placements.features, []);
-  assert.match(app, /addSource\("custom-building-sprites"[\s\S]*?custom-buildings\.geojson/);
-  assert.match(app, /id: "city-custom-building-sprites"/);
-  assert.match(app, /"icon-image": \["get", "sprite"\]/);
-  assert.match(app, /"icon-anchor": "bottom"/);
-});
-
-test("transparent PNG assets are loaded from the controlled building asset directory", () => {
   assert.equal(sprites.version, 1);
   assert.deepEqual(sprites.assets, []);
+  assert.match(app, /addSource\("custom-building-sprites"[\s\S]*?data: \{ type: "FeatureCollection", features: \[\] \}/);
+  assert.match(app, /fetch\("\/api\/buildings"/);
+  assert.match(app, /source\.setData\(collection\)/);
+  assert.match(app, /id: "city-custom-building-sprites"/);
+  assert.match(app, /"icon-image": \["get", "sprite"\]/);
+  assert.match(app, /"icon-anchor": \["match", \["get", "sprite_anchor"\]/);
+});
+
+test("approved transparent PNG assets are loaded from the controlled building asset directory", () => {
+  assert.match(worker, /FROM public_approved_custom_buildings/);
+  assert.match(worker, /asset_path/);
   assert.match(app, /startsWith\("\/assets\/buildings\/"\)/);
   assert.match(app, /endsWith\("\.png"\)/);
-  assert.match(app, /mapInstance\.addImage\(asset\.id, image\)/);
+  assert.match(app, /mapInstance\.addImage\(id, image\)/);
+  assert.match(app, /properties\.sprite/);
+  assert.match(app, /properties\.asset_url/);
 });
 
 test("custom PNG building layer is drawn after the fixed street layers", () => {
