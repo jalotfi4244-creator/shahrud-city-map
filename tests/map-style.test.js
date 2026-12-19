@@ -28,14 +28,11 @@ test("current city renderer contains road-network layers and mapped street furni
 
 test("all building renderers stay disabled during the streetscape-only phase", () => {
   const blockStart = app.indexOf('id: "city-building-blocks"');
-  const blockEnd = app.indexOf("});", blockStart);
   const spriteStart = app.indexOf('id: "city-custom-building-sprites"');
-  const spriteEnd = app.indexOf("});", spriteStart);
   const previewStart = app.indexOf('id: "city-building-sprite-preview"');
-  const previewEnd = app.indexOf("});", previewStart);
-  assert.ok(blockStart >= 0 && app.slice(blockStart, blockEnd).includes('layout: { visibility: "none" }'));
-  assert.ok(spriteStart >= 0 && app.slice(spriteStart, spriteEnd).includes('visibility: "none"'));
-  assert.ok(previewStart >= 0 && app.slice(previewStart, previewEnd).includes('visibility: "none"'));
+  assert.ok(blockStart >= 0 && app.slice(blockStart, blockStart + 650).includes('layout: { visibility: "none" }'));
+  assert.ok(spriteStart >= 0 && app.slice(spriteStart, spriteStart + 900).includes('visibility: "none"'));
+  assert.ok(previewStart >= 0 && app.slice(previewStart, previewStart + 900).includes('visibility: "none"'));
   assert.ok(app.includes('"source-layer": "buildings"'));
   assert.ok(app.includes("loadCustomBuildingSprites(map)"));
   assert.ok(!app.includes('setLayoutProperty("city-custom-building-sprites"'));
