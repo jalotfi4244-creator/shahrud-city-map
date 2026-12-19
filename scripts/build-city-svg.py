@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 from shapely.geometry import shape, Polygon, MultiPolygon, LineString, MultiLineString, GeometryCollection, box
 from shapely.ops import transform, unary_union
+from shapely.affinity import translate as shift
 from pyproj import Transformer
 
 SRC = Path(sys.argv[1] if len(sys.argv)>1 else "input")
@@ -215,10 +216,12 @@ def main():
             pts=[project(x,y) for x,y in seg.simplify(2.5,preserve_topology=True).coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#d1edf0" stroke-width="2.0" stroke-dasharray="18 15" opacity="0.62"/>')
-    # Raised asphalt mass: a soft dark offset beneath every paved street gives
-    # the network a shallow 2.5D edge without changing any road geometry.
-    asphalt_shadow=asphalt.buffer(3.2,join_style=1).difference(asphalt).intersection(boundary)
-    add(asphalt_shadow,"#343e40","none",0,0.42)
+    # Raised asphalt mass: a directional lower-right extrusion makes the
+    # pavement read as a solid surface, while leaving every road centerline intact.
+    asphalt_drop=shift(asphalt,xoff=7.0,yoff=-7.0).difference(asphalt).intersection(boundary)
+    asphalt_shadow=asphalt.buffer(2.2,join_style=1).difference(asphalt).intersection(boundary)
+    add(asphalt_drop,"#303a3c","none",0,0.72)
+    add(asphalt_shadow,"#343e40","none",0,0.38)
     add(asphalt,"#596365")
     # Broad arterials receive a restrained upper-surface highlight so they read
     # wider and more substantial than residential streets at overview scale.
@@ -229,9 +232,11 @@ def main():
             pts=[project(x,y) for x,y in seg.coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#9aa3a0" stroke-width="2.2" opacity="0.34"/>')
-    # Soft cast shadow, raised curb lip and warm concrete sidewalk, layered above asphalt.
+    # Raised sidewalk edge: a compact offset face below the pale walking surface.
+    sidewalk_drop=shift(sidewalk,xoff=4.0,yoff=-4.0).difference(sidewalk).intersection(boundary)
     sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
-    add(sidewalk_shadow,"#8d887c","none",0,0.28)
+    add(sidewalk_drop,"#8b8578","none",0,0.62)
+    add(sidewalk_shadow,"#8d887c","none",0,0.24)
     add(sidewalk,"#d4cdbb","#9d9687",2.0)
     add(curb,"#e7dfca","#6f6a60",3.2)
     # Crisp curb edge on both sides of the broad-road sidewalk band.
