@@ -135,6 +135,24 @@ jobs:
             -L green_open:ndjson/green_open.geojsonl
           test -s output/shahrud-city-multilayer.pmtiles
           stat -c 'Citywide PMTiles size: %s bytes' output/shahrud-city-multilayer.pmtiles
+
+      - name: Build road-only city PMTiles for visual review
+        run: |
+          set -euo pipefail
+          tippecanoe \
+            --output=output/shahrud-city-roads.pmtiles \
+            --force \
+            --minimum-zoom=9 \
+            --maximum-zoom=18 \
+            --drop-densest-as-needed \
+            --extend-zooms-if-still-dropping \
+            --read-parallel \
+            -L roads:ndjson/roads.geojsonl
+          test -s output/shahrud-city-roads.pmtiles
+          stat -c 'Road-only PMTiles size: %s bytes' output/shahrud-city-roads.pmtiles
+          jq -n --slurpfile roads input/shahrud-roads.geojson \
+            '{status:"qa-artifact-only", layers:["roads"], roadFeatures:($roads[0].features|length), buildings:0, amenities:0, waterways:0, green_open:0, productionEnabled:false}' \
+            > output/road-only-review.json
           printf 'Derived from OpenStreetMap data. © OpenStreetMap contributors.\\n' > output/NOTICE.txt
           printf 'This is an experimental city extraction, not a cadastral or legal boundary dataset. Store locations are not sourced from OSM; administrators create, locate and approve stores.\\n' >> output/NOTICE.txt
           printf 'This artifact is for QA only and is not deployed to production hosting.\\n' >> output/NOTICE.txt
