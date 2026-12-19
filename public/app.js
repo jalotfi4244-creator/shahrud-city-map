@@ -103,7 +103,7 @@ function addPilotStreetLayers(mapInstance) {
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   // Only larger streets receive lane paint. Residential alleys and access lanes stay clean.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]],
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
     ["!", ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.45, 16, 0.85, 19, 1.35];
@@ -444,7 +444,7 @@ function addCityLayers(mapInstance) {
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]],
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
     ["!", ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]]]
   ];
   const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.8, 16, 1.25, 19, 1.7];
@@ -478,7 +478,7 @@ function addCityLayers(mapInstance) {
   const mappedOneWayMultiLane = ["all", line,
     ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]],
     [">=", ["to-number", ["get", "lanes"], 0], 2],
-    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]]
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary"]]]
   ];
   mapInstance.addLayer({
     id: "city-oneway-lane-separators", type: "line", source, "source-layer": "roads",
