@@ -1,6 +1,10 @@
 name: Extract Shahrud city OSM data
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/city-data-extract.yml"
   workflow_run:
     workflows: ["Fetch Shahrud boundary candidates from Overpass"]
     types: [completed]
@@ -178,7 +182,7 @@ jobs:
             output/shahrud-city.geojson > output/shahrud-roads.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.building != null)]}' \
             output/shahrud-city.geojson > output/shahrud-buildings.geojson
-          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.amenity != null)]}' \
+          jq '{type:"FeatureCollection",features:[.features[] | select(.properties.amenity != null or .properties.highway == "street_lamp" or .properties.man_made == "street_lamp")]}' \
             output/shahrud-city.geojson > output/shahrud-amenities.geojson
           jq '{type:"FeatureCollection",features:[.features[] | select(.properties.waterway != null)]}' \
             output/shahrud-city.geojson > output/shahrud-waterways.geojson
