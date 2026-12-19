@@ -151,3 +151,8 @@ test("citywide road widths use realistic lane-based estimates and visible initia
   assert.match(city, /id: "city-synthetic-lane-divider-" \+ side[\s\S]*?minzoom: 14/);
   assert.match(app, /zoom: isCityMap \? 14 : 15\.8/);
 });
+test("mapped pedestrian crossings are visible from city zoom 15", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  assert.match(city, /id: "city-pedestrian-crossings"[\\s\\S]*?minzoom: 15/);
+  assert.match(city, /"line-width": \\["interpolate", \\["linear"\\], \\["zoom"\\], 15, 1\\.15, 19, 3\\.2\\]/);
+});
