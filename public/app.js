@@ -517,11 +517,11 @@ function addCityLayers(mapInstance) {
   }
 
   mapInstance.addLayer({
-    id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 16,
+    id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 15,
     filter: ["all", line, ["==", ["get", "footway"], "crossing"]],
     paint: {
       "line-color": "#f8f5e9",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 1.4, 19, 3.2],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.15, 19, 3.2],
       "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
     }
   });
