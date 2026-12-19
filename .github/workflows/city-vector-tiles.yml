@@ -145,7 +145,8 @@ jobs:
             --extend-zooms-if-still-dropping \
             --read-parallel \
             -L road_surfaces:ndjson/road_surfaces.geojsonl \
-            -L boulevard_medians:ndjson/boulevard_medians.geojsonl \\\n            -L roads:ndjson/roads.geojsonl \
+            -L boulevard_medians:ndjson/boulevard_medians.geojsonl \
+            -L roads:ndjson/roads.geojsonl \
             -L buildings:ndjson/buildings.geojsonl \
             -L amenities:ndjson/amenities.geojsonl \
             -L waterways:ndjson/waterways.geojsonl \
