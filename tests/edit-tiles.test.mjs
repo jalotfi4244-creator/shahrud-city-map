@@ -30,7 +30,7 @@ test("a building spanning two 20 m cells remains one logical footprint with two 
   assert.deepEqual(rows.map(row => row.tile_id), ["T20-E0-N0", "T20-E1-N0"]);
   assert.ok(Math.abs(rows[0].intersection_area_m2 - 10) < 1e-5);
   assert.ok(Math.abs(rows[1].intersection_area_m2 - 10) < 1e-5);
-  assert.equal(rows.reduce((sum, row) => sum + row.intersection_area_m2, 0), 20);
+  assert.ok(Math.abs(rows.reduce((sum, row) => sum + row.intersection_area_m2, 0) - 20) < 1e-5);
 });
 
 test("edge-only contact does not create an adjacent tile membership", () => {
