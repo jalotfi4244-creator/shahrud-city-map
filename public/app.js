@@ -5,7 +5,7 @@ const noticeText = notice.querySelector("p");
 let map;
 let mapEngine = "leaflet";
 let userMarker;
-let is2_5DView = false;
+let is2_5DView = true;
 const viewModeButton = document.querySelector("#view-mode-button");
 
 function showNotice(title, message) {
@@ -378,13 +378,37 @@ function addCityLayers(mapInstance) {
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
     paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
   });
+  // Subtle 2.5D relief for mapped roundabout pavement only. No guessed island geometry is added.
+  mapInstance.addLayer({
+    id: "city-roundabout-relief", type: "fill-extrusion", source, "source-layer": "roads", minzoom: 14,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: {
+      "fill-extrusion-color": "#505653",
+      "fill-extrusion-height": 0.45,
+      "fill-extrusion-base": 0,
+      "fill-extrusion-opacity": 0.96
+    }
+  });
   mapInstance.addLayer({
     id: "city-roundabout-boundaries", type: "line", source, "source-layer": "roads", minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
     paint: {
-      "line-color": "#918a7e",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 18, 1.8],
-      "line-opacity": 0.82
+      "line-color": "#b7b8ad",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.9, 18, 2.2],
+      "line-opacity": 0.96
+    }
+  });
+  // Grade-separated roads around Velayat and other mapped bridges get a small directional shadow.
+  mapInstance.addLayer({
+    id: "city-bridge-deck-shadow", type: "line", source, "source-layer": "roads", minzoom: 13,
+    filter: ["all", line, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
+    paint: {
+      "line-color": "#252b29",
+      "line-width": ["+", roadPx, ["*", 2.4, metresToPixels]],
+      "line-translate": [0, 3],
+      "line-translate-anchor": "viewport",
+      "line-opacity": 0.42,
+      "line-blur": 1.2
     }
   });
   // Repaint explicitly mapped bridge decks above crossing roads so grade separation reads clearly.
@@ -571,7 +595,7 @@ async function initMap() {
         center: isCityMap ? [55.003738, 36.4339889] : [54.963611, 36.4225],
         zoom: isCityMap ? 13.5 : 15.8,
         // Keep the default map strictly flat and north-up. 2.5D remains an explicit user choice.
-        pitch: is2_5DView ? (isCityMap ? 52 : 32) : 0,
+        pitch: is2_5DView ? (isCityMap ? 42 : 32) : 0,
         bearing: 0,
         maxPitch: 55,
         style: {
@@ -593,7 +617,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی‌ها، پیاده‌روها، جدول‌ها و نوار میانی بلوار در بخش‌هایی به‌صورت شماتیک و تخمینی نمایش داده می‌شوند؛ این موارد برداشت نقشه‌برداری یا اندازه‌گیری هوایی نیستند. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
+          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای آغازین ۲٫۵بعدی و شمال‌بالاست؛ برای بازگشت به نمای تخت از دکمهٔ تغییر نما استفاده کن. میدان‌های دارای هندسهٔ واقعی در دادهٔ معابر با برجستگی ملایم نمایش داده می‌شوند؛ در میدان ولایت نیز سایهٔ پل‌های ثبت‌شده و اختلاف سطح مسیرهای پل و زیرگذر قابل تشخیص است. هندسهٔ جزیره‌ها و فضای سبزِ فاقد دادهٔ معتبر حدس زده نمی‌شود.");
         } else {
           addPilotStreetLayers(map);
           showNotice("شبکهٔ معابر آزمایشی متصل شد", "در این مرحله فقط خیابان‌ها و کوچه‌ها نمایش داده می‌شوند؛ قطعات زمین پس از دریافت هندسهٔ معتبر ثبتی اضافه خواهند شد.");
