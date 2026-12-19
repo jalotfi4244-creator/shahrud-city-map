@@ -321,7 +321,7 @@ function addCityLayers(mapInstance) {
   // Each GeoJSON point stores the ground anchor and the sprite ID for one custom building.
   mapInstance.addSource("custom-building-sprites", {
     type: "geojson",
-    data: "/data/custom-buildings.geojson"
+    data: { type: "FeatureCollection", features: [] }
   });
   mapInstance.addLayer({
     id: "city-road-surfaces",
@@ -669,7 +669,8 @@ function addCityLayers(mapInstance) {
     layout: {
       "icon-image": ["get", "sprite"],
       "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 1],
-      "icon-anchor": "bottom",
+      "icon-anchor": ["match", ["get", "sprite_anchor"], "center", "center", "bottom"],
+      "icon-rotate": ["coalesce", ["to-number", ["get", "rotation"]], 0],
       "icon-pitch-alignment": "viewport",
       "icon-rotation-alignment": "viewport",
       "icon-allow-overlap": true,
@@ -734,28 +735,36 @@ function addAerialReference(mapInstance) {
 
 async function loadCustomBuildingSprites(mapInstance) {
   try {
-    const response = await fetch("/data/building-sprites.json", { cache: "no-store" });
+    const response = await fetch("/api/buildings", { cache: "no-store" });
     if (!response.ok) return;
-    const manifest = await response.json();
-    if (!Array.isArray(manifest.assets)) return;
-    for (const asset of manifest.assets) {
-      if (!asset || typeof asset.id !== "string" ||
-          !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(asset.id) ||
-          typeof asset.url !== "string" ||
-          !asset.url.startsWith("/assets/buildings/") ||
-          !asset.url.toLowerCase().endsWith(".png")) continue;
-      if (mapInstance.hasImage(asset.id)) continue;
+    const collection = await response.json();
+    if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features)) return;
+    const source = mapInstance.getSource("custom-building-sprites");
+    if (source) source.setData(collection);
+
+    const assets = new Map();
+    for (const feature of collection.features) {
+      const properties = feature && feature.properties;
+      if (!properties || typeof properties.sprite !== "string" ||
+          !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(properties.sprite) ||
+          typeof properties.asset_url !== "string" ||
+          !properties.asset_url.startsWith("/assets/buildings/") ||
+          !properties.asset_url.toLowerCase().endsWith(".png")) continue;
+      assets.set(properties.sprite, properties.asset_url);
+    }
+    for (const [id, url] of assets) {
+      if (mapInstance.hasImage(id)) continue;
       await new Promise((resolve) => {
-        mapInstance.loadImage(asset.url, (error, image) => {
-          if (!error && image && !mapInstance.hasImage(asset.id)) {
-            mapInstance.addImage(asset.id, image);
+        mapInstance.loadImage(url, (error, image) => {
+          if (!error && image && !mapInstance.hasImage(id)) {
+            mapInstance.addImage(id, image);
           }
           resolve();
         });
       });
     }
   } catch (error) {
-    console.warn("Custom building sprites could not be loaded:", error);
+    console.warn("Approved custom buildings could not be loaded:", error);
   }
 }
 
