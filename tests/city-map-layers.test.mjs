@@ -141,24 +141,20 @@ test("store database schema exposes only admin-approved records to public map re
 
 
 
-test("city renderer enables mapped trees and street lamps while keeping buildings and waterways deferred", () => {
+test("city renderer keeps building footprints hidden while showing mapped trees and street lamps", () => {
   const start = app.indexOf("function addCityLayers(mapInstance)");
   const end = app.indexOf("async function initMap()", start);
   assert.ok(start >= 0 && end > start, "city renderer function must be present");
   const cityRenderer = app.slice(start, end);
-
-  assert.ok(cityRenderer.includes('"source-layer": "buildings"'), "mapped building footprints must render");
-  for (const forbidden of ['"source-layer": "waterways"']) {
-    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public POI layer: ${forbidden}`);
+  assert.ok(cityRenderer.includes('"source-layer": "buildings"'), "building source may remain available for later");
+  assert.ok(cityRenderer.includes('id: "city-building-blocks"'), "building layer remains prepared but disabled");
+  const buildingLayerStart = cityRenderer.indexOf('id: "city-building-blocks"');
+  const buildingLayerText = cityRenderer.slice(buildingLayerStart, buildingLayerStart + 650);
+  assert.ok(buildingLayerText.includes('layout: { visibility: "none" }'), "buildings must remain hidden during streetscape work");
+  for (const forbidden of ['"source-layer": "waterways"', 'id: "city-amenities"', 'id: "city-waterways"']) {
+    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public layer: ${forbidden}`);
   }
-  assert.ok(cityRenderer.includes('id: "city-building-blocks"'), "2.5D building blocks must render");
-  assert.equal(cityRenderer.includes('id: "city-amenities"'), false);
-  assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
   assert.ok(cityRenderer.includes('"source-layer": "green_open"'), "mapped green areas and tree points must be available");
   assert.ok(cityRenderer.includes('id: "city-mapped-tree-canopies"'), "individually mapped tree points must render");
   assert.ok(cityRenderer.includes('id: "city-mapped-street-lamps"'), "mapped street lamps must render");
-  assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
-  const buildingLayerStart = cityRenderer.indexOf('id: "city-building-blocks"');
-  const buildingLayerEnd = cityRenderer.indexOf("});", buildingLayerStart);
-  assert.ok(buildingLayerStart >= 0 && cityRenderer.slice(buildingLayerStart, buildingLayerEnd).includes('layout: { visibility: "none" }'), "buildings must remain hidden during streetscape work");
 });
