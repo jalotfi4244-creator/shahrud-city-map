@@ -13,7 +13,7 @@ test("map remains north-up in both viewing modes", () => {
 });
 
 test("current city renderer contains road-network layers and mapped street furniture only", () => {
-  for (const id of ["city-roads-casing", "city-roads", "city-sidewalks", "city-curb-edges",
+  for (const id of ["city-road-surfaces", "city-roads-casing", "city-roads", "city-sidewalks", "city-curb-edges",
     "city-bridge-deck-edges", "city-pedestrian-crossings"]) {
     assert.ok(app.includes('id: "' + id + '"') || app.includes('layer("' + id + '"'), "missing " + id);
   }
