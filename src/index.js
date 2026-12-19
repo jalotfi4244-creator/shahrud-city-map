@@ -8,6 +8,14 @@ function json(data, status = 200) {
   });
 }
 
+const SHAHRUD_BOUNDS = Object.freeze({ west: 54.900623, south: 36.3619429, east: 55.040287, north: 36.460161 });
+
+function isInsideShahrud(longitude, latitude) {
+  return Number.isFinite(longitude) && Number.isFinite(latitude) &&
+    longitude >= SHAHRUD_BOUNDS.west && longitude <= SHAHRUD_BOUNDS.east &&
+    latitude >= SHAHRUD_BOUNDS.south && latitude <= SHAHRUD_BOUNDS.north;
+}
+
 function parseBuildingFootprint(value) {
   try {
     const geometry = JSON.parse(value);
@@ -21,9 +29,7 @@ function parseBuildingFootprint(value) {
         for (const coordinate of ring) {
           if (!Array.isArray(coordinate) || coordinate.length < 2) return null;
           const [longitude, latitude] = coordinate;
-          if (!Number.isFinite(longitude) || !Number.isFinite(latitude) ||
-              longitude < 54.8 || longitude > 55.2 ||
-              latitude < 36.2 || latitude > 36.6) return null;
+          if (!isInsideShahrud(longitude, latitude)) return null;
         }
         const first = ring[0];
         const last = ring[ring.length - 1];
@@ -45,7 +51,13 @@ async function serveApprovedBuildings(request, env) {
   ).all();
   const features = (result.results || []).flatMap((row) => {
     const footprint = parseBuildingFootprint(row.geometry_json);
-    if (!footprint) return [];
+    if (!footprint ||
+        !isInsideShahrud(row.anchor_longitude, row.anchor_latitude) ||
+        typeof row.asset_path !== "string" ||
+        !/^\/assets\/buildings\/[a-z0-9][a-z0-9_-]{0,63}\.png$/i.test(row.asset_path) ||
+        !Number.isFinite(row.scale) || row.scale <= 0 || row.scale > 20 ||
+        !Number.isFinite(row.rotation) || row.rotation < -360 || row.rotation > 360 ||
+        !["bottom", "center"].includes(row.sprite_anchor)) return [];
     const filename = row.asset_path.split("/").pop();
     const sprite = filename.replace(/\.png$/i, "").toLowerCase();
     if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(sprite)) return [];
