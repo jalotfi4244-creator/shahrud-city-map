@@ -65,14 +65,21 @@ function draw(){
 function select(id){selected=id;const item=items.find(x=>x.id===id);$("#delete").disabled=!item;$("#duplicate").disabled=!item;$("#scale").value=Math.round((item?.scale||1)*100);$("#rotation").value=item?.rotation||0;$("#scale-value").textContent=$("#scale").value+"٪";$("#rotation-value").textContent=$("#rotation").value+"°";draw()}
 function addPoint(p){if(drawing){path.push([p.x,p.y]);$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return}if(kind==="curb"){alert("برای جدول‌کشی از دکمهٔ «شروع مسیر جدول» استفاده کن.");return}const item={id:crypto.randomUUID(),kind,model,x:p.x,y:p.y,scale:1,rotation:0};items.push(item);save();select(item.id)}
 async function init(){try{
- const r=await fetch("/data/shahrud-city-base.svg",{cache:"no-store"});if(!r.ok)throw new Error("فایل SVG نقشه دریافت نشد (HTTP "+r.status+")");
- const source=await r.text();const doc=new DOMParser().parseFromString(source,"image/svg+xml");if(doc.querySelector("parsererror"))throw new Error("ساختار فایل SVG نقشه معتبر نیست");
- svgRoot=document.importNode(doc.documentElement,true);svgRoot.removeAttribute("width");svgRoot.removeAttribute("height");svgRoot.setAttribute("width","100%");svgRoot.setAttribute("height","100%");svgRoot.style.display="block";svgRoot.style.touchAction="none";
- const vb=(svgRoot.getAttribute("viewBox")||"0 0 6000 5004").split(/[ ,]+/).map(Number);baseViewBox={x:vb[0],y:vb[1],width:vb[2],height:vb[3]};pan={x:vb[0],y:vb[1]};
+ // Keep the large base SVG as an image layer: this avoids parsing and importing
+ // the entire 1.4 MB city document into the admin DOM on mobile browsers.
+ const imageUrl="/data/shahrud-city-base.svg?v=admin-base-1";
+ const probe=await fetch(imageUrl,{method:"HEAD",cache:"no-store"});
+ if(!probe.ok)throw new Error("فایل نقشه از سرور دریافت نشد (HTTP "+probe.status+")");
+ svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"100%",height:"100%",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
+ svgRoot.style.display="block";svgRoot.style.touchAction="none";
+ baseViewBox={x:0,y:0,width:6000,height:5004};pan={x:0,y:0};
+ const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"xMidYMid meet"});
+ baseImage.addEventListener("error",()=>{$("#map-status").textContent="فایل SVG پیدا شد اما مرورگر نتوانست آن را نمایش دهد؛ صفحه را تازه‌سازی کن."});
+ baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ بدون Leaflet و بدون سرویس نقشه"});
+ svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
  svgRoot.addEventListener("wheel",e=>{e.preventDefault();const p=pointFromEvent(e);const factor=e.deltaY<0?1.18:.85;const oldW=baseViewBox.width/zoom,oldH=baseViewBox.height/zoom;zoom=Math.max(1,Math.min(12,zoom*factor));const nw=baseViewBox.width/zoom,nh=baseViewBox.height/zoom;pan.x=p.x-(p.x-pan.x)*nw/oldW;pan.y=p.y-(p.y-pan.y)*nh/oldH;applyView()},{passive:false});
- $("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ بدون Leaflet و بدون سرویس نقشه";
  draw();renderCounts();
  }catch(e){console.error("Admin SVG initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;model=catalog[kind][0][0];renderCatalog();if(kind==="curb")$("#curb-start").focus()});
