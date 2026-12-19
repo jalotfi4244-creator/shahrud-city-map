@@ -11,7 +11,8 @@ test("custom 2.5D building placements use a live GeoJSON source populated by the
   assert.equal(placements.type, "FeatureCollection");
   assert.deepEqual(placements.features, []);
   assert.equal(sprites.version, 1);
-  assert.deepEqual(sprites.assets, []);
+  assert.equal(sprites.assets.length, 1);
+  assert.equal(sprites.assets[0].id, "residential-3floor");
   assert.match(app, /addSource\("custom-building-sprites"[\s\S]*?data: \{ type: "FeatureCollection", features: \[\] \}/);
   assert.match(app, /fetch\("\/api\/buildings"/);
   assert.match(app, /source\.setData\(collection\)/);
