@@ -5,6 +5,7 @@ import { readFile, access } from "node:fs/promises";
 const config = JSON.parse(await readFile(new URL("../public/map-config.json", import.meta.url), "utf8"));
 const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/city-vector-tiles.yml", import.meta.url), "utf8");
+const publishWorkflow = await readFile(new URL("../.github/workflows/publish-city-roads.yml", import.meta.url), "utf8");
 const extractWorkflow = await readFile(new URL("../.github/workflows/city-data-extract.yml", import.meta.url), "utf8");
 const prepare = await readFile(new URL("../scripts/prepare-city-layers.py", import.meta.url), "utf8");
 const pilotQuery = await readFile(new URL("../data/queries/shahrud-market-pilot.ql", import.meta.url), "utf8");
@@ -26,6 +27,16 @@ test("city vector workflow produces a separate road-only visual-review artifact"
   const upload = workflow.slice(workflow.indexOf("Upload citywide vector tiles"));
   assert.ok(upload.includes("output/shahrud-city-roads.pmtiles"));
   assert.ok(upload.includes("output/road-only-review.json"));
+});
+
+test("production publishing preserves asphalt surface polygons and road centerlines", () => {
+  assert.match(publishWorkflow, /layers: \['road_surfaces', 'roads'\]/);
+  assert.match(publishWorkflow, /surfaceGeometry: 'merged-asphalt-polygons-estimated-from-osm-centerlines'/);
+  assert.match(publishWorkflow, /not aerial-traced/);
+  assert.deepEqual(config.publishedRoadOnly.layers, ["road_surfaces", "roads"]);
+  assert.equal(config.publishedRoadOnly.buildings, false);
+  assert.equal(config.publishedRoadOnly.amenities, false);
+  assert.equal(config.publishedRoadOnly.waterways, false);
 });
 
 test("latest road-only review artifact is traceable and remains unpublished", () => {
