@@ -173,3 +173,15 @@ test("mapped zebra crossings have a contrasting paved bed and white markings", (
   assert.ok(city.includes('"line-color": "#f8f5e9"'));
   assert.ok(city.includes('"line-dasharray": [1.2, 1.2]'));
 });
+
+
+test("mapped crossing pavement bed is continuous beneath zebra stripes", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  const bedStart = city.indexOf('id: "city-pedestrian-crossings-bed"');
+  const whiteStart = city.indexOf('id: "city-pedestrian-crossings",');
+  assert.ok(bedStart >= 0 && whiteStart > bedStart);
+  const bed = city.slice(bedStart, whiteStart);
+  assert.ok(bed.includes('"line-color": "#454b48"'));
+  assert.ok(bed.includes('15, 3.8, 19, 8'));
+  assert.ok(!bed.includes('"line-dasharray"'));
+});
