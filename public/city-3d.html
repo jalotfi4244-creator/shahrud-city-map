@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#263d37">
   <title>شاهرود زنده | نمای سه‌بعدی</title>
   <link rel="stylesheet" href="/city-3d.css">
+  <script>
+    window.addEventListener("error", function(event) {
+      const panel=document.getElementById("error-panel"), loading=document.getElementById("loading-panel");
+      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای اجرای محیط سه‌بعدی: "+(event.message||"بارگذاری یکی از فایل‌های برنامه ناموفق بود.")+" — اگر اینترنت یا سرویس CDN در دسترس نباشد، این صفحه اجرا نمی‌شود.";}
+      const status=document.getElementById("world-status");if(status)status.textContent="خطا در بارگذاری برنامه";
+    }, true);
+    window.addEventListener("unhandledrejection", function(event) {
+      const panel=document.getElementById("error-panel"), loading=document.getElementById("loading-panel");
+      if(panel){loading.hidden=true;panel.hidden=false;panel.textContent="خطای دریافت یا آماده‌سازی داده‌ها: "+(event.reason?.message||String(event.reason||"خطای ناشناخته"));}
+      const status=document.getElementById("world-status");if(status)status.textContent="خطا در آماده‌سازی نقشه";
+    });
+  </script>
   <script type="module" src="/city-3d.js"></script>
 </head>
 <body>
