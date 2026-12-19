@@ -9,7 +9,7 @@ The map now has a deterministic 20 m × 20 m local editing grid, shown at close 
 
 Tiles are editing/administration regions, not building boundaries. A building remains one logical object with one footprint, ground anchor and original PNG even when it intersects multiple cells. See [the 20 m grid specification](docs/20-metre-editable-tiles.md), [the building data model](docs/building-asset-data-model.md), and [the building JSON Schema](docs/schemas/building-asset.schema.json).
 
-Current implementation status: the visual grid and cell selection are implemented; the building schema and cross-tile data contract are documented and tested. Persistent tile/building records, administrator editing tools, upload validation, atomic cross-tile updates, image clipping/cache generation and visual seam QA are not implemented yet. The local metric projection is an approximate city-scale grid and is not suitable for cadastral or surveying use; migrate to an authoritative metric CRS before precision land-boundary workflows.
+Current implementation status: the visual grid and cell selection are implemented; the building schema, SQLite migration and cross-tile data contract are committed with regression tests. The migration is not yet applied to a live D1 database, and no D1 binding or admin authentication/API is configured. Administrator editing tools, secure upload handling, atomic cross-tile updates, image clipping/cache generation and visual seam QA remain future work. The local metric projection is an approximate city-scale grid and is not suitable for cadastral or surveying use; migrate to an authoritative metric CRS before precision land-boundary workflows.
 
 ## Current map scope — streets first
 
