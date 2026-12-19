@@ -759,6 +759,123 @@ async function loadCustomBuildingSprites(mapInstance) {
   }
 }
 
+
+const EDIT_TILE_SIZE_M = 20;
+// Local metric grid for the Shahrud project area. IDs are based on integer
+// grid coordinates, never on screen pixels or current zoom.
+const EDIT_GRID_ORIGIN = { longitude: 55.0, latitude: 36.4 };
+const EDIT_GRID_METRES_PER_DEGREE_LAT = 111320;
+const EDIT_GRID_METRES_PER_DEGREE_LON =
+  111320 * Math.cos(EDIT_GRID_ORIGIN.latitude * Math.PI / 180);
+
+function editGridProject(longitude, latitude) {
+  return {
+    x: (longitude - EDIT_GRID_ORIGIN.longitude) * EDIT_GRID_METRES_PER_DEGREE_LON,
+    y: (latitude - EDIT_GRID_ORIGIN.latitude) * EDIT_GRID_METRES_PER_DEGREE_LAT
+  };
+}
+
+function editGridUnproject(x, y) {
+  return [
+    EDIT_GRID_ORIGIN.longitude + x / EDIT_GRID_METRES_PER_DEGREE_LON,
+    EDIT_GRID_ORIGIN.latitude + y / EDIT_GRID_METRES_PER_DEGREE_LAT
+  ];
+}
+
+function editTileId(eastIndex, northIndex) {
+  return "T20-E" + eastIndex + "-N" + northIndex;
+}
+
+function buildVisibleEditTiles(bounds) {
+  const corners = [
+    editGridProject(bounds.getWest(), bounds.getSouth()),
+    editGridProject(bounds.getWest(), bounds.getNorth()),
+    editGridProject(bounds.getEast(), bounds.getSouth()),
+    editGridProject(bounds.getEast(), bounds.getNorth())
+  ];
+  const minEast = Math.floor(Math.min(...corners.map((p) => p.x)) / EDIT_TILE_SIZE_M);
+  const maxEast = Math.floor(Math.max(...corners.map((p) => p.x)) / EDIT_TILE_SIZE_M);
+  const minNorth = Math.floor(Math.min(...corners.map((p) => p.y)) / EDIT_TILE_SIZE_M);
+  const maxNorth = Math.floor(Math.max(...corners.map((p) => p.y)) / EDIT_TILE_SIZE_M);
+  const features = [];
+  // Bound work on mobile devices; the grid appears only at close zoom.
+  for (let north = minNorth; north <= maxNorth && features.length < 1600; north++) {
+    for (let east = minEast; east <= maxEast && features.length < 1600; east++) {
+      const west = east * EDIT_TILE_SIZE_M;
+      const south = north * EDIT_TILE_SIZE_M;
+      const eastEdge = west + EDIT_TILE_SIZE_M;
+      const northEdge = south + EDIT_TILE_SIZE_M;
+      const ring = [
+        editGridUnproject(west, south),
+        editGridUnproject(eastEdge, south),
+        editGridUnproject(eastEdge, northEdge),
+        editGridUnproject(west, northEdge),
+        editGridUnproject(west, south)
+      ];
+      features.push({
+        type: "Feature",
+        id: editTileId(east, north),
+        properties: { tile_id: editTileId(east, north), east_index: east, north_index: north },
+        geometry: { type: "Polygon", coordinates: [ring] }
+      });
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+function addEditableTileGrid(mapInstance) {
+  mapInstance.addSource("editable-20m-tiles", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+    promoteId: "tile_id"
+  });
+  mapInstance.addLayer({
+    id: "editable-20m-tile-fills",
+    type: "fill",
+    source: "editable-20m-tiles",
+    minzoom: 17,
+    paint: {
+      "fill-color": ["case", ["boolean", ["feature-state", "selected"], false], "#e7b85c", "#ffffff"],
+      "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.13, 0.015]
+    }
+  });
+  mapInstance.addLayer({
+    id: "editable-20m-tile-borders",
+    type: "line",
+    source: "editable-20m-tiles",
+    minzoom: 17,
+    paint: {
+      "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#c58a27", "#e7c77f"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 17, 0.65, 20, 1.25, 22, 2],
+      "line-opacity": 0.82
+    }
+  });
+
+  let selectedTileId = null;
+  const refresh = () => {
+    if (mapInstance.getZoom() < 17) {
+      mapInstance.getSource("editable-20m-tiles").setData({ type: "FeatureCollection", features: [] });
+      return;
+    }
+    mapInstance.getSource("editable-20m-tiles").setData(buildVisibleEditTiles(mapInstance.getBounds()));
+  };
+  mapInstance.on("moveend", refresh);
+  mapInstance.on("click", "editable-20m-tile-fills", (event) => {
+    const feature = event.features && event.features[0];
+    if (!feature) return;
+    if (selectedTileId) {
+      mapInstance.setFeatureState({ source: "editable-20m-tiles", id: selectedTileId }, { selected: false });
+    }
+    selectedTileId = feature.properties.tile_id;
+    mapInstance.setFeatureState({ source: "editable-20m-tiles", id: selectedTileId }, { selected: true });
+    showNotice("تایل انتخاب شد: " + selectedTileId,
+      "ابعاد تایل ۲۰×۲۰ متر است. این شناسه از مختصات شبکه ساخته شده و برای مدیریت محدوده استفاده می‌شود؛ ساختمان‌های عبوری از مرز همچنان یک موجودیت واحد باقی می‌مانند.");
+  });
+  mapInstance.on("mouseenter", "editable-20m-tile-fills", () => { mapInstance.getCanvas().style.cursor = "pointer"; });
+  mapInstance.on("mouseleave", "editable-20m-tile-fills", () => { mapInstance.getCanvas().style.cursor = ""; });
+  refresh();
+}
+
 async function initMap() {
   let config = {};
   try {
@@ -808,6 +925,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
+          addEditableTileGrid(map);
           loadCustomBuildingSprites(map);
           addAerialTracedSurfaces(map);
           addAerialReference(map);
