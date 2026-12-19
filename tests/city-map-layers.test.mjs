@@ -46,9 +46,9 @@ test("latest road-only review artifact is traceable and remains unpublished", ()
   assert.equal(config.roadOnlyReview.productionUrl, "");
 });
 
-test("citywide archive stays disabled until production hosting is configured", () => {
-  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-roads.pmtiles");
-  assert.equal(config.coverage, "citywide-roads-only");
+test("citywide road and building archive is configured for production hosting", () => {
+  assert.equal(config.cityPmtilesUrl, "/data/shahrud-city-map.pmtiles");
+  assert.equal(config.coverage, "citywide-roads-and-buildings");
   assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
@@ -140,16 +140,17 @@ test("store database schema exposes only admin-approved records to public map re
 
 
 
-test("road-only city renderer never displays buildings, public places, water or park polygons", () => {
+test("city renderer displays building footprints but keeps unneeded public POI layers disabled", () => {
   const start = app.indexOf("function addCityLayers(mapInstance)");
   const end = app.indexOf("async function initMap()", start);
   assert.ok(start >= 0 && end > start, "city renderer function must be present");
   const cityRenderer = app.slice(start, end);
 
-  for (const forbidden of ['"source-layer": "buildings"', '"source-layer": "amenities"', '"source-layer": "waterways"']) {
-    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public layer: ${forbidden}`);
+  assert.ok(cityRenderer.includes('"source-layer": "buildings"'), "mapped building footprints must render");
+  for (const forbidden of ['"source-layer": "amenities"', '"source-layer": "waterways"']) {
+    assert.equal(cityRenderer.includes(forbidden), false, `unexpected public POI layer: ${forbidden}`);
   }
-  assert.equal(cityRenderer.includes('id: "city-buildings"'), false);
+  assert.ok(cityRenderer.includes('id: "city-building-blocks"'), "2.5D building blocks must render");
   assert.equal(cityRenderer.includes('id: "city-amenities"'), false);
   assert.equal(cityRenderer.includes('id: "city-waterways"'), false);
   assert.equal(cityRenderer.includes('type: "fill", source, "source-layer": "green_open"'), false);
