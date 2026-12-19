@@ -119,6 +119,16 @@ jobs:
           cp input/shahrud-city-qa.json output/source-city-qa.json
           cp input/shahrud-city-extract-bbox.json output/extraction-envelope.json
 
+      - name: Generate one standalone SVG from actual Shahrud road geometry
+        run: |
+          set -euo pipefail
+          node scripts/build-city-svg.mjs input/shahrud-roads.geojson output/shahrud-city-base.svg
+          test -s output/shahrud-city-base.svg
+          grep -q '<svg ' output/shahrud-city-base.svg
+          grep -q 'shahrud-road-network' output/shahrud-city-base.svg
+          printf 'Single-file SVG generated from %s road features. Buildings and shops excluded.\\n' "$(jq '.features | length' input/shahrud-roads.geojson)" > output/svg-build-report.txt
+          stat -c 'SVG size: %s bytes' output/shahrud-city-base.svg
+
       - name: Spatial extent QA and prepare vector layers
         run: |
           set -euo pipefail
@@ -183,6 +193,8 @@ jobs:
           path: |
             output/shahrud-city-multilayer.pmtiles
             output/shahrud-city-roads.pmtiles
+            output/shahrud-city-base.svg
+            output/svg-build-report.txt
             output/road-only-review.json
             output/layer-counts.json
             output/source-city-qa.json
