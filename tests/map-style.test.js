@@ -65,3 +65,15 @@ test("mapped roundabout polygons are outlined without fabricated island fills", 
   assert.match(app, /\["==", \["geometry-type"\], "Polygon"\], \["==", \["get", "junction"\], "roundabout"\]\]/);
   assert.match(app, /id: "city-roundabout-relief"/);
 });
+
+
+test("20 metre editable tile grid is deterministic and independent of zoom", () => {
+  assert.match(app, /const EDIT_TILE_SIZE_M = 20/);
+  assert.match(app, /function editTileId\(eastIndex, northIndex\)/);
+  assert.match(app, /"T20-E" \+ eastIndex \+ "-N" \+ northIndex/);
+  assert.match(app, /function buildVisibleEditTiles\(bounds\)/);
+  assert.match(app, /id: "editable-20m-tile-borders"/);
+  assert.match(app, /addEditableTileGrid\(map\)/);
+  assert.match(app, /mapInstance\.getZoom\(\) < 17/);
+  assert.match(app, /selectedTileId = feature\.properties\.tile_id/);
+});
