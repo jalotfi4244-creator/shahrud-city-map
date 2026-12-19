@@ -1,0 +1,79 @@
+name: Inspect public Shahrnama map endpoints
+
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-shahrnama-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Inspect public Shahrnama page and referenced bundles
+        shell: bash
+        run: |
+          set +e
+          mkdir -p inspect
+          URL="https://shahrnama.shahrood.ir/Shahrnama/index.html"
+          echo "Target: $URL" > inspect/report.txt
+          echo "UTC: $(date -u +%FT%TZ)" >> inspect/report.txt
+          echo >> inspect/report.txt
+          curl -A "Mozilla/5.0 (compatible; ShahrudMapSourceAudit/1.0)" -L --connect-timeout 12 --max-time 35 -sS -D inspect/headers.txt -o inspect/page.html -w "HTTP status: %{http_code}\nFinal URL: %{url_effective}\nRemote IP: %{remote_ip}\nContent type: %{content_type}\n" "$URL" >> inspect/report.txt 2> inspect/curl-error.txt
+          echo "DNS/curl diagnostics:" >> inspect/report.txt
+          cat inspect/curl-error.txt >> inspect/report.txt
+          echo >> inspect/report.txt
+          echo "Response headers:" >> inspect/report.txt
+          head -35 inspect/headers.txt >> inspect/report.txt 2>/dev/null
+          echo >> inspect/report.txt
+          if [ -s inspect/page.html ]; then
+            echo "Page title and referenced JS/CSS:" >> inspect/report.txt
+            python - <<'PY' >> inspect/report.txt
+          import re
+          from html import unescape
+          s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
+          title=re.search(r"<title[^>]*>(.*?)</title>",s,re.I|re.S)
+          print("Title:", unescape(re.sub(r"\\s+"," ",title.group(1)).strip()) if title else "(not found)")
+          for u in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+\\.(?:js|css)(?:\\?[^"']*)?)["']''',s,re.I):
+              print(unescape(u))
+          PY
+            python - <<'PY'
+          import re
+          from urllib.parse import urljoin
+          s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
+          urls=[]
+          for u in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+\\.js(?:\\?[^"']*)?)["']''',s,re.I):
+              v=urljoin("https://shahrnama.shahrood.ir/Shahrnama/index.html",u)
+              if v not in urls: urls.append(v)
+          open("inspect/bundles.txt","w").write("\\n".join(urls[:15]))
+          PY
+            n=0
+            while IFS= read -r bundle; do
+              [ -n "$bundle" ] || continue
+              n=$((n+1))
+              curl -A "Mozilla/5.0" -L --connect-timeout 8 --max-time 25 -sS "$bundle" -o "inspect/bundle-$n.js" || true
+            done < inspect/bundles.txt
+            echo >> inspect/report.txt
+            echo "Potential map service and layer references in page/bundles:" >> inspect/report.txt
+            grep -Eio '.{0,100}(arcgis|geoserver|mapserver|wms|wmts|xyz|tile[s]?[/_.-]|vector.?tile|map.?service|shahrnama|serverUrl|urlTemplate).{0,180}' inspect/page.html inspect/bundle-*.js 2>/dev/null | head -100 >> inspect/report.txt
+          else
+            echo "No HTML body was retrieved; inspect DNS/curl diagnostics above." >> inspect/report.txt
+          fi
+          echo >> inspect/report.txt
+          echo "DNS lookup:" >> inspect/report.txt
+          getent ahosts shahrnama.shahrood.ir >> inspect/report.txt 2>&1 || true
+          echo >> inspect/report.txt
+          echo "Report completed." >> inspect/report.txt
+          cat inspect/report.txt
+      - name: Upload source audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrnama-public-source-audit
+          path: inspect/
+          if-no-files-found: warn
+          retention-days: 7
