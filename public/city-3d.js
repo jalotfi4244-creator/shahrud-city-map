@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { PMTiles } from "pmtiles";
 import { VectorTile } from "@mapbox/vector-tile";
@@ -27,17 +27,16 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 $("#world-canvas").append(renderer.domElement);
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true; controls.dampingFactor=.065; controls.enablePan=true;
-controls.enableRotate=false;
-// On touch devices, use one finger for map panning. Disable OrbitControls' two-pointer
-// dolly/pan gesture: iOS can deliver an incomplete second-pointer record after a touch
-// is cancelled, which makes OrbitControls read an undefined pointer position.
-controls.touches.ONE = THREE.TOUCH.PAN;
-controls.touches.TWO = -1;
-// Keep zoom available through wheel and the explicit on-screen zoom buttons.
-controls.minZoom=.7; controls.maxZoom=120; controls.zoomSpeed=1.6;
-controls.target.set(0,0,0); controls.update();
+// Custom pointer and wheel controls; no multi-touch dolly implementation.
+const controls={minZoom:.7,maxZoom:120,target:new THREE.Vector3(0,0,0)};
+const canvas=renderer.domElement,activePointers=new Map();let panPointer=null;
+canvas.style.touchAction="none";
+canvas.addEventListener("pointerdown",event=>{activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(activePointers.size===1){panPointer=event.pointerId;canvas.setPointerCapture?.(event.pointerId);}else panPointer=null;});
+canvas.addEventListener("pointermove",event=>{if(!activePointers.has(event.pointerId))return;const prev=activePointers.get(event.pointerId);activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(activePointers.size!==1||panPointer!==event.pointerId)return;const rect=canvas.getBoundingClientRect();const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));const sx=-(event.clientX-prev.x)*unit,sz=(event.clientY-prev.y)*unit;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz;});
+function releasePointer(event){activePointers.delete(event.pointerId);if(panPointer===event.pointerId)panPointer=null;if(activePointers.size===1)panPointer=activePointers.keys().next().value;}
+canvas.addEventListener("pointerup",releasePointer);canvas.addEventListener("pointercancel",releasePointer);canvas.addEventListener("lostpointercapture",releasePointer);
+function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));camera.updateProjectionMatrix();}
+canvas.addEventListener("wheel",event=>{event.preventDefault();setCameraZoom(camera.zoom*Math.exp(-event.deltaY*.0015));},{passive:false});
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6bd,2.4); sun.position.set(-5000,9000,6000); world.add(sun);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000,20000),new THREE.MeshStandardMaterial({color:"#a9b99f",roughness:1}));
@@ -340,7 +339,7 @@ function nextEdge(car,node){
 }
 function animate(){
   requestAnimationFrame(animate);
-  controls.update();
+  
   renderer.render(world,camera);
 }
 const clock=new THREE.Clock();
@@ -349,7 +348,7 @@ window.addEventListener("resize",resize);
 function setCameraZoom(value){camera.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,value));camera.updateProjectionMatrix();}
 $("#zoom-in").addEventListener("click",()=>setCameraZoom(camera.zoom*1.6));
 $("#zoom-out").addEventListener("click",()=>setCameraZoom(camera.zoom/1.6));
-$("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();});
+$("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);});
 // Vehicle simulation and traffic controls are deliberately disabled by product decision.
 async function start(){
  try{
@@ -361,7 +360,7 @@ async function start(){
   detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
   // Static scene only. No vehicles or traffic simulation until explicitly approved.
   currentStage = "رندر نخستین فریم سه‌بعدی";
-  controls.update();
+  
   renderer.render(world,camera);
  }catch(err){
   console.error("3D city preview failed",err);
