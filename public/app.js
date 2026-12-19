@@ -772,6 +772,31 @@ function addCityLayers(mapInstance) {
       ["any", ["has", "leisure"], ["has", "landuse"], ["has", "natural"]]],
     paint: { "line-color": "#58774f", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.0, 18, 2.3], "line-opacity": 0.92 }
   });
+  // Show names only when the green-space feature is actually named in the source.
+  mapInstance.addLayer({
+    id: "city-park-labels", type: "symbol", source, "source-layer": "green_open", minzoom: 14,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["has", "name"],
+      ["any",
+        ["in", ["get", "leisure"], ["literal", ["park", "garden", "playground", "recreation_ground"]]],
+        ["in", ["get", "landuse"], ["literal", ["grass", "recreation_ground", "village_green", "forest", "meadow"]]],
+        ["==", ["get", "natural"], "wood"]
+      ]
+    ],
+    layout: {
+      "text-field": ["coalesce", ["get", "name:fa"], ["get", "name"], ["get", "name:en"]],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10, 18, 14],
+      "text-font": ["Open Sans Regular", "Arial Unicode MS Regular"],
+      "text-max-width": 9,
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#405c3c",
+      "text-halo-color": "#e6efd9",
+      "text-halo-width": 1.8,
+      "text-opacity": 0.96
+    }
+  });
   // Park paths use existing mapped pedestrian ways; the warm surface reads like a miniature park trail.
   mapInstance.addLayer({
     id: "city-park-walkway-shadow", type: "line", source, "source-layer": "roads", minzoom: 14,
