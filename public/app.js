@@ -659,8 +659,52 @@ function addCityLayers(mapInstance) {
       "line-dasharray": [1.2, 1.2], "line-opacity": 0.99
     }
   });
-  // Tree points can be added later without changing the fixed street geometry.
-  // Keep curated PNG buildings above roads and generic footprint extrusions.
+  // City streetscape: parks/green areas, mapped trees and street lamps.
+  // These are drawn only from mapped OSM geometries; no arbitrary tree rows or lamp points are fabricated.
+  mapInstance.addLayer({
+    id: "city-green-areas", type: "fill", source, "source-layer": "green_open", minzoom: 11,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["any",
+        ["in", ["get", "leisure"], ["literal", ["park", "garden", "playground", "recreation_ground"]]],
+        ["in", ["get", "landuse"], ["literal", ["grass", "recreation_ground", "village_green", "forest", "meadow"]]],
+        ["==", ["get", "natural"], "wood"]
+      ]
+    ],
+    paint: { "fill-color": ["match", ["get", "natural"], "wood", "#78936c", "#9caf88"],
+      "fill-opacity": 0.78 }
+  });
+  mapInstance.addLayer({
+    id: "city-green-area-edges", type: "line", source, "source-layer": "green_open", minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["any", ["has", "leisure"], ["has", "landuse"], ["has", "natural"]]],
+    paint: { "line-color": "#748b68", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 18, 1.4], "line-opacity": 0.75 }
+  });
+  mapInstance.addLayer({
+    id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "amenities", minzoom: 15,
+    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.8],
+      "circle-color": "#36533b", "circle-opacity": 0.48, "circle-translate": [1.5, 2.2] }
+  });
+  mapInstance.addLayer({
+    id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "amenities", minzoom: 15,
+    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 18, 6.1],
+      "circle-color": ["match", ["get", "leaf_type"], "needleleaved", "#557a54", "broadleaved", "#6f925c", "#628557"],
+      "circle-stroke-color": "#36583c", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 15, 0.5, 18, 1.2],
+      "circle-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "city-mapped-street-lamps", type: "circle", source, "source-layer": "amenities", minzoom: 16,
+    filter: ["all", point, ["any", ["==", ["get", "highway"], "street_lamp"], ["==", ["get", "man_made"], "street_lamp"]]],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 16, 1.1, 19, 2.4],
+      "circle-color": "#f7e3a4", "circle-stroke-color": "#4c514d",
+      "circle-stroke-width": 0.8, "circle-opacity": 1 }
+  });
+  // Buildings are intentionally out of scope while the street map is being completed.
+  mapInstance.setLayoutProperty("city-building-blocks", "visibility", "none");
+  // Keep curated building overlays disabled during the streetscape-only phase.
+  mapInstance.setLayoutProperty("city-custom-building-sprites", "visibility", "none");
+  mapInstance.setLayoutProperty("city-building-sprite-preview", "visibility", "none");
   mapInstance.addLayer({
     id: "city-custom-building-sprites",
     type: "symbol",
