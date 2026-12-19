@@ -38,60 +38,53 @@ try{items=JSON.parse(localStorage.getItem(STORAGE)||"[]")}catch{items=[]}
 function save(){localStorage.setItem(STORAGE,JSON.stringify(items));$("#save-state").textContent="ذخیره شد در این مرورگر";renderCounts()}
 function renderCounts(){$("#counts").textContent=items.length+" عنصر ثبت شده · "+items.filter(x=>x.kind==="tree").length+" درخت · "+items.filter(x=>x.kind==="curb").length+" مسیر جدول"}
 function renderCatalog(){$("#catalog-title").textContent="مدل‌های "+({tree:"درخت",curb:"جدول",pole:"تیر برق","park-light":"چراغ پارکی"}[kind]);$("#catalog").innerHTML="";catalog[kind].forEach(([id,name])=>{const b=document.createElement("button");b.className="model"+(model===id?" active":"");b.innerHTML='<span class="preview">'+assetSvg(id)+'</span><b>'+name+'</b><small>'+id+'</small>';b.onclick=()=>{model=id;renderCatalog()};$("#catalog").append(b)})}
-function icon(item){const el=document.createElement("div");el.className="asset-marker"+(selected===item.id?" selected":"");el.innerHTML=assetSvg(item.model);el.style.transform="rotate("+item.rotation+"deg) scale("+item.scale+")";return L.divIcon({className:"asset-div-icon",html:el.outerHTML,iconSize:[48,58],iconAnchor:[24,48]})}
-function draw(){layerGroup.clearLayers();items.forEach(item=>{if(item.kind==="curb"){const opts={color:colors[item.model],weight:Math.max(4,7*item.scale),opacity:.98,lineCap:"square",lineJoin:"round",className:"curb-line"};L.polyline(item.path,opts).addTo(layerGroup).on("click",()=>select(item.id));L.polyline(item.path,{color:"#fff",weight:1,opacity:.35,interactive:false}).addTo(layerGroup)}else{const marker=L.marker([item.lat,item.lng],{icon:icon(item),draggable:true}).addTo(layerGroup);marker.on("click",()=>select(item.id));marker.on("dragend",e=>{const p=e.target.getLatLng();item.lat=p.lat;item.lng=p.lng;save();draw()})}});if(drawing&&path.length){L.polyline(path,{color:"#d5a74e",weight:5,dashArray:"7 7"}).addTo(layerGroup);path.forEach(p=>L.circleMarker(p,{radius:4,color:"#fff",weight:2,fillColor:"#b88d42",fillOpacity:1}).addTo(layerGroup))}}
-function select(id){selected=id;const item=items.find(x=>x.id===id);$("#delete").disabled=!item;$("#duplicate").disabled=!item;$("#scale").value=Math.round((item?.scale||1)*100);$("#rotation").value=item?.rotation||0;$("#scale-value").textContent=$("#scale").value+"٪";$("#rotation-value").textContent=$("#rotation").value+"°";draw()}
-function addPoint(latlng){if(drawing){path.push([latlng.lat,latlng.lng]);$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return}if(kind==="curb"){alert("برای جدول‌کشی از دکمهٔ «شروع مسیر جدول» استفاده کن.");return}const item={id:crypto.randomUUID(),kind,model,lat:latlng.lat,lng:latlng.lng,scale:1,rotation:0};items.push(item);save();select(item.id)}
-async function loadLeaflet(){
-  if(window.L)return;
-  const cssSources=[
-    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
-  ];
-  let cssLoaded=false;
-  for(const href of cssSources){
-    try{
-      await new Promise((resolve,reject)=>{
-        const link=document.createElement("link");
-        link.rel="stylesheet";link.href=href;
-        link.onload=resolve;link.onerror=()=>{link.remove();reject(new Error("CSS failed"))};
-        document.head.append(link);
-      });
-      cssLoaded=true;break;
-    }catch{}
+let svgRoot=null,overlayGroup=null,baseViewBox=null,zoom=1,pan={x:0,y:0},panning=null;
+function svgEl(tag,attrs={}){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
+function applyView(){if(!svgRoot||!baseViewBox)return;const w=baseViewBox.width/zoom,h=baseViewBox.height/zoom;svgRoot.setAttribute("viewBox",`${pan.x} ${pan.y} ${w} ${h}`)}
+function pointFromEvent(e){const p=svgRoot.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svgRoot.getScreenCTM().inverse())}
+function draw(){
+ if(!overlayGroup)return;overlayGroup.replaceChildren();
+ items.forEach(item=>{
+  if(item.kind==="curb"){
+   const d=item.path.map((p,i)=>(i?"L":"M")+p[0]+","+p[1]).join(" ");
+   const g=svgEl("g",{class:selected===item.id?"placed selected":"placed","data-id":item.id});
+   g.append(svgEl("path",{d,fill:"none",stroke:"#202923", "stroke-width":Math.max(14,22*item.scale),"stroke-linecap":"butt","stroke-linejoin":"round",opacity:".5"}));
+   g.append(svgEl("path",{d,fill:"none",stroke:colors[item.model],"stroke-width":Math.max(10,18*item.scale),"stroke-linecap":"butt","stroke-linejoin":"round"}));
+   g.addEventListener("click",e=>{e.stopPropagation();select(item.id)});overlayGroup.append(g);
+  }else{
+   const g=svgEl("g",{class:selected===item.id?"placed selected":"placed","data-id":item.id,transform:`translate(${item.x} ${item.y}) rotate(${item.rotation||0}) scale(${item.scale||1}) translate(-32 -68)`});
+   const nested=svgEl("svg",{x:0,y:0,width:64,height:76,viewBox:"0 0 64 76"});nested.innerHTML=assetSvg(item.model).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");g.append(nested);
+   g.addEventListener("pointerdown",e=>{if(drawing)return;e.stopPropagation();select(item.id);g.setPointerCapture?.(e.pointerId);panning={item,start:pointFromEvent(e),x:item.x,y:item.y,move:true}});
+   g.addEventListener("pointermove",e=>{if(!panning||panning.item!==item)return;const q=pointFromEvent(e);item.x=panning.x+q.x-panning.start.x;item.y=panning.y+q.y-panning.start.y;g.setAttribute("transform",`translate(${item.x} ${item.y}) rotate(${item.rotation||0}) scale(${item.scale||1}) translate(-32 -68)`);});
+   g.addEventListener("pointerup",()=>{if(panning?.item===item){panning=null;save()}});overlayGroup.append(g);
   }
-  const jsSources=[
-    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
-  ];
-  let lastError;
-  for(const src of jsSources){
-    try{
-      await new Promise((resolve,reject)=>{
-        const script=document.createElement("script");
-        script.src=src;script.async=true;
-        script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error("JS failed: "+src))};
-        document.head.append(script);
-      });
-      if(window.L){if(!cssLoaded)console.warn("Leaflet CSS could not be loaded");return}
-    }catch(e){lastError=e}
-  }
-  throw new Error("کتابخانهٔ نقشه از سه منبع دریافت نشد. اینترنت/CDN مسدود است. "+(lastError?.message||""));
+ });
+ if(drawing&&path.length){const d=path.map((p,i)=>(i?"L":"M")+p[0]+","+p[1]).join(" ");overlayGroup.append(svgEl("path",{d,fill:"none",stroke:"#d5a74e","stroke-width":18,"stroke-dasharray":"30 20","stroke-linecap":"round"}));path.forEach(p=>overlayGroup.append(svgEl("circle",{cx:p[0],cy:p[1],r:16,fill:"#b88d42",stroke:"#fff","stroke-width":5})))}
 }
-async function init(){try{await loadLeaflet();const cr=await fetch("/map-config.json",{cache:"no-store"});if(!cr.ok)throw new Error("تنظیمات نقشه دریافت نشد (HTTP "+cr.status+")");const cfg=await cr.json();const br=await fetch("/data/shahrud-city-base.json",{cache:"no-store"});if(!br.ok)throw new Error("مختصات نقشه دریافت نشد (HTTP "+br.status+")");const b=await br.json();const sw=b.southWest,ne=b.northEast;if(!Array.isArray(sw)||!Array.isArray(ne))throw new Error("مختصات محدوده نقشه نامعتبر است");map=L.map("admin-map",{maxZoom:22}).setView([36.4195,54.965],14);layerGroup=L.layerGroup().addTo(map);const bounds=L.latLngBounds(L.latLng(sw[0],sw[1]),L.latLng(ne[0],ne[1]));const url=cfg.citySvgUrl||"/data/shahrud-city-base.svg";const overlay=L.imageOverlay(url,bounds);overlay.on("load",()=>{$("#map-status").textContent="نقشهٔ پایه بارگذاری شد";map.fitBounds(bounds);setTimeout(()=>map.invalidateSize(),150)});overlay.on("error",()=>{$("#map-status").textContent="تصویر نقشه دریافت نشد: "+url;console.error("SVG overlay load failed",url)});overlay.addTo(map);map.on("click",e=>addPoint(e.latlng));draw();renderCounts();setTimeout(()=>map.invalidateSize(),300)}catch(e){console.error("Admin map initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
+function select(id){selected=id;const item=items.find(x=>x.id===id);$("#delete").disabled=!item;$("#duplicate").disabled=!item;$("#scale").value=Math.round((item?.scale||1)*100);$("#rotation").value=item?.rotation||0;$("#scale-value").textContent=$("#scale").value+"٪";$("#rotation-value").textContent=$("#rotation").value+"°";draw()}
+function addPoint(p){if(drawing){path.push([p.x,p.y]);$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return}if(kind==="curb"){alert("برای جدول‌کشی از دکمهٔ «شروع مسیر جدول» استفاده کن.");return}const item={id:crypto.randomUUID(),kind,model,x:p.x,y:p.y,scale:1,rotation:0};items.push(item);save();select(item.id)}
+async function init(){try{
+ const r=await fetch("/data/shahrud-city-base.svg",{cache:"no-store"});if(!r.ok)throw new Error("فایل SVG نقشه دریافت نشد (HTTP "+r.status+")");
+ const source=await r.text();const doc=new DOMParser().parseFromString(source,"image/svg+xml");if(doc.querySelector("parsererror"))throw new Error("ساختار فایل SVG نقشه معتبر نیست");
+ svgRoot=document.importNode(doc.documentElement,true);svgRoot.removeAttribute("width");svgRoot.removeAttribute("height");svgRoot.setAttribute("width","100%");svgRoot.setAttribute("height","100%");svgRoot.style.display="block";svgRoot.style.touchAction="none";
+ const vb=(svgRoot.getAttribute("viewBox")||"0 0 6000 5004").split(/[ ,]+/).map(Number);baseViewBox={x:vb[0],y:vb[1],width:vb[2],height:vb[3]};pan={x:vb[0],y:vb[1]};
+ overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
+ svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
+ svgRoot.addEventListener("wheel",e=>{e.preventDefault();const p=pointFromEvent(e);const factor=e.deltaY<0?1.18:.85;const oldW=baseViewBox.width/zoom,oldH=baseViewBox.height/zoom;zoom=Math.max(1,Math.min(12,zoom*factor));const nw=baseViewBox.width/zoom,nh=baseViewBox.height/zoom;pan.x=p.x-(p.x-pan.x)*nw/oldW;pan.y=p.y-(p.y-pan.y)*nh/oldH;applyView()},{passive:false});
+ $("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ بدون Leaflet و بدون سرویس نقشه";
+ draw();renderCounts();
+ }catch(e){console.error("Admin SVG initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;model=catalog[kind][0][0];renderCatalog();if(kind==="curb")$("#curb-start").focus()});
 $("#scale").oninput=e=>{const item=items.find(x=>x.id===selected);if(item){item.scale=+e.target.value/100;$("#scale-value").textContent=e.target.value+"٪";save();draw()}};
 $("#rotation").oninput=e=>{const item=items.find(x=>x.id===selected);if(item&&item.kind!=="curb"){item.rotation=+e.target.value;$("#rotation-value").textContent=e.target.value+"°";save();draw()}};
 $("#delete").onclick=()=>{items=items.filter(x=>x.id!==selected);selected=null;select(null);save();draw()};
-$("#duplicate").onclick=()=>{const item=items.find(x=>x.id===selected);if(!item)return;const copy=JSON.parse(JSON.stringify(item));copy.id=crypto.randomUUID();if(copy.kind==="curb")copy.path=copy.path.map(([a,b])=>[a+0.00008,b+0.00008]);else{copy.lat+=0.00008;copy.lng+=0.00008}items.push(copy);save();select(copy.id)};
-$("#curb-start").onclick=()=>{kind="curb";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.kind==="curb"));model=model.startsWith("curb-")?model:"curb-1";renderCatalog();drawing=true;path=[];map.getContainer().style.cursor="crosshair";$("#curb-finish").disabled=true;$("#curb-undo").disabled=true;$("#curb-start").textContent="ترسیم فعال است"};
+$("#duplicate").onclick=()=>{const item=items.find(x=>x.id===selected);if(!item)return;const copy=JSON.parse(JSON.stringify(item));copy.id=crypto.randomUUID();if(copy.kind==="curb")copy.path=copy.path.map(([a,b])=>[a+35,b+35]);else{copy.x+=35;copy.y+=35}items.push(copy);save();select(copy.id)};
+$("#curb-start").onclick=()=>{kind="curb";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.kind==="curb"));model=model.startsWith("curb-")?model:"curb-1";renderCatalog();drawing=true;path=[];svgRoot.style.cursor="crosshair";$("#curb-finish").disabled=true;$("#curb-undo").disabled=true;$("#curb-start").textContent="ترسیم فعال است"};
 $("#curb-undo").onclick=()=>{path.pop();$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw()};
-$("#curb-finish").onclick=()=>{if(path.length<2)return;const item={id:crypto.randomUUID(),kind:"curb",model,path:path.slice(),scale:1,rotation:0,spacing:+$("#curb-spacing").value||2};items.push(item);drawing=false;path=[];map.getContainer().style.cursor="";$("#curb-start").textContent="شروع مسیر جدول";$("#curb-finish").disabled=true;$("#curb-undo").disabled=true;save();select(item.id)};
+$("#curb-finish").onclick=()=>{if(path.length<2)return;const item={id:crypto.randomUUID(),kind:"curb",model,path:path.slice(),scale:1,rotation:0,spacing:+$("#curb-spacing").value||2};items.push(item);drawing=false;path=[];svgRoot.style.cursor="";$("#curb-start").textContent="شروع مسیر جدول";$("#curb-finish").disabled=true;$("#curb-undo").disabled=true;save();select(item.id)};
 $("#export").onclick=()=>{const blob=new Blob([JSON.stringify({type:"ShahrudStreetscapeDraft",version:1,exportedAt:new Date().toISOString(),items},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shahrud-streetscape-draft.json";a.click();URL.revokeObjectURL(a.href)};
 $("#import").onclick=()=>$("#import-file").click();
 $("#import-file").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.type!=="ShahrudStreetscapeDraft"||!Array.isArray(data.items))throw Error();items=data.items;save();select(null);draw()}catch{alert("فایل پشتیبان معتبر نیست.")}e.target.value=""};
 $("#clear-all").onclick=()=>{if(!confirm("همهٔ جانمایی‌های ذخیره‌شده در این مرورگر پاک شوند؟"))return;items=[];selected=null;save();select(null);draw()};
-$("#map-status").textContent="در حال بارگذاری نقشه…";renderCatalog();init();
+$("#map-status").textContent="در حال بارگذاری فایل SVG…";renderCatalog();init();
 })();
