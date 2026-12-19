@@ -96,6 +96,13 @@ def main():
                         arterial_candidates.append((ln,width,hw,p.get('name'),p.get('oneway') in ('yes','1','true')))
                     if hw in {"trunk","primary","secondary"}:
                         marking_lines.append((ln,width))
+                # Explicitly retain the two named streets that flank the
+                # Azadi–Kargar boulevard, even if OSM classifies one segment
+                # below the general arterial threshold.
+                street_name = str(p.get("name") or "")
+                if ("آزادی" in street_name or "کارگر" in street_name) and ln.length >= 80:
+                    if not any(existing[0].equals(ln) for existing in arterial_candidates):
+                        arterial_candidates.append((ln,width,hw,street_name,p.get("oneway") in ("yes","1","true")))
                 if p.get("bridge") not in (None,"no","false","0"):
                     bridge_polys.append(surf)
                     bridge_lines.append((ln,width,hw,p.get("name")))
@@ -111,7 +118,13 @@ def main():
         if i in used_pairs or not oneway_a or not name_a or a.length < 80: continue
         for j in range(i+1,len(arterial_candidates)):
             b,wb,hb,name_b,oneway_b=arterial_candidates[j]
-            if j in used_pairs or not oneway_b or name_b != name_a or b.length < 80: continue
+            azadi_kargar_pair = (
+                ("آزادی" in str(name_a) and "کارگر" in str(name_b)) or
+                ("کارگر" in str(name_a) and "آزادی" in str(name_b))
+            )
+            same_named_pair = (name_b == name_a)
+            if j in used_pairs or (not same_named_pair and not azadi_kargar_pair) or b.length < 80: continue
+            if azadi_kargar_pair and (not oneway_a or not oneway_b): continue
             ratio=min(a.length,b.length)/max(a.length,b.length)
             if ratio < 0.45: continue
             # Align line direction before sampling corresponding positions.
@@ -224,8 +237,11 @@ def main():
         median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=60])
     median_geom=unary_union(median_shapes).intersection(boundary) if median_shapes else GeometryCollection()
     if not median_geom.is_empty:
-        add(median_geom,"#8eae79","#e9dfc6",2.0)
+        add(median_geom.buffer(1.0).difference(median_geom),"#5d655b","none",0,0.42)
+        add(median_geom,"#8eae79","#c9bea6",2.8)
         add(median_geom.buffer(-0.9).intersection(median_geom),"#a8c78b","none",0)
+        # A narrow inset strip makes the raised median curb read clearly at overview zoom.
+        add(median_geom.boundary.buffer(0.55).intersection(median_geom),"#d8cfb9","none",0,0.9)
     if bridge_polys:
         bridge_geom=unary_union(bridge_polys)
         river_bridge_geom=unary_union([ln.buffer(bw/2+4.0,cap_style=1,join_style=1) for ln,bw,hw,bname in river_crossing_bridges]) if river_crossing_bridges else GeometryCollection()
