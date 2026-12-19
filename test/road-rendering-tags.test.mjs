@@ -77,3 +77,15 @@ test("mapped bridge decks are repainted above crossing roads in both map rendere
     assert.ok(edge > center, `missing or misordered ${prefix} bridge deck edge layer`);
   }
 });
+
+test("estimated sidewalks respect explicit no tags independently on each side", () => {
+  const start = source.indexOf("const estimatedSidewalkRoad = (side)");
+  const end = source.indexOf("const estimatedSidewalkM", start);
+  assert.ok(start >= 0 && end > start, "side-aware estimated sidewalk filter must exist");
+  const filter = source.slice(start, end);
+  assert.match(filter, /\["!", \["has", "sidewalk:" \+ side\]\]/);
+  assert.match(filter, /\["!", \["has", "sidewalk:both"\]\]/);
+  assert.match(filter, /\["get", "sidewalk"\], \["literal", \["both", "yes", "no", "separate"\]\]/);
+  assert.match(filter, /\["!=", \["get", "sidewalk"\], side\]/);
+  assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 2);
+});
