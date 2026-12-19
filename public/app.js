@@ -69,6 +69,14 @@ function addPilotStreetLayers(mapInstance) {
       ["case", ["==", ["get", "sidewalk"], side], side, null]],
     ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
   ];
+  const mappedSidewalkPx = (side) => ["*", ["min", 8, ["max", 0.8, ["coalesce",
+    ["to-number", ["get", "sidewalk:" + side + ":width"]],
+    ["to-number", ["get", "sidewalk:width:" + side]],
+    ["to-number", ["get", "width:sidewalk:" + side]],
+    ["to-number", ["get", "sidewalk:width"]],
+    ["to-number", ["get", "width:sidewalk"]],
+    2.8
+  ]]], metresToPixels);
 
   mapInstance.addLayer({
     id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
@@ -227,8 +235,8 @@ function addPilotStreetLayers(mapInstance) {
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
-        "line-color": "#c5c8c3", "line-width": ["*", 2.8, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
+        "line-color": "#c5c8c3", "line-width": mappedSidewalkPx(side),
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", mappedSidewalkPx(side), 2]]],
         "line-opacity": 0.98
       }
     });
@@ -237,7 +245,7 @@ function addPilotStreetLayers(mapInstance) {
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], mappedSidewalkPx(side), ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.95
       }
     });
@@ -331,6 +339,14 @@ function addCityLayers(mapInstance) {
       ["case", ["==", ["get", "sidewalk"], side], side, null]],
     ["literal", ["yes", "separate", "raised", "flush", "lane", side]]
   ];
+  const mappedSidewalkPx = (side) => ["*", ["min", 8, ["max", 0.8, ["coalesce",
+    ["to-number", ["get", "sidewalk:" + side + ":width"]],
+    ["to-number", ["get", "sidewalk:width:" + side]],
+    ["to-number", ["get", "width:sidewalk:" + side]],
+    ["to-number", ["get", "sidewalk:width"]],
+    ["to-number", ["get", "width:sidewalk"]],
+    2.8
+  ]]], metresToPixels);
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   // Centerlines remain available for lane markings, bridge/tunnel styling and sidewalk offsets.
@@ -512,8 +528,8 @@ function addCityLayers(mapInstance) {
       filter: ["all", line, sidewalkOnSide(side)],
       paint: {
         "line-color": "#c5c8c3",
-        "line-width": ["*", 2.8, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 1.4, metresToPixels]]],
+        "line-width": mappedSidewalkPx(side),
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", mappedSidewalkPx(side), 2]]],
         "line-opacity": 0.98
       }
     });
@@ -523,7 +539,7 @@ function addCityLayers(mapInstance) {
       paint: {
         "line-color": "#747b77",
         "line-width": ["*", 0.35, metresToPixels],
-        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["*", 2.95, metresToPixels]]],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], mappedSidewalkPx(side), ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.95
       }
     });
