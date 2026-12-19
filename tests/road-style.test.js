@@ -231,3 +231,21 @@ test("estimated curb edges sit just outside the sidewalk including curb half-wid
     }
   }
 });
+
+
+test("paired sidewalks and outer curbs honor mapped sidewalk widths in pilot and city views", () => {
+  for (const [start, end, sidewalkId, curbId] of [
+    ["function addPilotStreetLayers", "function addCityLayers", "pilot-sidewalks", "pilot-curb-edges"],
+    ["function addCityLayers", "function addAerialReference", "city-sidewalks", "city-curb-edges"]
+  ]) {
+    const section = app.slice(app.indexOf(start), app.indexOf(end));
+    assert.match(section, /const bothSidewalkWidthPx = \["\*", 2, \["min", 8, \["max", 0\.8, \["coalesce",/);
+    assert.match(section, /\["get", "sidewalk:both:width"\]/);
+    assert.match(section, /\["get", "sidewalk:width"\]/);
+    const sidewalk = section.slice(section.indexOf('id: "' + sidewalkId + '"'), section.indexOf('id: "' + curbId + '"'));
+    assert.match(sidewalk, /"line-width": \["\+", roadPx, bothSidewalkWidthPx\]/);
+    const curb = section.slice(section.indexOf('id: "' + curbId + '"'), section.indexOf("for (const [side, sign]"));
+    assert.match(curb, /"line-width": \["\+", roadPx, bothSidewalkWidthPx, curbWidthPx\]/);
+    assert.match(curb, /"line-gap-width": \["\+", roadPx, bothSidewalkWidthPx\]/);
+  }
+});
