@@ -317,6 +317,29 @@ function addCityLayers(mapInstance) {
     }
   });
 
+  // Curated 2.5D PNG buildings are separate from the fixed street/land layer.
+  // Each GeoJSON point stores the ground anchor and the sprite ID for one custom building.
+  mapInstance.addSource("custom-building-sprites", {
+    type: "geojson",
+    data: "/data/custom-buildings.geojson"
+  });
+  mapInstance.addLayer({
+    id: "city-custom-building-sprites",
+    type: "symbol",
+    source: "custom-building-sprites",
+    minzoom: 14,
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 1],
+      "icon-anchor": "bottom",
+      "icon-pitch-alignment": "viewport",
+      "icon-rotation-alignment": "viewport",
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-padding": 0
+    }
+  });
+
   mapInstance.addLayer({
     id: "city-road-surfaces",
     type: "fill",
@@ -709,6 +732,33 @@ function addAerialReference(mapInstance) {
   }, "city-roads-casing");
 }
 
+async function loadCustomBuildingSprites(mapInstance) {
+  try {
+    const response = await fetch("/data/building-sprites.json", { cache: "no-store" });
+    if (!response.ok) return;
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.assets)) return;
+    for (const asset of manifest.assets) {
+      if (!asset || typeof asset.id !== "string" ||
+          !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(asset.id) ||
+          typeof asset.url !== "string" ||
+          !asset.url.startsWith("/assets/buildings/") ||
+          !asset.url.toLowerCase().endsWith(".png")) continue;
+      if (mapInstance.hasImage(asset.id)) continue;
+      await new Promise((resolve) => {
+        mapInstance.loadImage(asset.url, (error, image) => {
+          if (!error && image && !mapInstance.hasImage(asset.id)) {
+            mapInstance.addImage(asset.id, image);
+          }
+          resolve();
+        });
+      });
+    }
+  } catch (error) {
+    console.warn("Custom building sprites could not be loaded:", error);
+  }
+}
+
 async function initMap() {
   let config = {};
   try {
@@ -758,6 +808,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
+          loadCustomBuildingSprites(map);
           addAerialTracedSurfaces(map);
           addAerialReference(map);
           showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای آغازین ۲٫۵بعدی و شمال‌بالاست؛ برای بازگشت به نمای تخت از دکمهٔ تغییر نما استفاده کن. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی‌ها، پیاده‌روها، جدول‌ها و نوار میانی بلوار در بخش‌هایی به‌صورت شماتیک و تخمینی نمایش داده می‌شوند؛ این موارد برداشت نقشه‌برداری یا اندازه‌گیری هوایی نیستند. میدان‌های دارای هندسهٔ واقعی در دادهٔ معابر با برجستگی ملایم نمایش داده می‌شوند؛ در میدان ولایت نیز سایهٔ پل‌های ثبت‌شده و اختلاف سطح مسیرهای پل و زیرگذر قابل تشخیص است. هندسهٔ جزیره‌ها و فضای سبزِ فاقد دادهٔ معتبر حدس زده نمی‌شود. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
