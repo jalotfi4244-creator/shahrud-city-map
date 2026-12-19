@@ -9,6 +9,24 @@
       "floors": 3,
       "style": "modern-flat-roof",
       "description": "نمونهٔ گرافیکی سه‌طبقه؛ مدل نمایشی و نه تصویر یک ساختمان شناسایی‌شده در شهر"
+    },
+    {
+      "id": "commercial-2floor",
+      "url": "/assets/buildings/commercial-2floor.svg",
+      "format": "svg",
+      "category": "commercial",
+      "floors": 2,
+      "style": "corner-glass-shop",
+      "description": "نمونهٔ گرافیکی ساختمان تجاری دوطبقه"
+    },
+    {
+      "id": "apartment-5floor",
+      "url": "/assets/buildings/apartment-5floor.svg",
+      "format": "svg",
+      "category": "residential",
+      "floors": 5,
+      "style": "modern-apartment",
+      "description": "نمونهٔ گرافیکی آپارتمان پنج‌طبقه"
     }
   ]
 }
