@@ -1,0 +1,64 @@
+name: Build filled Shahrud SVG map
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-shahrud-filled-svg.yml"
+      - "scripts/build-city-svg.py"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-filled-svg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find latest successful Shahrud OSM extraction
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs?per_page=100")
+          RUN_ID=$(echo "${RUNS}" | jq -r '[.workflow_runs[] | select(.name == "Extract Shahrud city OSM data" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')
+          test -n "${RUN_ID}"
+          ARTIFACTS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          AID=$(echo "${ARTIFACTS}" | jq -r '[.artifacts[] | select(.name == "shahrud-city-osm-data" and .expired == false)] | first | .id // empty')
+          test -n "${AID}"
+          echo "artifact_id=${AID}" >> "${GITHUB_OUTPUT}"
+          echo "source_run=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+      - name: Download the actual city geometry package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AID: ${{ steps.source.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${AID}/zip" -o source.zip
+          mkdir input output
+          unzip -q source.zip -d input
+          test -s input/shahrud-city-boundary-candidate.geojson
+          test -s input/shahrud-roads.geojson
+      - name: Install geometry libraries
+        run: python -m pip install --disable-pip-version-check shapely pyproj
+      - name: Render the filled SVG map
+        run: |
+          set -euo pipefail
+          python scripts/build-city-svg.py input output/shahrud-city-base.svg
+          test -s output/shahrud-city-base.svg
+          grep -q 'shahrud-city-map' output/shahrud-city-base.svg
+          stat -c 'Filled city SVG: %s bytes' output/shahrud-city-base.svg
+          printf 'OpenStreetMap contributors; buildings and shops excluded.\n' > output/NOTICE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-city-filled-svg
+          path: |
+            output/shahrud-city-base.svg
+            output/NOTICE.txt
+          if-no-files-found: error
+          retention-days: 30
