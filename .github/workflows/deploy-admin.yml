@@ -1,0 +1,36 @@
+name: Deploy Shahrud admin editor to Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/admin.html"
+      - "public/admin.css"
+      - "public/admin.js"
+      - ".github/workflows/deploy-admin.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-shahrud-admin-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy Worker and static admin assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "077c7345341627e19a74ebe203df69cd"
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          npm install --no-audit --no-fund
+          npx wrangler deploy
