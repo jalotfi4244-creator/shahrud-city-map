@@ -10,24 +10,22 @@ Land parcels are a separate required GIS layer. The current OSM extract does not
 
 See [the street-first and parcel accuracy policy](docs/current-map-scope.md). OSM road widths are still mostly incomplete; explicit widths are used where available, while lane/class-based display widths remain estimates rather than surveyed dimensions.
 
-## Current deployed stage
+## Current deployed stage — 19 December 2026
 
-- Cloudflare Worker and static application are deployed.
-- The web app has a MapLibre + PMTiles vector-overlay path, with Leaflet as a fallback. Third-party OSM raster tiles are not used as a background, so unmanaged OSM shop labels cannot leak into the map.
-- The old pilot archive containing OSM shop POIs was removed. A clean replacement is published at `/data/shahrud-market-pilot.pmtiles`; its QA confirms 1,207 valid features and zero shop POIs. The live map still covers only the small market pilot, not all of Shahrud.
-- Map pan, zoom and browser geolocation are enabled.
-- OpenStreetMap attribution is retained.
+- Cloudflare Worker and the mobile-first Persian web application are deployed.
+- The active citywide map source is `/data/shahrud-city-roads.pmtiles`, published by [deployment run 50483277901](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50483277901) from successful build run 50483217982.
+- The published city archive is deliberately road-only: buildings, amenities, waterways, green-space overlays and shop POIs are not displayed. Stores remain administrator-created and approved only.
+- The citywide vector archive was rebuilt successfully; the GIS regression suite, application tests, production build and JavaScript syntax checks all passed on commit `2b0f7de731bb8839ac8532032a1b115c44cea2c6`.
+- The latest renderer adjustment increases the visibility of central road markings at higher zoom levels.
+- Map pan, zoom, browser geolocation and the optional aerial-reference toggle are available. OpenStreetMap attribution is retained.
 
-Not implemented yet:
-- Public deployment of the five-layer citywide PMTiles archive (the latest clipped archive is a QA artifact, not yet hosted for public use)
-- The final 2.5D map style and multi-layer cartographic hierarchy
-- Persian place/street search
-- Admin-authenticated store CRUD, product, merchant and moderation APIs
-- D1 database binding and applied migrations (the store schema and audit-hardening migration exist, but no database has been provisioned)
+Important accuracy limits:
+- Road alignments and most widths still come from OSM. Widths inferred from road class or lane count are estimates, not field-surveyed dimensions.
+- The asphalt-like road display is not yet a complete manual digitization from current aerial imagery. Sidewalks, curbs, medians, crossings, bridges and grade-separated junctions must not be treated as verified unless their source geometry is explicitly validated.
+- The aerial-reference layer is optional and its coverage/resolution is not guaranteed. It has not yet been used to derive the published road geometry.
+- The final 2.5D cartographic treatment, authoritative parcel boundaries, Persian street search, admin store/product APIs and D1 database provisioning remain future work.
 
-The Worker currently serves the clean market-pilot PMTiles archive through its byte-range endpoint. That small-file implementation is suitable only for the pilot; the full-city archive remains a separate QA artifact pending visual review and production object storage.
-
-## Full-city extraction and citywide vector-tile QA — 18 December 2026
+## Full-city extraction and citywide vector-tile QA — 19 December 2026
 
 The latest clean full-city extraction completed in [run 50328147087](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50328147087), artifact ID `17239429696`. The source GeoJSON contains 8,491 features: 5,744 roads, 562 buildings, 361 amenities, 255 landuse features, 91 natural features and 127 waterways. OSM shop/business features are not included in the retained display data. The raw PBF is an ephemeral workflow intermediate and is not retained in the uploaded artifact.
 
