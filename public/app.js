@@ -211,18 +211,6 @@ function addPilotStreetLayers(mapInstance) {
       }
     });
   }
-  // No boulevard median is inferred from road class or lane count.
-  // Add median/island geometry only when explicitly mapped or aerially traced.
-  mapInstance.addLayer({
-    id: "pilot-estimated-boulevard-median", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
-    filter: estimatedMedianRoad,
-    paint: {
-      "line-color": "#87977d",
-      "line-width": ["+", roadPx, estimatedMedianPx],
-      "line-gap-width": roadPx,
-      "line-opacity": 0.95
-    }
-  });
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
@@ -494,18 +482,6 @@ function addCityLayers(mapInstance) {
       }
     });
   }
-  // No boulevard median is inferred from road class or lane count.
-  // Add median/island geometry only when explicitly mapped or aerially traced.
-  mapInstance.addLayer({
-    id: "city-estimated-boulevard-median", type: "line", source, "source-layer": "roads", minzoom: 15,
-    filter: estimatedMedianRoad,
-    paint: {
-      "line-color": "#87977d",
-      "line-width": ["+", roadPx, estimatedMedianPx],
-      "line-gap-width": roadPx,
-      "line-opacity": 0.95
-    }
-  });
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
