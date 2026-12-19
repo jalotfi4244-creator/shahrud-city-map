@@ -678,6 +678,26 @@ function addCityLayers(mapInstance) {
       "icon-padding": 0
     }
   });
+  // Temporary local preview layer: a sprite can be tested on a hand-drawn footprint
+  // without creating an approved/public building record.
+  mapInstance.addSource("building-sprite-preview", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] }
+  });
+  mapInstance.addLayer({
+    id: "city-building-sprite-preview",
+    type: "symbol",
+    source: "building-sprite-preview",
+    minzoom: 14,
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-size": ["coalesce", ["to-number", ["get", "scale"]], 0.34],
+      "icon-anchor": "bottom",
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-padding": 0
+    }
+  });
 
 }
 
@@ -735,8 +755,33 @@ function addAerialReference(mapInstance) {
 
 async function loadCustomBuildingSprites(mapInstance) {
   try {
+    const assets = new Map();
+    const catalogResponse = await fetch("/data/building-sprites.json", { cache: "no-store" });
+    if (catalogResponse.ok) {
+      const catalog = await catalogResponse.json();
+      if (catalog && Array.isArray(catalog.assets)) {
+        for (const asset of catalog.assets) {
+          if (asset && typeof asset.id === "string" &&
+              /^[a-z0-9][a-z0-9_-]{0,63}$/.test(asset.id) &&
+              typeof asset.url === "string" &&
+              asset.url.startsWith("/assets/buildings/") &&
+              /\\.(png|svg)$/i.test(asset.url)) {
+            assets.set(asset.id, asset.url);
+          }
+        }
+      }
+    }
     const response = await fetch("/api/buildings", { cache: "no-store" });
-    if (!response.ok) return;
+    if (!response.ok) {
+      for (const [id, url] of assets) {
+        if (mapInstance.hasImage(id)) continue;
+        await new Promise((resolve) => mapInstance.loadImage(url, (error, image) => {
+          if (!error && image && !mapInstance.hasImage(id)) mapInstance.addImage(id, image);
+          resolve();
+        }));
+      }
+      return;
+    }
     const collection = await response.json();
     if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features)) return;
     const source = mapInstance.getSource("custom-building-sprites");
@@ -760,14 +805,13 @@ async function loadCustomBuildingSprites(mapInstance) {
       ]);
     }
 
-    const assets = new Map();
     for (const feature of collection.features) {
       const properties = feature && feature.properties;
       if (!properties || typeof properties.sprite !== "string" ||
           !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(properties.sprite) ||
           typeof properties.asset_url !== "string" ||
           !properties.asset_url.startsWith("/assets/buildings/") ||
-          !properties.asset_url.toLowerCase().endsWith(".png")) continue;
+          !/\\.(png|svg)$/i.test(properties.asset_url)) continue;
       assets.set(properties.sprite, properties.asset_url);
     }
     for (const [id, url] of assets) {
@@ -945,6 +989,7 @@ function addFootprintPreview(mapInstance) {
   const clearButton = document.querySelector("#footprint-clear-button");
   const undoButton = document.querySelector("#footprint-undo-button");
   const exportButton = document.querySelector("#footprint-export-button");
+  const spritePreviewButton = document.querySelector("#footprint-sprite-preview-button");
   let drawing = false;
   let coordinates = [];
   let completedFeature = null;
@@ -1010,6 +1055,7 @@ function addFootprintPreview(mapInstance) {
     finishButton.disabled = true;
     undoButton.disabled = true;
     exportButton.disabled = false;
+    spritePreviewButton.disabled = false;
     render();
     const area = approximateArea(coordinates);
     showNotice("پیش‌نمایش محدودهٔ ساختمان آماده است",
@@ -1028,6 +1074,8 @@ function addFootprintPreview(mapInstance) {
       coordinates = [];
       completedFeature = null;
       exportButton.disabled = true;
+      spritePreviewButton.disabled = true;
+      mapInstance.getSource("building-sprite-preview").setData({ type: "FeatureCollection", features: [] });
       undoButton.disabled = true;
       render();
     }
@@ -1047,6 +1095,23 @@ function addFootprintPreview(mapInstance) {
     showNotice("آخرین نقطه برگشت", coordinates.length
       ? "تعداد نقاط فعلی: " + coordinates.length + ". می‌توانی نقطهٔ دیگری اضافه کنی یا محدوده را نهایی کنی."
       : "هنوز نقطه‌ای برای محدوده ثبت نشده است.");
+  });
+  spritePreviewButton.addEventListener("click", () => {
+    if (!completedFeature) return;
+    const ring = completedFeature.geometry.coordinates[0].slice(0, -1);
+    if (ring.length < 3) return;
+    const anchor = ring.reduce((sum, point) => [sum[0] + point[0] / ring.length, sum[1] + point[1] / ring.length], [0, 0]);
+    const preview = {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: { sprite: "residential-3floor", scale: 0.34 },
+        geometry: { type: "Point", coordinates: anchor }
+      }]
+    };
+    mapInstance.getSource("building-sprite-preview").setData(preview);
+    showNotice("نمونهٔ سه‌طبقه روی محدوده قرار گرفت",
+      "این فقط پیش‌نمایش یک مدل گرافیکی عمومی است؛ ساختمان واقعی این محل را شناسایی نمی‌کند و در پایگاه داده ذخیره نمی‌شود. اندازه و جهت مدل در مرحلهٔ تنظیم نهایی اصلاح می‌شود.");
   });
   exportButton.addEventListener("click", () => {
     if (!completedFeature) return;
@@ -1074,6 +1139,8 @@ function addFootprintPreview(mapInstance) {
     finishButton.disabled = true;
     undoButton.disabled = true;
     exportButton.disabled = true;
+    spritePreviewButton.disabled = true;
+    mapInstance.getSource("building-sprite-preview").setData({ type: "FeatureCollection", features: [] });
     render();
     showNotice("محدوده پاک شد", "هیچ اطلاعاتی ذخیره نشده بود؛ پیش‌نمایش محلی پاک شد.");
   });
