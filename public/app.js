@@ -771,15 +771,26 @@ async function loadCustomBuildingSprites(mapInstance) {
         }
       }
     }
+
+    const registerImage = async (id, url) => {
+      if (mapInstance.hasImage(id)) return;
+      await new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => {
+          if (!mapInstance.hasImage(id)) mapInstance.addImage(id, image);
+          resolve();
+        };
+        image.onerror = () => {
+          console.warn("Building sprite could not be loaded:", url);
+          resolve();
+        };
+        image.src = url;
+      });
+    };
+
     const response = await fetch("/api/buildings", { cache: "no-store" });
     if (!response.ok) {
-      for (const [id, url] of assets) {
-        if (mapInstance.hasImage(id)) continue;
-        await new Promise((resolve) => mapInstance.loadImage(url, (error, image) => {
-          if (!error && image && !mapInstance.hasImage(id)) mapInstance.addImage(id, image);
-          resolve();
-        }));
-      }
+      for (const [id, url] of assets) await registerImage(id, url);
       return;
     }
     const collection = await response.json();
@@ -814,17 +825,7 @@ async function loadCustomBuildingSprites(mapInstance) {
           !/\.(png|svg)$/i.test(properties.asset_url)) continue;
       assets.set(properties.sprite, properties.asset_url);
     }
-    for (const [id, url] of assets) {
-      if (mapInstance.hasImage(id)) continue;
-      await new Promise((resolve) => {
-        mapInstance.loadImage(url, (error, image) => {
-          if (!error && image && !mapInstance.hasImage(id)) {
-            mapInstance.addImage(id, image);
-          }
-          resolve();
-        });
-      });
-    }
+    for (const [id, url] of assets) await registerImage(id, url);
   } catch (error) {
     console.warn("Approved custom buildings could not be loaded:", error);
   }
