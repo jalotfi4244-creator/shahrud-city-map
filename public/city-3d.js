@@ -30,7 +30,12 @@ $("#world-canvas").append(renderer.domElement);
 const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=.065; controls.enablePan=true;
 controls.enableRotate=false;
-// Allow close-up inspection: 60x orthographic zoom, with a slightly faster wheel/pinch response.
+// On touch devices, use one finger for map panning. Disable OrbitControls' two-pointer
+// dolly/pan gesture: iOS can deliver an incomplete second-pointer record after a touch
+// is cancelled, which makes OrbitControls read an undefined pointer position.
+controls.touches.ONE = THREE.TOUCH.PAN;
+controls.touches.TWO = -1;
+// Keep zoom available through wheel and the explicit on-screen zoom buttons.
 controls.minZoom=.7; controls.maxZoom=120; controls.zoomSpeed=1.6;
 controls.target.set(0,0,0); controls.update();
 const hemi = new THREE.HemisphereLight(0xe9f3eb,0x59665b,2.1); world.add(hemi);
