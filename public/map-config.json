@@ -1,7 +1,7 @@
 {
-  "cityPmtilesUrl": "",
+  "cityPmtilesUrl": "/data/shahrud-city-roads.pmtiles",
   "pilotPmtilesUrl": "/data/shahrud-market-pilot.pmtiles",
-  "coverage": "market-pilot-only",
+  "coverage": "citywide-roads-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
     "artifactRunId": 50402074696,
@@ -106,5 +106,18 @@
     "artifactZipBytes": 8247402,
     "pmtilesBytes": 3579414,
     "productionUrl": ""
+  },
+  "publishedRoadOnly": {
+    "status": "published-worker-asset",
+    "sourceRunId": 50461892300,
+    "assetPath": "/data/shahrud-city-roads.pmtiles",
+    "layers": [
+      "roads"
+    ],
+    "buildings": false,
+    "amenities": false,
+    "waterways": false,
+    "greenOpen": false,
+    "stores": "admin-created-only"
   }
 }
