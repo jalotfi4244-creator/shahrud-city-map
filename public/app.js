@@ -680,13 +680,13 @@ function addCityLayers(mapInstance) {
     paint: { "line-color": "#748b68", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 18, 1.4], "line-opacity": 0.75 }
   });
   mapInstance.addLayer({
-    id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "amenities", minzoom: 15,
+    id: "city-mapped-tree-shadows", type: "circle", source, "source-layer": "green_open", minzoom: 15,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.8],
       "circle-color": "#36533b", "circle-opacity": 0.48, "circle-translate": [1.5, 2.2] }
   });
   mapInstance.addLayer({
-    id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "amenities", minzoom: 15,
+    id: "city-mapped-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
     filter: ["all", point, ["==", ["get", "natural"], "tree"]],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 18, 6.1],
       "circle-color": ["match", ["get", "leaf_type"], "needleleaved", "#557a54", "broadleaved", "#6f925c", "#628557"],
