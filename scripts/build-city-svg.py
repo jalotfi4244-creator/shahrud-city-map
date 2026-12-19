@@ -228,19 +228,22 @@ def main():
         add(median_geom.buffer(-0.9).intersection(median_geom),"#a8c78b","none",0)
     if bridge_polys:
         bridge_geom=unary_union(bridge_polys)
-        river_bridge_geom=unary_union([ln.buffer(bw/2+1.8,cap_style=1,join_style=1) for ln,bw,hw,bname in river_crossing_bridges]) if river_crossing_bridges else GeometryCollection()
+        river_bridge_geom=unary_union([ln.buffer(bw/2+4.0,cap_style=1,join_style=1) for ln,bw,hw,bname in river_crossing_bridges]) if river_crossing_bridges else GeometryCollection()
+        other_bridge_geom=bridge_geom.difference(river_bridge_geom) if not river_bridge_geom.is_empty else bridge_geom
+        if not other_bridge_geom.is_empty:
+            add(other_bridge_geom,"#59666a","#d4cbb8",1.3)
         if not river_bridge_geom.is_empty:
-            add(river_bridge_geom.buffer(2.0).difference(river_bridge_geom),"#34464b","none",0,0.34)
-        add(bridge_geom,"#59666a","#e2d9c6",3.0)
+            add(river_bridge_geom.buffer(3.0).difference(river_bridge_geom),"#26383e","none",0,0.42)
+            add(river_bridge_geom,"#667477","#eee5d2",4.2)
         # Detailed parapet rails and deck joints on bridges crossing the river.
         for bl,bw,bhw,bname in river_crossing_bridges:
             for side in (-1,1):
-                try: rail=bl.parallel_offset(bw/2+1.4,"left" if side<0 else "right",join_style=1)
+                try: rail=bl.parallel_offset(bw/2+3.0,"left" if side<0 else "right",join_style=1)
                 except: continue
                 for rs in lineal(rail):
                     pts=[project(x,y) for x,y in rs.coords]
                     d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
-                    chunks.append(f'<path d="{d}" fill="none" stroke="#e9e0cd" stroke-width="2.8" opacity="0.98"/>')
+                    chunks.append(f'<path d="{d}" fill="none" stroke="#f4eddd" stroke-width="5.2" opacity="1.0"/>')
             # Short transverse expansion joints give the deck a built structure.
             dist=8.0
             while dist < bl.length-5:
@@ -251,7 +254,7 @@ def main():
                     nx,ny=-dy/norm,dx/norm
                     a=project(q.x-nx*bw*0.52,q.y-ny*bw*0.52)
                     b=project(q.x+nx*bw*0.52,q.y+ny*bw*0.52)
-                    chunks.append(f'<path d="M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}" stroke="#39484b" stroke-width="1.5" opacity=".58"/>')
+                    chunks.append(f'<path d="M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}" stroke="#405054" stroke-width="2.4" opacity=".72"/>')
                 dist+=12.0
     if tunnel_polys: add(unary_union(tunnel_polys),"#41494b")
 
