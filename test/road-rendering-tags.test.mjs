@@ -88,11 +88,15 @@ test("estimated sidewalks respect explicit no tags independently on each side", 
   assert.equal(occurrences("filter: estimatedSidewalkRoad(side)"), 4);
 });
 
-test("mapped boulevard medians and traffic islands receive lightweight raised curb styling", () => {
-  for (const id of [
-    'id: "city-boulevard-median-curb-shadow"',
-    'id: "city-boulevard-median-curb-highlight"',
-  ]) assert.ok(source.includes(id), `missing raised median curb layer: ${id}`);
-  assert.ok(source.includes('"line-translate-anchor": "viewport"'));
-  assert.ok(source.includes('"line-color": "#c5d2a7"'));
+test("boulevard medians are visibly rendered from road lines without green-space source data", () => {
+  const start = source.indexOf('id: "city-boulevard-median-curb-shadow"');
+  const end = source.indexOf('id: "city-boulevard-median-dashes"', start);
+  assert.ok(start >= 0 && end > start, "missing boulevard median ribbon layers");
+  const block = source.slice(start, end);
+  assert.ok(block.includes('"source-layer": "roads"'), "median must use the published road-only source");
+  assert.ok(block.includes('12, 4.5, 13, 6.5, 14, 9.5'), "median curb must be visible at normal zoom");
+  assert.ok(block.includes('"line-color": "#82a866"'), "missing green median surface");
+  assert.ok(block.includes('"line-color": "#c5d99b"'), "missing raised curb highlight");
+  assert.ok(source.includes('id: "city-boulevard-decorative-trees"'));
+  assert.ok(source.includes('"text-allow-overlap": true'));
 });
