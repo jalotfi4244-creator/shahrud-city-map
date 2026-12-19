@@ -203,7 +203,7 @@ function addPilotStreetLayers(mapInstance) {
     mapInstance.addLayer({
       id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: estimatedSidewalkRoad(side),
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#c5c8c3", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
         "line-opacity": 0.9
@@ -212,7 +212,7 @@ function addPilotStreetLayers(mapInstance) {
     mapInstance.addLayer({
       id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: estimatedSidewalkRoad(side),
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
         "line-opacity": 0.9
@@ -222,19 +222,19 @@ function addPilotStreetLayers(mapInstance) {
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "pilot-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#c5c8c3", "line-width": mappedSidewalkPx(side),
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", mappedSidewalkPx(side), 2]]],
         "line-opacity": 0.98
@@ -243,7 +243,7 @@ function addPilotStreetLayers(mapInstance) {
     mapInstance.addLayer({
       id: "pilot-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], mappedSidewalkPx(side), ["*", 0.175, metresToPixels]]],
         "line-opacity": 0.95
@@ -495,7 +495,7 @@ function addCityLayers(mapInstance) {
     mapInstance.addLayer({
       id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: estimatedSidewalkRoad(side),
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#c5c8c3", "line-width": estimatedSidewalkPx,
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
         "line-opacity": 0.9
@@ -504,7 +504,7 @@ function addCityLayers(mapInstance) {
     mapInstance.addLayer({
       id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: estimatedSidewalkRoad(side),
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77", "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
         "line-opacity": 0.9
@@ -514,19 +514,19 @@ function addCityLayers(mapInstance) {
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#c5c8c3",
         "line-width": mappedSidewalkPx(side),
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", mappedSidewalkPx(side), 2]]],
@@ -536,7 +536,7 @@ function addCityLayers(mapInstance) {
     mapInstance.addLayer({
       id: "city-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
       filter: ["all", line, sidewalkOnSide(side)],
-      paint: {
+      paint: { "line-cap": "round", "line-join": "round",
         "line-color": "#747b77",
         "line-width": ["*", 0.35, metresToPixels],
         "line-offset": ["*", sign, ["+", ["/", roadPx, 2], mappedSidewalkPx(side), ["*", 0.175, metresToPixels]]],
