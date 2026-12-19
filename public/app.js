@@ -219,15 +219,22 @@ function addPilotStreetLayers(mapInstance) {
       }
     });
   }
+  const bothSidewalkWidthPx = ["*", 2, ["min", 8, ["max", 0.8, ["coalesce",
+    ["to-number", ["get", "sidewalk:both:width"]],
+    ["to-number", ["get", "sidewalk:width"]],
+    ["to-number", ["get", "width:sidewalk"]],
+    2.8
+  ]]], metresToPixels];
+  const curbWidthPx = ["*", 0.35, metresToPixels];
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, bothSidewalkWidthPx], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "pilot-curb-edges", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
-    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, bothSidewalkWidthPx, curbWidthPx], "line-gap-width": ["+", roadPx, bothSidewalkWidthPx], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
@@ -511,15 +518,22 @@ function addCityLayers(mapInstance) {
       }
     });
   }
+  const bothSidewalkWidthPx = ["*", 2, ["min", 8, ["max", 0.8, ["coalesce",
+    ["to-number", ["get", "sidewalk:both:width"]],
+    ["to-number", ["get", "sidewalk:width"]],
+    ["to-number", ["get", "width:sidewalk"]],
+    2.8
+  ]]], metresToPixels];
+  const curbWidthPx = ["*", 0.35, metresToPixels];
   mapInstance.addLayer({
     id: "city-sidewalks", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-gap-width": roadPx, "line-opacity": 0.98 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#c5c8c3", "line-width": ["+", roadPx, bothSidewalkWidthPx], "line-gap-width": roadPx, "line-opacity": 0.98 }
   });
   mapInstance.addLayer({
     id: "city-curb-edges", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, hasBothSidewalks],
-    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, ["*", 3.65, metresToPixels]], "line-gap-width": ["+", roadPx, ["*", 3.2, metresToPixels]], "line-opacity": 0.9 }
+    paint: { "line-cap": "round", "line-join": "round", "line-color": "#747b77", "line-width": ["+", roadPx, bothSidewalkWidthPx, curbWidthPx], "line-gap-width": ["+", roadPx, bothSidewalkWidthPx], "line-opacity": 0.9 }
   });
 
   for (const [side, sign] of [["left", -1], ["right", 1]]) {
