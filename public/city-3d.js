@@ -41,7 +41,7 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const trafficGroup = new THREE.Group(); world.add(trafficGroup);
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), cars=[], signals=new Map();
-const treePositions=[], mappedSignalPoints=[];
+const treePositions=[], mappedSignalPoints=[], curbSegments=[], sidewalkSegments=[];
 let elapsed=0, paused=false, desiredCars=0, allRoads=[];
 const vehiclePalette=["#ece9df","#d7d9d5","#aeb6b7","#9c292b","#254b70","#c5b18a","#f2f0e8","#343a3b"];
 const vehicleTypes=[
@@ -71,10 +71,87 @@ function addPolygonGeometry(geometryList,coordinates){
   for(let h=1;h<coordinates.length;h++){const ring=projectRing(coordinates[h]);if(ring.length<4)continue;const hole=new THREE.Path();hole.moveTo(ring[0][0],ring[0][1]);for(let i=1;i<ring.length;i++)hole.lineTo(ring[i][0],ring[i][1]);shape.holes.push(hole);}
   const g=new THREE.ShapeGeometry(shape,1);g.rotateX(-Math.PI/2);g.translate(0,.08,0);geometryList.push(g);
 }
+function roadWidthMeters(properties){
+  const explicit=Number.parseFloat(properties?.["width:carriageway"]||properties?.width);
+  if(Number.isFinite(explicit)&&explicit>=2.5&&explicit<=40)return explicit;
+  const lanes=Number.parseFloat(properties?.lanes);
+  if(Number.isFinite(lanes)&&lanes>0&&lanes<=10)return lanes*3.3+1.4;
+  return ({motorway:18,trunk:15,primary:12,secondary:10,tertiary:8.5,unclassified:7.5,residential:6.5,living_street:5.5,service:4.5,track:3.5})[properties?.highway]||5;
+}
+function collectCurbRing(ring,seen){
+  if(!Array.isArray(ring)||ring.length<4)return;
+  const pts=ring.map(([lon,lat])=>worldPoint(lon,lat));
+  let area=0;for(let i=0;i<pts.length-1;i++)area+=pts[i].x*pts[i+1].z-pts[i+1].x*pts[i].z;
+  const orientation=area>=0?1:-1;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+    if(len<1.5)continue;
+    const nx=orientation*(dz/len),nz=orientation*(-dx/len),angle=Math.atan2(-dz,dx);
+    for(let d=0;d<len;d+=3.8){
+      const t=Math.min(1,(d+1.9)/len),x=a.x+dx*t,z=a.z+dz*t;
+      const key=Math.round(x/2)+":"+Math.round(z/2);
+      if(seen.has(key))continue;seen.add(key);
+      curbSegments.push({x:x+nx*.08,z:z+nz*.08,angle});
+    }
+  }
+}
+function collectMappedSidewalks(feature,points){
+  const tag=String(feature.properties?.sidewalk||"").toLowerCase();
+  if(!["both","left","right"].includes(tag)||points.length<2)return;
+  const width=roadWidthMeters(feature.properties);
+  const sides=tag==="both"?[-1,1]:[tag==="left"?1:-1];
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+    if(len<1)continue;
+    const ux=dx/len,uz=dz/len,angle=Math.atan2(-uz,ux);
+    for(const side of sides){
+      const nx=-uz*side,nz=ux*side,offset=width/2+1.15;
+      for(let d=0;d<len;d+=3.8){
+        const t=Math.min(1,(d+1.9)/len);
+        sidewalkSegments.push({x:a.x+dx*t+nx*offset,z:a.z+dz*t+nz*offset,angle});
+      }
+    }
+  }
+}
+function buildRoadDetails(){
+  if(curbSegments.length){
+    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(3.8,.22,.30),new THREE.MeshStandardMaterial({color:"#a6a69a",roughness:.92}),curbSegments.length);
+    const dummy=new THREE.Object3D();
+    curbSegments.forEach((p,i)=>{dummy.position.set(p.x,.15,p.z);dummy.rotation.set(0,p.angle,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+    mesh.instanceMatrix.needsUpdate=true;cityGroup.add(mesh);
+  }
+  if(sidewalkSegments.length){
+    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(3.8,.12,2.3),new THREE.MeshStandardMaterial({color:"#b9b8ad",roughness:1}),sidewalkSegments.length);
+    const dummy=new THREE.Object3D();
+    sidewalkSegments.forEach((p,i)=>{dummy.position.set(p.x,.07,p.z);dummy.rotation.set(0,p.angle,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+    mesh.instanceMatrix.needsUpdate=true;cityGroup.add(mesh);
+  }
+}
+function addLaneMarkings(feature,points){
+  const lanes=Number.parseFloat(feature.properties?.lanes);
+  if(!Number.isFinite(lanes)||lanes<2||points.length<2)return;
+  const makeLine=(offset,color,dash,gap)=>{
+    const coords=points.map((p,i)=>{
+      const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
+      const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
+      return new THREE.Vector3(p.x-dz/len*offset,.145,p.z+dx/len*offset);
+    });
+    const geometry=new THREE.BufferGeometry().setFromPoints(coords);
+    const material=new THREE.LineDashedMaterial({color,dashSize:dash,gapSize:gap,transparent:true,opacity:.88});
+    const line=new THREE.Line(geometry,material);line.computeLineDistances();cityGroup.add(line);
+  };
+  if(lanes===2)makeLine(0,"#e5d4a0",5,3);
+  else{
+    makeLine(-1.65,"#eee9d9",4,4);makeLine(1.65,"#eee9d9",4,4);
+    makeLine(0,"#e5d4a0",5,3);
+  }
+}
 function addRoadLine(feature,signature){
   const coords=feature.geometry?.coordinates;if(!Array.isArray(coords)||coords.length<2)return;
   const highway=feature.properties?.highway;if(!["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","service"].includes(highway))return;
   const points=coords.map(([lon,lat])=>worldPoint(lon,lat));
+  collectMappedSidewalks(feature,points);
+  addLaneMarkings(feature,points);
   let length=0;for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
   if(length<45)return;
   const startNode=nodeKey(points[0]),endNode=nodeKey(points.at(-1));
@@ -105,15 +182,15 @@ async function loadCity(){
     }
   }
   await Promise.all(Array.from({length:Math.min(6,coords.length)},()=>tileWorker()));
-  const roadGeometries=[],seen=new Set(),treeSeen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0,treeRowCount=0;
+  const roadGeometries=[],seen=new Set(),treeSeen=new Set(),curbSeen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0,treeRowCount=0;
   for(const item of tiles){
     if(!item.result?.data)continue;
     tilesWithData++;
     const bytes=item.result.data instanceof Uint8Array?item.result.data:new Uint8Array(item.result.data);
     const vectorTile=new VectorTile(new Pbf(bytes));
     for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"road_surfaces")){
-      if(f.geometry?.type==="Polygon"){addPolygonGeometry(roadGeometries,f.geometry.coordinates);surfaceCount++;}
-      else if(f.geometry?.type==="MultiPolygon"){for(const polygon of f.geometry.coordinates)addPolygonGeometry(roadGeometries,polygon);surfaceCount++;}
+      if(f.geometry?.type==="Polygon"){addPolygonGeometry(roadGeometries,f.geometry.coordinates);collectCurbRing(f.geometry.coordinates[0],curbSeen);surfaceCount++;}
+      else if(f.geometry?.type==="MultiPolygon"){for(const polygon of f.geometry.coordinates){addPolygonGeometry(roadGeometries,polygon);collectCurbRing(polygon[0],curbSeen);}surfaceCount++;}
     }
     for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"roads")){
       if(f.properties?.highway==="traffic_signals"&&f.geometry?.type==="Point"){
@@ -137,14 +214,15 @@ async function loadCity(){
     }
   }
   if(roadGeometries.length){const merged=mergeGeometries(roadGeometries,false);if(merged){const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0}));cityGroup.add(asphalt);}roadGeometries.forEach(g=>g.dispose());}
+  buildRoadDetails();
   allRoads=edges.filter(e=>e.length>100);
   if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
   if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
   buildTreeModels();
   buildSignals();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
-  detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(treePositions.length)+" درخت از "+fmt(treeRowCount)+" ردیف ثبت‌شده";
-  return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,tiles:tilesWithData,failedTiles:failed};
+  detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(curbSegments.length)+" قطعه جدول · "+fmt(sidewalkSegments.length)+" قطعه پیاده‌رو · "+fmt(treePositions.length)+" درخت";
+  return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,curbCount:curbSegments.length,sidewalkCount:sidewalkSegments.length,tiles:tilesWithData,failedTiles:failed};
 }
 function collectTreeRow(coords, seen){
   if(!Array.isArray(coords)||coords.length<2)return;
