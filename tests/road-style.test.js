@@ -249,3 +249,12 @@ test("paired sidewalks and outer curbs honor mapped sidewalk widths in pilot and
     assert.match(curb, /"line-gap-width": \["\+", roadPx, bothSidewalkWidthPx\]/);
   }
 });
+
+test("mapped below-grade roads without tunnel tags receive underpass treatment", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  assert.match(city, /const mappedUnderpass = \["all", line,[\s\S]*?\["<", \["to-number", \["get", "layer"\], 0\], 0\]/);
+  assert.match(city, /id: "city-underpass-shadow"[\s\S]*?filter: mappedUnderpass/);
+  assert.match(city, /id: "city-underpass-edge-casing"[\s\S]*?filter: mappedUnderpass/);
+  assert.match(city, /"line-gap-width": roadPx/);
+  assert.match(city, /\["!", \["has", "bridge"\]\]/);
+});
