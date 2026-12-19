@@ -26,14 +26,14 @@ test("current city renderer contains road-network layers and mapped street furni
   assert.match(app, /id: "city-bridge-deck-edges"/);
 });
 
-test("mapped buildings render as 2.5D blocks and custom PNG assets have a separate overlay", () => {
-  assert.match(app, /id: "city-building-blocks"/);
+test("all building renderers stay disabled during the streetscape-only phase", () => {
+  assert.match(app, /id: "city-building-blocks",[\\s\\S]*?layout: \\{ visibility: "none" \\}/);
+  assert.match(app, /id: "city-custom-building-sprites",[\\s\\S]*?layout: \\{[\\s\\S]*?visibility: "none"/);
+  assert.match(app, /id: "city-building-sprite-preview",[\\s\\S]*?layout: \\{[\\s\\S]*?visibility: "none"/);
   assert.match(app, /"source-layer": "buildings"/);
-  assert.match(app, /id: "city-custom-building-sprites"/);
-  assert.match(app, /loadCustomBuildingSprites\(map\)/);
+  assert.match(app, /loadCustomBuildingSprites\\(map\\)/);
+  assert.doesNotMatch(app, /setLayoutProperty\\("city-(?:custom-building-sprites|building-sprite-preview)"/);
   assert.doesNotMatch(app, /id: "city-building-shadows"/);
-  assert.doesNotMatch(app, /layer\("city-amenities"/);
-  assert.doesNotMatch(app, /layer\("city-green-polygons"/);
   assert.doesNotMatch(app, /id: "pilot-buildings-2-5d"/);
   assert.doesNotMatch(app, /id: "pilot-building-shadows"/);
 });
