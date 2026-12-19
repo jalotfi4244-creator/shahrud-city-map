@@ -157,6 +157,53 @@ function addPilotStreetLayers(mapInstance) {
       "line-dasharray": [2, 2], "line-opacity": 0.82
     }
   });
+  // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
+  // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
+  const estimatedSidewalkRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["!", ["has", "sidewalk"]], ["!", ["has", "sidewalk:left"]], ["!", ["has", "sidewalk:right"]], ["!", ["has", "sidewalk:both"]]
+  ];
+  const estimatedSidewalkM = ["match", ["get", "highway"],
+    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
+    "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
+  ];
+  const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
+  for (const [side, sign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "pilot-estimated-sidewalk-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: estimatedSidewalkRoad,
+      paint: {
+        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
+        "line-opacity": 0.9
+      }
+    });
+    mapInstance.addLayer({
+      id: "pilot-estimated-curb-" + side, type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+      filter: estimatedSidewalkRoad,
+      paint: {
+        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
+        "line-opacity": 0.9
+      }
+    });
+  }
+  // A central planted/raised median is only suggested on major roads mapped as 4+ lanes.
+  const estimatedMedianRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
+    [">=", ["to-number", ["get", "lanes"], 0], 4]
+  ];
+  const estimatedMedianPx = ["*", 2, metresToPixels];
+  mapInstance.addLayer({
+    id: "pilot-estimated-boulevard-median", type: "line", source, "source-layer": sourceLayer, minzoom: 15,
+    filter: estimatedMedianRoad,
+    paint: {
+      "line-color": "#9aab82",
+      "line-width": ["+", roadPx, estimatedMedianPx],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.95
+    }
+  });
   mapInstance.addLayer({
     id: "pilot-sidewalks", type: "line", source, "source-layer": sourceLayer, minzoom: 14,
     filter: ["all", line, bothSidewalks],
@@ -329,6 +376,53 @@ function addCityLayers(mapInstance) {
       "line-color": "#e4dfd4",
       "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.55, 19, 1.1],
       "line-dasharray": [2, 2], "line-opacity": 0.82
+    }
+  });
+  // Schematic sidewalks for roads without sidewalk tags. Widths are cartographic estimates,
+  // not aerially surveyed measurements; explicit OSM sidewalk tags above remain authoritative.
+  const estimatedSidewalkRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
+    ["!", ["has", "sidewalk"]], ["!", ["has", "sidewalk:left"]], ["!", ["has", "sidewalk:right"]], ["!", ["has", "sidewalk:both"]]
+  ];
+  const estimatedSidewalkM = ["match", ["get", "highway"],
+    "trunk", 3, "primary", 3, "secondary", 2.5, "tertiary", 2,
+    "unclassified", 1.6, "residential", 1.5, "living_street", 1.2, 1.5
+  ];
+  const estimatedSidewalkPx = ["*", estimatedSidewalkM, metresToPixels];
+  for (const [side, sign] of [["left", -1], ["right", 1]]) {
+    mapInstance.addLayer({
+      id: "city-estimated-sidewalk-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      filter: estimatedSidewalkRoad,
+      paint: {
+        "line-color": "#d8d2c4", "line-width": estimatedSidewalkPx,
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], ["/", estimatedSidewalkPx, 2]]],
+        "line-opacity": 0.9
+      }
+    });
+    mapInstance.addLayer({
+      id: "city-estimated-curb-" + side, type: "line", source, "source-layer": "roads", minzoom: 15,
+      filter: estimatedSidewalkRoad,
+      paint: {
+        "line-color": "#aaa397", "line-width": ["*", 0.35, metresToPixels],
+        "line-offset": ["*", sign, ["+", ["/", roadPx, 2], estimatedSidewalkPx]],
+        "line-opacity": 0.9
+      }
+    });
+  }
+  // A central planted/raised median is only suggested on major roads mapped as 4+ lanes.
+  const estimatedMedianRoad = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
+    [">=", ["to-number", ["get", "lanes"], 0], 4]
+  ];
+  const estimatedMedianPx = ["*", 2, metresToPixels];
+  mapInstance.addLayer({
+    id: "city-estimated-boulevard-median", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: estimatedMedianRoad,
+    paint: {
+      "line-color": "#9aab82",
+      "line-width": ["+", roadPx, estimatedMedianPx],
+      "line-gap-width": roadPx,
+      "line-opacity": 0.95
     }
   });
   mapInstance.addLayer({
