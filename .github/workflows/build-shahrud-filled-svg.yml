@@ -1,4 +1,5 @@
 name: Build filled Shahrud SVG map
+# Rebuild the single-SVG city map after cartographic styling updates.
 
 on:
   push:
