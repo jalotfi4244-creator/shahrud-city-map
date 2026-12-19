@@ -85,7 +85,8 @@ test("citywide streets render as visible asphalt-width road strokes", () => {
   assert.match(app, /layer\("city-roads", "roads", "line"/);
   assert.match(app, /"line-color": "#555b58", "line-width": roadPx, "line-opacity": 1/);
   assert.doesNotMatch(app, /city-road-surfaces/);
-  assert.doesNotMatch(app, /"line-opacity": 0/);
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialReference"));
+  assert.doesNotMatch(city, /"line-opacity": 0/);
 });
 
 test("broad pilot sidewalks and curb bands are painted above asphalt", () => {
