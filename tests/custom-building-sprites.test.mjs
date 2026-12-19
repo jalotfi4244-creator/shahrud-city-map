@@ -11,8 +11,10 @@ test("custom 2.5D building placements use a live GeoJSON source populated by the
   assert.equal(placements.type, "FeatureCollection");
   assert.deepEqual(placements.features, []);
   assert.equal(sprites.version, 1);
-  assert.equal(sprites.assets.length, 1);
-  assert.equal(sprites.assets[0].id, "residential-3floor");
+  assert.equal(sprites.assets.length, 3);
+  assert.deepEqual(sprites.assets.map((asset) => asset.id).sort(), [
+    "apartment-5floor", "commercial-2floor", "residential-3floor"
+  ]);
   assert.match(app, /addSource\("custom-building-sprites"[\s\S]*?data: \{ type: "FeatureCollection", features: \[\] \}/);
   assert.match(app, /fetch\("\/api\/buildings"/);
   assert.match(app, /source\.setData\(collection\)/);
@@ -64,6 +66,8 @@ test("the first transparent 2.5D sprite is registered and can be previewed on a 
   assert.match(app, /mapInstance\.addImage\(id, image\)/);
   assert.match(app, /building-sprite-preview/);
   assert.match(app, /footprint-sprite-preview-button/);
+  assert.match(app, /spriteSelect\.value/);
+  assert.match(app, /footprint-sprite-select/);
   assert.match(app, /نمونهٔ سه‌طبقه روی محدوده قرار گرفت/);
   assert.match(app, /در پایگاه داده ذخیره نمی‌شود/);
 });
