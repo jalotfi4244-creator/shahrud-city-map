@@ -23,8 +23,8 @@ test("city vector workflow produces a separate road-only visual-review artifact"
   assert.doesNotMatch(roadOnlyBuild, /-L buildings:|-L amenities:|-L waterways:|-L green_open:/);
   assert.match(roadOnlyBuild, /productionEnabled:false/);
   const upload = workflow.slice(workflow.indexOf("Upload citywide vector tiles"));
-  assert.match(upload, /output\\/shahrud-city-roads\\.pmtiles/);
-  assert.match(upload, /output\\/road-only-review\\.json/);
+  assert.ok(upload.includes("output/shahrud-city-roads.pmtiles"));
+  assert.ok(upload.includes("output/road-only-review.json"));
 });
 
 test("citywide archive stays disabled until production hosting is configured", () => {
