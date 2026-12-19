@@ -402,7 +402,8 @@ function addCityLayers(mapInstance) {
   // A playful boulevard treatment: broad planted median ribbons on major multi-lane
   // corridors. These are intentionally schematic visual accents, not surveyed medians.
   const boulevardRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]]
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]],
+    ["!", ["in", ["get", "junction"], ["literal", ["roundabout", "circular"]]]]
   ];
   mapInstance.addLayer({
     id: "city-boulevard-median-shadow", type: "line", source, "source-layer": "roads",
@@ -550,8 +551,8 @@ function addCityLayers(mapInstance) {
       "line-opacity": 0.96
     }
   });
-  // A mapped roundabout/circular way gets a distinct outside curb edge around its
-  // asphalt stroke. This follows the mapped ring geometry; it does not imply an island.
+  // Roundabout ring: a raised pale curb plus a restrained green inset accent.
+  // Both follow the mapped circular road geometry; no central island shape is fabricated.
   mapInstance.addLayer({
     id: "city-roundabout-way-edge", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", line, mappedRoundabout],
@@ -559,7 +560,18 @@ function addCityLayers(mapInstance) {
       "line-color": "#b7b8ad",
       "line-width": ["+", roadPx, ["*", 1.8, metresToPixels]],
       "line-gap-width": roadPx,
-      "line-opacity": 0.94
+      "line-opacity": 0.96
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-roundabout-green-accent", type: "line", source, "source-layer": "roads", minzoom: 15,
+    filter: ["all", line, mappedRoundabout],
+    paint: {
+      "line-color": "#8fae70",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.0, 19, 3.2],
+      "line-offset": 2.8,
+      "line-opacity": 0.82,
+      "line-blur": 0.25
     }
   });
   // Grade-separated roads around Velayat and other mapped bridges get a small directional shadow.
