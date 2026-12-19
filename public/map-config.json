@@ -108,7 +108,7 @@
   },
   "publishedRoadOnly": {
     "status": "published-worker-asset",
-    "sourceRunId": 50511354910,
+    "sourceRunId": 50511385181,
     "assetPath": "/data/shahrud-city-map.pmtiles",
     "layers": [
       "road_surfaces",
