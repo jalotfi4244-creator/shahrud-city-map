@@ -1,0 +1,86 @@
+name: Publish filled SVG Shahrud map to Worker
+
+on:
+  workflow_run:
+    workflows: ["Build filled Shahrud SVG map"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-shahrud-svg-worker
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download the completed SVG map artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          ARTIFACTS=$(curl --fail --silent --show-error -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '[.artifacts[] | select(.name == "shahrud-city-filled-svg" and .expired == false)] | first | .id // empty')
+          test -n "${ARTIFACT_ID}"
+          curl --fail --location --retry 3 -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/actions/artifacts/${ARTIFACT_ID}/zip" --output filled-svg.zip
+          mkdir -p /tmp/filled-svg public/data
+          unzip -q filled-svg.zip -d /tmp/filled-svg
+          test -s /tmp/filled-svg/shahrud-city-base.svg
+          test -s /tmp/filled-svg/shahrud-city-base.json
+          cp /tmp/filled-svg/shahrud-city-base.svg public/data/shahrud-city-base.svg
+          cp /tmp/filled-svg/shahrud-city-base.json public/data/shahrud-city-base.json
+          cp /tmp/filled-svg/NOTICE.txt public/data/shahrud-city-base-NOTICE.txt
+          echo "Published SVG bytes: $(stat -c '%s' public/data/shahrud-city-base.svg)"
+
+      - name: Select SVG as the application base map
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'public/map-config.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          config.citySvgUrl = '/data/shahrud-city-base.svg';
+          config.baseMap = 'filled-svg';
+          config.svgPublishedAtRun = Number(process.env.RUN_ID);
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          NODE
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+
+      - name: Commit the SVG map asset
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/shahrud-city-base.svg public/data/shahrud-city-base.json public/data/shahrud-city-base-NOTICE.txt public/map-config.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: publish filled SVG as Shahrud app base map"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+            done
+          fi
+
+      - name: Deploy updated Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "077c7345341627e19a74ebe203df69cd"
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          npm install --no-audit --no-fund
+          npx wrangler deploy
