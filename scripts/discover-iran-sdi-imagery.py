@@ -1,58 +1,75 @@
 #!/usr/bin/env python3
-"""Probe public Iranian SDI/Rasa and GeoServer catalogue endpoints for aerial imagery indexes."""
-import json, re
+"""Diagnose public NCC SDI/Rasa catalogue and map-service endpoints."""
+import concurrent.futures
+import json
+import re
+import warnings
 from pathlib import Path
-from urllib.parse import urlparse
 import requests
+from requests.packages.urllib3.exceptions import InsecureRequestWarning
 
-ROOTS = [
-    "https://iransdi.ncc.gov.ir",
-    "https://iransdi.ir",
-    "https://rasa.ncc.gov.ir",
-    "https://rasa.ncc.org.ir",
+warnings.simplefilter("ignore", InsecureRequestWarning)
+ROOTS = ["https://iransdi.ncc.gov.ir", "https://iransdi.ir", "https://rasa.ncc.gov.ir"]
+PATHS = [
+    ("rasa", "/layersf/rasa"),
+    ("portal", "/layersf"),
+    ("geoserver_root", "/geoserver"),
+    ("wms", "/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities"),
+    ("wmts", "/geoserver/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetCapabilities"),
+    ("wfs", "/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities"),
+    ("arcgis_rest", "/arcgis/rest/services?f=pjson"),
 ]
-PROBES = []
-for root in ROOTS:
-    PROBES += [
-        ("portal", root + "/layersf"),
-        ("rasa", root + "/layersf/rasa"),
-        ("wms", root + "/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities"),
-        ("wms_alt", root + "/geoserver/wms?service=WMS&version=1.3.0&request=GetCapabilities"),
-        ("wmts", root + "/geoserver/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetCapabilities"),
-        ("wfs", root + "/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities"),
-        ("layers_json", root + "/geoserver/rest/layers.json"),
-        ("geonode_layers", root + "/api/layers/?limit=100"),
-    ]
-
+URLS = [(kind, root + path) for root in ROOTS for kind, path in PATHS]
+# The legacy iransdi.ir certificate was reported expired. Probe HTTP only as a
+# diagnostic and never use this insecure route as a production map source.
+URLS += [("legacy_http_rasa", "http://iransdi.ir/layersf/rasa"),
+         ("legacy_http_geoserver", "http://iransdi.ir/geoserver")]
 KEYWORDS = ("aerial", "ortho", "photo", "imagery", "orthophoto", "هوایی", "عکس", "تصویر", "ارتو")
-session = requests.Session()
-session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; ShahrudMapResearch/2.0)", "Accept": "*/*"})
-results, errors, candidates = [], [], []
-for kind, url in PROBES:
-    try:
-        r = session.get(url, timeout=(5, 12), allow_redirects=True)
-        body = r.text[:4_000_000]
-        hits = [k for k in KEYWORDS if k.lower() in body.lower()]
-        entry = {"kind": kind, "url": url, "final_url": r.url, "status_code": r.status_code,
-                 "content_type": r.headers.get("content-type", ""), "bytes": len(r.content),
-                 "keyword_hits": hits}
-        results.append(entry)
-        if hits:
-            names = re.findall(r"<(?:Name|Title)>([^<]{1,240})</(?:Name|Title)>", body, re.I)
-            candidates.append({"kind": kind, "url": r.url, "hits": hits, "layer_names": names[:300],
-                               "snippets": [body[max(0, m.start()-160):m.end()+240].replace("\\n", " ")[:500]
-                                            for m in list(re.finditer("|".join(map(re.escape, KEYWORDS)), body, re.I))[:30]]})
-    except Exception as e:
-        errors.append({"kind": kind, "url": url, "error": str(e)[:260]})
 
-report = {"purpose": "Find public aerial-photo/orthophoto indexes or map services for Shahrud",
-          "probes": len(PROBES), "successful_http_responses": len(results),
-          "responses": results, "imagery_candidates": candidates, "errors": errors,
+def probe(job):
+    kind, url = job
+    result = {"kind": kind, "url": url}
+    for verify in (True, False):
+        try:
+            r = requests.get(url, timeout=(8, 18), allow_redirects=True,
+                             headers={"User-Agent": "Mozilla/5.0 ShahrudMapResearch/3.0",
+                                      "Accept": "text/html,application/json,application/xml,*/*"},
+                             verify=verify)
+            body = r.text[:2_000_000]
+            hits = [k for k in KEYWORDS if k.lower() in body.lower()]
+            names = re.findall(r"<(?:Name|Title)>([^<]{1,240})</(?:Name|Title)>", body, re.I)
+            result.update({"status_code": r.status_code, "final_url": r.url,
+                           "content_type": r.headers.get("content-type", ""),
+                           "bytes": len(r.content), "tls_verified": verify,
+                           "keyword_hits": hits, "layer_names": names[:250]})
+            if hits or names:
+                result["snippets"] = [body[max(0,m.start()-120):m.end()+220].replace("\\n"," ")[:450]
+                                      for m in list(re.finditer("|".join(map(re.escape, KEYWORDS)), body, re.I))[:20]]
+            return result
+        except requests.exceptions.SSLError as e:
+            result["tls_error"] = str(e)[:260]
+            if not verify:
+                result["error"] = str(e)[:260]
+                return result
+        except requests.RequestException as e:
+            result["error"] = str(e)[:260]
+            return result
+    return result
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+    results = list(pool.map(probe, URLS))
+responses = [x for x in results if "status_code" in x]
+candidates = [x for x in responses if x.get("keyword_hits") or x.get("layer_names")]
+report = {"purpose": "Find public aerial imagery indexes/services for Shahrud",
+          "probes": len(URLS), "successful_http_responses": len(responses),
+          "imagery_candidates": candidates, "responses": responses,
+          "errors": [x for x in results if "status_code" not in x],
           "status": "imagery_candidates_found" if candidates else
-                    ("endpoints_responded_no_imagery_terms" if results else "all_endpoints_unreachable")}
+                    ("endpoints_responded_no_imagery_terms" if responses else "all_endpoints_unreachable")}
 Path("output").mkdir(exist_ok=True)
 Path("output/iran-sdi-imagery-discovery.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-print(json.dumps({"probes": len(PROBES), "responses": len(results), "candidates": len(candidates),
-                  "errors": len(errors), "status": report["status"]}, ensure_ascii=False))
-for x in results:
-    print(x["status_code"], x["kind"], x["final_url"], "hits=" + ",".join(x["keyword_hits"]))
+print(json.dumps({"probes":len(URLS),"responses":len(responses),"candidates":len(candidates),
+                  "errors":len(report["errors"]),"status":report["status"]}, ensure_ascii=False))
+for x in responses:
+    print(x["status_code"], x["kind"], x["final_url"], "tls_verified="+str(x["tls_verified"]),
+          "hits="+",".join(x["keyword_hits"]), "names="+str(len(x.get("layer_names",[]))))
