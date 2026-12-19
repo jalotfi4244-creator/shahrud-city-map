@@ -433,6 +433,24 @@ function addCityLayers(mapInstance) {
       "line-opacity": 0.75
     }
   });
+  mapInstance.addLayer({
+    id: "city-boulevard-decorative-trees", type: "symbol", source, "source-layer": "roads",
+    minzoom: 15, filter: boulevardRoad,
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 82,
+      "text-field": "●",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 15, 5, 19, 9],
+      "text-allow-overlap": false,
+      "text-ignore-placement": false
+    },
+    paint: {
+      "text-color": "#3e7045",
+      "text-halo-color": "#b9d09b",
+      "text-halo-width": 1.5,
+      "text-opacity": 0.98
+    }
+  });
   // Small warm lamp symbols repeat along main streets to give the map a friendly game-world feel.
   mapInstance.addLayer({
     id: "city-schematic-street-lamps", type: "symbol", source, "source-layer": "roads",
