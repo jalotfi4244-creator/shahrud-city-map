@@ -188,10 +188,15 @@ function addPilotStreetLayers(mapInstance) {
       }
     });
   }
-  // A central planted/raised median is only suggested on major roads mapped as 4+ lanes.
+  // Estimated boulevard median: major trunk/primary roads are shown with a narrow
+  // central strip when lane count is >=3 OR missing. This is a visual planning estimate,
+  // not proof that a planted median exists; explicit 1-2 lane roads are excluded.
   const estimatedMedianRoad = ["all", line,
     ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
-    [">=", ["to-number", ["get", "lanes"], 0], 4]
+    ["any",
+      [">=", ["to-number", ["get", "lanes"], 0], 3],
+      ["!", ["has", "lanes"]]
+    ]
   ];
   const estimatedMedianPx = ["*", 2, metresToPixels];
   mapInstance.addLayer({
@@ -409,10 +414,15 @@ function addCityLayers(mapInstance) {
       }
     });
   }
-  // A central planted/raised median is only suggested on major roads mapped as 4+ lanes.
+  // Estimated boulevard median: major trunk/primary roads are shown with a narrow
+  // central strip when lane count is >=3 OR missing. This is a visual planning estimate,
+  // not proof that a planted median exists; explicit 1-2 lane roads are excluded.
   const estimatedMedianRoad = ["all", line,
     ["in", ["get", "highway"], ["literal", ["trunk", "primary"]]],
-    [">=", ["to-number", ["get", "lanes"], 0], 4]
+    ["any",
+      [">=", ["to-number", ["get", "lanes"], 0], 3],
+      ["!", ["has", "lanes"]]
+    ]
   ];
   const estimatedMedianPx = ["*", 2, metresToPixels];
   mapInstance.addLayer({
@@ -539,7 +549,7 @@ async function initMap() {
       map.on("load", () => {
         if (isCityMap) {
           addCityLayers(map);
-          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی و پیاده‌رو فقط در محل‌های دارای دادهٔ صریح نمایش داده می‌شوند؛ هیچ خط‌کشی یا پیاده‌رویی حدس زده نمی‌شود. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
+          showNotice("شبکهٔ معابر شاهرود متصل شد", "نمای پیش‌فرض دوبعدی و شمال‌بالاست. عرض آسفالت فقط در موارد دارای دادهٔ صریح اندازه‌گیری‌شده است؛ در بقیهٔ معابر ضخامت نمایشی تخمینی و بر اساس ردهٔ راه یا تعداد خطوط است. خط‌کشی‌ها، پیاده‌روها، جدول‌ها و نوار میانی بلوار در بخش‌هایی به‌صورت شماتیک و تخمینی نمایش داده می‌شوند؛ این موارد برداشت نقشه‌برداری یا اندازه‌گیری هوایی نیستند. ساختمان‌ها و مکان‌های عمومی بعداً تایل‌به‌تایل اضافه می‌شوند و فروشگاه‌ها فقط با ثبت و تأیید ادمین نمایش داده می‌شوند.");
         } else {
           addPilotStreetLayers(map);
           showNotice("شبکهٔ معابر آزمایشی متصل شد", "در این مرحله فقط خیابان‌ها و کوچه‌ها نمایش داده می‌شوند؛ قطعات زمین پس از دریافت هندسهٔ معتبر ثبتی اضافه خواهند شد.");
