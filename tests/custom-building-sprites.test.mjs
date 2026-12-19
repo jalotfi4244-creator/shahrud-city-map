@@ -59,6 +59,9 @@ test("the first transparent 2.5D sprite is registered and can be previewed on a 
   assert.equal(sprites.assets[0].floors, 3);
   assert.equal(sprites.assets[0].url.endsWith(".svg"), true);
   assert.ok(app.includes('fetch("/data/building-sprites.json"'));
+  assert.match(app, /const image = new Image\(\)/);
+  assert.match(app, /image\.onload = \(\) =>/);
+  assert.match(app, /mapInstance\.addImage\(id, image\)/);
   assert.match(app, /building-sprite-preview/);
   assert.match(app, /footprint-sprite-preview-button/);
   assert.match(app, /نمونهٔ سه‌طبقه روی محدوده قرار گرفت/);
