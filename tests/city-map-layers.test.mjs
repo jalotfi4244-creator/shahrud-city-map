@@ -18,7 +18,7 @@ const storeHardening = await readFile(new URL("../database/migrations/0002_store
 
 test("city vector workflow produces a separate road-only visual-review artifact", () => {
   assert.match(workflow, /output\/shahrud-city-roads\.pmtiles/);
-  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
+  assert.match(workflow, /-L road_surfaces:ndjson\/road_surfaces\.geojsonl/);\n  assert.match(workflow, /-L roads:ndjson\/roads\.geojsonl/);
   const roadOnlyBuild = workflow.slice(workflow.indexOf("Build road-only city PMTiles"), workflow.indexOf("Upload citywide vector tiles"));
   assert.doesNotMatch(roadOnlyBuild, /-L buildings:|-L amenities:|-L waterways:|-L green_open:/);
   assert.match(roadOnlyBuild, /productionEnabled:false/);
@@ -40,14 +40,14 @@ test("citywide archive stays disabled until production hosting is configured", (
   assert.equal(config.pilotPmtilesUrl, "/data/shahrud-market-pilot.pmtiles");
   assert.equal(config.citywideBuild.status, "qa-artifact-only");
   assert.equal(config.publishedRoadOnly.status, "published-worker-asset");
-  assert.equal(config.citywideBuild.layers.length, 5);
+  assert.equal(config.citywideBuild.layers.length, 6);
   assert.equal(config.pilotBuild.status, "published-worker-asset");
   assert.equal(config.pilotBuild.shopFeatures, 0);
   assert.equal(config.pilotBuild.invalidGeometryExcluded, 0);
 });
 
 test("city map contains only five public base layers and no OSM shops", () => {
-  for (const layer of ["roads", "buildings", "amenities", "waterways", "green_open"]) {
+  for (const layer of ["road_surfaces", "roads", "buildings", "amenities", "waterways", "green_open"]) {
     assert.ok(config.citywideBuild.layers.includes(layer));
   }
   assert.equal(config.citywideBuild.layers.includes("osm_shops"), false);
@@ -90,7 +90,7 @@ test("store locations are explicitly admin-managed, not inferred from OSM", () =
 test("city archive takes precedence only when a URL is explicitly configured", () => {
   assert.ok(app.includes("const selectedUrl = cityUrl || pilotUrl"));
   assert.ok(app.includes("const isCityMap = Boolean(cityUrl)"));
-  assert.ok(app.includes("addCityLayers(map)"));
+  assert.ok(app.includes("addCityLayers(map)"));\n  assert.ok(app.includes(`layer("city-road-surfaces", "road_surfaces", "fill"`));
   assert.ok(!app.includes('"circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2.2, 18, 6]'));
 });
 
