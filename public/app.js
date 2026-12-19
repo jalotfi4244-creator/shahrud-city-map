@@ -303,16 +303,16 @@ function addCityLayers(mapInstance) {
   const asphaltWidthM = ["coalesce",
     ["to-number", ["get", "width:carriageway"]],
     ["to-number", ["get", "width"]],
-    ["*", ["to-number", ["get", "lanes"]], 5],
+    ["+", ["*", ["to-number", ["get", "lanes"]], 3.3], 1.4],
     ["case",
       [">", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 0],
-      ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 5],
+      ["+", ["*", ["+", ["to-number", ["get", "lanes:forward"], 0], ["to-number", ["get", "lanes:backward"], 0]], 3.3], 1.4],
       null
     ],
     ["match", ["get", "highway"],
-      "motorway", 20, "trunk", 18, "primary", 16, "secondary", 14,
-      "tertiary", 12, "unclassified", 11, "residential", 10,
-      "living_street", 8.5, "service", 7, "track", 4.5,
+      "motorway", 18, "trunk", 15, "primary", 12, "secondary", 10,
+      "tertiary", 8.5, "unclassified", 7.5, "residential", 6.5,
+      "living_street", 5.5, "service", 4.5, "track", 3.5,
       "path", 1.8, "footway", 1.8, "pedestrian", 3, 5
     ]
   ];
@@ -345,10 +345,10 @@ function addCityLayers(mapInstance) {
     ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"]]],
     ["!", ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]]]
   ];
-  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1.1, 19, 1.6];
+  const laneMarkWidth = ["interpolate", ["linear"], ["zoom"], 13, 0.8, 16, 1.25, 19, 1.7];
   mapInstance.addLayer({
     id: "city-synthetic-centerline", type: "line", source, "source-layer": "roads",
-    minzoom: 14, filter: markedRoad,
+    minzoom: 13, filter: markedRoad,
     paint: {
       "line-color": "#f4f1e7",
       "line-width": laneMarkWidth,
@@ -361,7 +361,7 @@ function addCityLayers(mapInstance) {
   for (const [side, offsetSign] of [["left", -1], ["right", 1]]) {
     mapInstance.addLayer({
       id: "city-synthetic-lane-divider-" + side, type: "line", source, "source-layer": "roads",
-      minzoom: 15, filter: multiLaneRoad,
+      minzoom: 14, filter: multiLaneRoad,
       paint: {
         "line-color": "#e9e6dc",
         "line-width": laneMarkWidth,
@@ -418,7 +418,7 @@ function addCityLayers(mapInstance) {
     paint: { "line-color": "#555a58", "line-width": roadPx, "line-opacity": 1 }
   });
   mapInstance.addLayer({
-    id: "city-bridge-deck-centerline", type: "line", source, "source-layer": "roads", minzoom: 15,
+    id: "city-bridge-deck-centerline", type: "line", source, "source-layer": "roads", minzoom: 14,
     filter: ["all", markedRoad, ["has", "bridge"], ["!=", ["get", "bridge"], "no"]],
     paint: { "line-color": "#f4f1e7", "line-width": laneMarkWidth, "line-dasharray": [3.2, 3.2], "line-opacity": 0.88 }
   });
@@ -605,7 +605,7 @@ async function initMap() {
       map = new maplibregl.Map({
         container: "map",
         center: isCityMap ? [55.003738, 36.4339889] : [54.963611, 36.4225],
-        zoom: isCityMap ? 13.5 : 15.8,
+        zoom: isCityMap ? 14 : 15.8,
         // Keep the default map strictly flat and north-up. 2.5D remains an explicit user choice.
         pitch: is2_5DView ? (isCityMap ? 42 : 32) : 0,
         bearing: 0,
