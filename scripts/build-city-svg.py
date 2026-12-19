@@ -4,7 +4,7 @@ import json, math, sys
 from pathlib import Path
 from collections import Counter
 from shapely.geometry import shape, Polygon, MultiPolygon, LineString, MultiLineString, GeometryCollection, box
-from shapely.ops import transform, unary_union, polygonize
+from shapely.ops import transform, unary_union
 from pyproj import Transformer
 
 SRC = Path(sys.argv[1] if len(sys.argv)>1 else "input")
@@ -78,10 +78,10 @@ def main():
     asphalt=unary_union(road_polys).buffer(0)
     sidewalk=asphalt.buffer(2.4,join_style=1).difference(asphalt).intersection(boundary)
     curb=asphalt.buffer(0.75,join_style=1).difference(asphalt).intersection(boundary)
-    # Simplify the road edge network before polygonizing blocks; retain real street topology.
-    block_edges=asphalt.simplify(1.5,preserve_topology=False).boundary
-    faces=list(polygonize(unary_union([boundary.boundary, block_edges])))
-    blocks=[p for p in faces if p.area>45 and boundary.covers(p.representative_point()) and not asphalt.buffer(0.05).intersects(p.representative_point())]
+    # Keep the first city-base render focused on the clipped street geometry.
+    # Polygonizing thousands of road-edge fragments is prohibitively expensive in CI;
+    # the city footprint remains the continuous land surface, ready for later block detailing.
+    blocks=[]
     greens=[]
     for f in load("shahrud-green-and-open-space.geojson")["features"]:
         if not f.get("geometry"): continue
