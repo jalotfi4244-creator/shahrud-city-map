@@ -184,3 +184,17 @@ For parcel polygons, also retain a separate `parcel_id`. Do not store a legal pa
 ### 6. No-source behavior
 
 If no appropriately licensed, recent, georeferenced imagery or authoritative cadastral data is available for an area, leave that area without detailed edges/parcels and mark it as needing source data. Do not fill gaps by extrapolating neighboring plots, snapping to building footprints, or drawing rectangles between roads.
+
+
+## NCC historical aerial archive discovery — 2026-12-19
+
+A recent public report quoting the head of the National Cartographic Center (NCC) states that its national archive contains more than six million aerial images spanning from the 1330s SH (1950s) onward. This is a national archive-size statement only; it does not establish that Shahrud is covered in any particular year, that the frames are scanned/georeferenced, or that derivative commercial vectorization is permitted.
+
+Discovery implications:
+- Search Rasa/NCC indexes for both current digital aerial products and scanned historical analog frames.
+- For every Shahrud match, capture frame/photo number, flight-line identifier, project/flight name or number, acquisition year/date, footprint, scale/GSD, scan availability, georeferencing status, and ordering/product identifier.
+- Ask NCC whether an orthorectified/georeferenced product exists, or whether the raw scan and camera/flight metadata can be supplied for independent photogrammetric processing.
+- Obtain written terms covering commercial display, digitization of road edges, derived vector publication, redistribution, and attribution before production use.
+- Do not infer Shahrud coverage from the national archive total or from third-party summaries of the archive.
+
+A reported archive total is a stronger reason to pursue a targeted NCC archive query, not evidence that a suitable image has already been found. The production map remains unchanged until an exact Shahrud frame/product is identified, its quality and positional accuracy are assessed, and its license is confirmed.
