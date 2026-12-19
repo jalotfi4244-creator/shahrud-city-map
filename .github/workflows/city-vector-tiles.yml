@@ -165,9 +165,11 @@ jobs:
       - name: Upload citywide vector tiles for review
         uses: actions/upload-artifact@v4
         with:
-          name: shahrud-city-multilayer-pmtiles
+          name: shahrud-city-pmtiles-review
           path: |
             output/shahrud-city-multilayer.pmtiles
+            output/shahrud-city-roads.pmtiles
+            output/road-only-review.json
             output/layer-counts.json
             output/source-city-qa.json
             output/extraction-envelope.json
