@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "name": "shahrud_rasa_search_envelope",
+  "description": "Rectangular WGS84 search envelope for querying NCC Rasa aerial-photo/map product indexes. This is not an official municipal boundary and does not represent verified imagery coverage.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Shahrud search envelope",
+        "purpose": "NCC Rasa index discovery only",
+        "boundary_status": "approximate_search_extent_not_municipal_boundary",
+        "imagery_coverage": "unverified",
+        "crs": "OGC:CRS84",
+        "west": 54.9,
+        "south": 36.35,
+        "east": 55.1,
+        "north": 36.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              54.9,
+              36.35
+            ],
+            [
+              55.1,
+              36.35
+            ],
+            [
+              55.1,
+              36.5
+            ],
+            [
+              54.9,
+              36.5
+            ],
+            [
+              54.9,
+              36.35
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
