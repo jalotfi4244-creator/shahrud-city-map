@@ -328,3 +328,20 @@ A later report dated 12 Aban 1405 quotes the NCC president as saying that 350 ne
 Actionable inquiry is now more specific: request from NCC and the Statistical Center the city-name list and delivery index for both the 176-city phases and the later 350-city set; explicitly ask for Shahrud and Shahroud urban boundary coverage, product/delivery identifier, imagery acquisition date, orthophoto or 1:2,000 vector map availability, GSD, horizontal accuracy, CRS, update status, price, and written derivative-use/commercial publication terms. If Shahrud is present, ask whether the road/transportation layer can be supplied separately from parcel/building layers. Do not assume that census parcel maps or 3D city maps are licensed for this independent commercial map project.
 
 No Shahrud coverage record has yet been confirmed, no data has been acquired, and production road geometry remains unchanged.
+
+
+## Distinguish census urban maps from a road-network dataset — 2026-12-19
+
+Recent NCC statements say 350 new city maps were prepared and delivered to the Statistical Center of Iran for the 1405 register-based census. The NCC statement also reports an archive of more than six million aerial images and 25,000 spatial layers shared by 600 agencies. These are institutional/national totals; the announcement does not publish the 350-city list, identify Shahrud, expose the map contents, or grant access/licensing to this independent project. Sources: Tasnim report quoting NCC, 12 Aban 1405, https://www.tasnimnews.ir/fa/news/1405/08/12/3739450/ ; IRIB/CCTV syndicated report, https://wona.ir/news/29mv69oxs0/ .
+
+The earlier 176-city project was described as updated 1:2,000 three-dimensional urban maps for parcel and census-block mapping, produced in two phases (46 and 130 cities) across 17 provinces with private surveying consultants under NCC supervision. This is not proof of a road-centerline or road-surface deliverable. Source: Tasnim report quoting NCC public relations, 24 Mehr 1404, https://www.tasnimnews.ir/fa/news/1404/07/24/3424432/ .
+
+For the Shahrud inquiry, explicitly distinguish the deliverables and request them separately:
+1. city list / city code and whether Shahrud is included in either the 176-city phases or the later 350-city delivery;
+2. orthophoto or original aerial imagery, acquisition date, GSD, horizontal accuracy, CRS and coverage boundary;
+3. vector road/transportation layer, including road edges or centerlines, road class, width, carriageway separation, medians, bridges, tunnels and grade separation if captured;
+4. source scale, survey specification, topology/positional QA report and last update date;
+5. separate licensing terms for internal inspection, derivative digitization, public display, and commercial app distribution;
+6. whether a road-only extract can be licensed without parcel, building, address, or census household data.
+
+Do not assume the 1:2,000 parcel/census mapping contains a fit-for-purpose road layer. If the vector road layer is unavailable or not licensed, request the orthophoto as a separate product. No Shahrud city inclusion or road-layer availability has been verified, no data has been acquired, and production geometry remains unchanged.
