@@ -41,7 +41,7 @@ async function serveApprovedBuildings(request, env) {
     return json({ error: "Method Not Allowed" }, 405);
   }
   const result = await env.DB.prepare(
-    "SELECT id, anchor_longitude, anchor_latitude, asset_path, scale, rotation, sprite_anchor, height_m, updated_at FROM public_approved_custom_buildings ORDER BY id"
+    "SELECT id, geometry_json, anchor_longitude, anchor_latitude, asset_path, scale, rotation, sprite_anchor, height_m, updated_at FROM public_approved_custom_buildings ORDER BY id"
   ).all();
   const features = (result.results || []).flatMap((row) => {
     const footprint = parseBuildingFootprint(row.geometry_json);
