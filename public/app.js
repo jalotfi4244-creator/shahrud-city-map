@@ -329,13 +329,14 @@ function addCityLayers(mapInstance) {
   ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
-  layer("city-road-surfaces", "road_surfaces", "fill",
-    ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "MultiPolygon"]],
-    { "fill-color": "#555b58", "fill-outline-color": "#424947", "fill-opacity": 1 }, 9);
+  // The published citywide archive currently contains the `roads` line layer only.
+  // Render those centerlines as asphalt-width strokes instead of referencing the
+  // unavailable `road_surfaces` polygon layer. Widths remain estimates where OSM
+  // has no explicit carriageway width or lane count.
   layer("city-roads-casing", "roads", "line", line,
-    { "line-color": "#424947", "line-width": 0, "line-opacity": 0 }, 10);
+    { "line-color": "#424947", "line-width": ["+", roadPx, ["*", 2.4, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
-    { "line-color": "#555b58", "line-width": 0.1, "line-opacity": 0 }, 10);
+    { "line-color": "#555b58", "line-width": roadPx, "line-opacity": 1 }, 10);
   // Synthetic lane markings are a deliberate cartographic aid, not surveyed OSM data.
   // Apply to motor-vehicle roads only; narrow access and pedestrian ways stay unmarked.
   const markedRoad = ["all", line,
@@ -542,26 +543,7 @@ function addCityLayers(mapInstance) {
       "line-dasharray": [1.2, 1.2], "line-opacity": 0.98
     }
   });
-  // Only individually mapped OSM trees are rendered; no synthetic rows are invented.
-  mapInstance.addLayer({
-    id: "city-tree-canopies", type: "circle", source, "source-layer": "green_open", minzoom: 15,
-    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.8, 18, 6.5],
-      "circle-color": "#557b50", "circle-stroke-color": "#365c3b",
-      "circle-stroke-width": 1.1, "circle-opacity": 0.96,
-      "circle-translate": [1.2, 1.8], "circle-translate-anchor": "viewport"
-    }
-  });
-  mapInstance.addLayer({
-    id: "city-tree-highlights", type: "circle", source, "source-layer": "green_open", minzoom: 15,
-    filter: ["all", point, ["==", ["get", "natural"], "tree"]],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 1.6, 18, 4.1],
-      "circle-color": "#82a56d", "circle-opacity": 0.94,
-      "circle-translate": [-0.8, -1.2], "circle-translate-anchor": "viewport"
-    }
-  });
+  // This road-only archive has no green_open source layer; tree points are deferred.
 }
 
 function addAerialReference(mapInstance) {
