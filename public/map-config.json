@@ -4,8 +4,8 @@
   "coverage": "market-pilot-only",
   "citywideBuild": {
     "status": "qa-artifact-only",
-    "artifactRunId": 50395957321,
-    "artifactId": 17268699554,
+    "artifactRunId": 50402074696,
+    "artifactId": 17273018800,
     "artifactZipBytes": 4953558,
     "pmtilesBytes": 5251312,
     "layers": [
@@ -30,8 +30,8 @@
       "green_open": 518
     },
     "businessPolicy": "OSM shop/business features are not extracted into display layers; administrators create, locate and approve every store.",
-    "sourceExtractionRunId": 50395588212,
-    "sourceArtifactId": 17270956444,
+    "sourceExtractionRunId": 50401614196,
+    "sourceArtifactId": 17273445764,
     "pmtilesHeader": {
       "version": 3,
       "minZoom": 9,
