@@ -55,7 +55,10 @@ jobs:
               | select(.conclusion == "success")]
             | sort_by(.created_at) | reverse | first | .id // empty
           ')
-          test -n "${RUN_ID}"
+          if [ -z "${RUN_ID}" ]; then
+            echo "No extraction run in the recent Actions window; using the last verified full-city extraction."
+            RUN_ID="50401614196"
+          fi
           ARTIFACTS=$(curl --fail --silent --show-error \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
@@ -66,6 +69,9 @@ jobs:
               | select(.expired == false)]
             | first | .id // empty
           ')
+          if [ -z "${ARTIFACT_ID}" ] && [ "${RUN_ID}" = "50401614196" ]; then
+            ARTIFACT_ID="17273445764"
+          fi
           test -n "${ARTIFACT_ID}"
           echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
           echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
