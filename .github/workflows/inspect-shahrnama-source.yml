@@ -12,7 +12,7 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Inspect municipal website and Shahrnama references
         shell: bash
@@ -38,43 +38,8 @@ jobs:
           curl -A "Mozilla/5.0" -L --connect-timeout 12 --max-time 35 -sS -D inspect/city-headers.txt -o inspect/city.html -w "HTTP status: %{http_code}\nFinal URL: %{url_effective}\nRemote IP: %{remote_ip}\nContent type: %{content_type}\n" "https://shahrood.ir/" >> inspect/report.txt 2> inspect/city-error.txt
           cat inspect/city-error.txt >> inspect/report.txt
           if [ -s inspect/city.html ]; then
-            python - <<'PY' > inspect/municipal-links.txt
-          import re
-          from html import unescape
-          from urllib.parse import urljoin
-          s=open("inspect/city.html",encoding="utf-8",errors="ignore").read()
-          print("TITLE")
-          m=re.search(r"<title[^>]*>(.*?)</title>",s,re.I|re.S)
-          print(unescape(re.sub(r"\\s+"," ",m.group(1)).strip()) if m else "(not found)")
-          print("\\nLINKS MATCHING MAP / GIS / CITY SYSTEM")
-          for u in re.findall(r'''(?:href|src)\\s*=\\s*["']([^"']+)["']''',s,re.I):
-              v=urljoin("https://shahrood.ir/",unescape(u))
-              if re.search(r"shahrnama|map|gis|geo|nagh|نقشه|شهرنما",v,re.I):
-                  print(v)
-          print("\\nSCRIPT FILES")
-          for u in re.findall(r'''<script[^>]+src\\s*=\\s*["']([^"']+)["']''',s,re.I):
-              print(urljoin("https://shahrood.ir/",unescape(u)))
-          PY
-            cat inspect/municipal-links.txt >> inspect/report.txt
-            python - <<'PY'
-          import re
-          from urllib.parse import urljoin
-          s=open("inspect/city.html",encoding="utf-8",errors="ignore").read()
-          urls=[]
-          for u in re.findall(r'''<script[^>]+src\\s*=\\s*["']([^"']+)["']''',s,re.I):
-              v=urljoin("https://shahrood.ir/",u)
-              if v not in urls: urls.append(v)
-          open("inspect/city-scripts.txt","w").write("\\n".join(urls[:20]))
-          PY
-            n=0
-            while IFS= read -r script; do
-              [ -n "$script" ] || continue
-              n=$((n+1))
-              curl -A "Mozilla/5.0" -L --connect-timeout 8 --max-time 20 -sS "$script" -o "inspect/city-script-$n.js" || true
-            done < inspect/city-scripts.txt
-            echo >> inspect/report.txt
-            echo "Map-related references in municipal HTML/scripts:" >> inspect/report.txt
-            grep -Eio '.{0,100}(shahrnama|arcgis|geoserver|mapserver|wms|wmts|map.?service|gis|نقشه|شهرنما).{0,180}' inspect/city.html inspect/city-script-*.js 2>/dev/null | head -120 >> inspect/report.txt
+            echo "Municipal homepage title and map-related references:" >> inspect/report.txt
+            grep -Eio '.{0,100}(shahrnama|arcgis|geoserver|mapserver|wms|wmts|map.?service|gis|نقشه|شهرنما).{0,180}' inspect/city.html | head -120 >> inspect/report.txt
           else
             echo "Municipal homepage HTML not retrieved." >> inspect/report.txt
           fi
@@ -83,7 +48,30 @@ jobs:
           getent ahosts shahrnama.shahrood.ir >> inspect/report.txt 2>&1 || true
           echo "Report completed." >> inspect/report.txt
           cat inspect/report.txt
-      - name: Upload source audit report
+      - name: Download official detailed-plan map PDF
+        shell: bash
+        run: |
+          set +e
+          PDF_URL="https://shahrood.ir/wp-content/uploads/2026/05/PR_TAFSILI_SHAHRUD_BAHMAN1404-MODEL.pdf"
+          echo "Official detailed-plan PDF: $PDF_URL" >> inspect/report.txt
+          curl -A "Mozilla/5.0" -L --fail --connect-timeout 15 --max-time 180 -sS -D inspect/plan-pdf-headers.txt -o inspect/shahrud-detailed-plan.pdf -w "PDF HTTP %{http_code}; bytes %{size_download}; type %{content_type}; final %{url_effective}\n" "$PDF_URL" >> inspect/report.txt 2> inspect/plan-pdf-error.txt
+          cat inspect/plan-pdf-error.txt >> inspect/report.txt
+          if [ -s inspect/shahrud-detailed-plan.pdf ]; then
+            file inspect/shahrud-detailed-plan.pdf >> inspect/report.txt
+            ls -lh inspect/shahrud-detailed-plan.pdf >> inspect/report.txt
+            pdfinfo inspect/shahrud-detailed-plan.pdf > inspect/plan-pdf-info.txt 2>&1 || true
+            cat inspect/plan-pdf-info.txt >> inspect/report.txt
+            pdftotext -layout inspect/shahrud-detailed-plan.pdf inspect/plan-pdf-text.txt 2> inspect/pdftotext-error.txt || true
+            echo "PDF text preview:" >> inspect/report.txt
+            head -120 inspect/plan-pdf-text.txt >> inspect/report.txt 2>/dev/null
+            pdfimages -list inspect/shahrud-detailed-plan.pdf > inspect/plan-pdf-images.txt 2>&1 || true
+            echo "Embedded image inventory:" >> inspect/report.txt
+            head -80 inspect/plan-pdf-images.txt >> inspect/report.txt
+          else
+            echo "Official detailed-plan PDF could not be downloaded." >> inspect/report.txt
+          fi
+          cat inspect/report.txt
+      - name: Upload source audit report and official plan
         if: always()
         uses: actions/upload-artifact@v4
         with:
