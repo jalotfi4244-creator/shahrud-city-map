@@ -40,7 +40,7 @@ jobs:
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           npm install --no-audit --no-fund
           npm run build
-          test -s public/city-3d.bundle.js
-          git add -f public/city-3d.bundle.js
-          git status --short public/city-3d.bundle.js
+          test -s public/city-3d-runtime-v5.js
+          git add -f public/city-3d-runtime-v5.js
+          git status --short public/city-3d-runtime-v5.js
           npx wrangler deploy
