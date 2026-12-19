@@ -57,7 +57,7 @@ def main():
     boundary=unary_union([transform(TO_METERS,shape(f["geometry"])) for f in boundary_fc["features"]])
     roads_fc=load("shahrud-roads.geojson")
     road_polys=[]; road_classes=Counter(); bridge_polys=[]; tunnel_polys=[]
-    wide_road_polys=[]; marking_lines=[]; furnishing_lines=[]; median_lines=[]; roundabout_parts=[]
+    wide_road_polys=[]; marking_lines=[]; furnishing_lines=[]; arterial_candidates=[]; median_lines=[]; roundabout_parts=[]
     for f in roads_fc["features"]:
         p=f.get("properties") or {}; hw=p.get("highway")
         if not hw or hw in {"traffic_signals","crossing","bus_stop","speed_camera","motorway_junction","turning_circle"}: continue
@@ -84,13 +84,48 @@ def main():
                 if broad:
                     wide_road_polys.append(surf)
                     furnishing_lines.append((ln,width))
-                    if width >= 21.0 and hw in {"trunk","primary","secondary"}:
-                        median_lines.append(ln)
+                    if hw in {"trunk","primary","secondary"}:
+                        arterial_candidates.append((ln,width,hw))
                     if hw in {"trunk","primary","secondary"}:
                         marking_lines.append((ln,width))
                 if p.get("bridge") not in (None,"no","false","0"): bridge_polys.append(surf)
                 if p.get("tunnel") not in (None,"no","false","0"): tunnel_polys.append(surf)
     if not road_polys: raise RuntimeError("No roads intersect the validated Shahrud boundary")
+
+    # A planted boulevard median is inferred only from a pair of distinct,
+    # nearly parallel carriageways with a persistent physical gap between them.
+    # A single broad road centerline is never treated as a median.
+    paired_midlines=[]
+    used_pairs=set()
+    for i,(a,wa,ha) in enumerate(arterial_candidates):
+        if a.length < 180: continue
+        for j in range(i+1,len(arterial_candidates)):
+            b,wb,hb=arterial_candidates[j]
+            if j in used_pairs or b.length < 180: continue
+            ratio=min(a.length,b.length)/max(a.length,b.length)
+            if ratio < 0.62: continue
+            # Align line direction before sampling corresponding positions.
+            if a.interpolate(0).distance(b.interpolate(0)) > a.interpolate(0).distance(b.interpolate(b.length)):
+                b=LineString(list(b.coords)[::-1])
+            samples=17
+            distances=[a.interpolate(a.length*k/(samples-1)).distance(
+                       b.interpolate(b.length*k/(samples-1))) for k in range(samples)]
+            gap=sum(distances)/len(distances)
+            if gap < 8.0 or gap > 30.0: continue
+            if sum(1 for d in distances if 6.0 <= d <= 34.0) < 13: continue
+            # Reject crossing/merging pairs and roads that only happen to be nearby.
+            from shapely.ops import nearest_points
+            midcoords=[]
+            for k in range(samples):
+                pa=a.interpolate(a.length*k/(samples-1))
+                pb=b.interpolate(b.length*k/(samples-1))
+                midcoords.append(((pa.x+pb.x)/2,(pa.y+pb.y)/2))
+            mid=LineString(midcoords).intersection(boundary)
+            if mid.is_empty or mid.length < 140: continue
+            half_gap=max(1.0,(gap-(wa+wb)/2)/2)
+            if half_gap < 1.2: continue
+            paired_midlines.append((mid,half_gap))
+            used_pairs.add(j)
     asphalt=unary_union(road_polys).buffer(0)
     # Keep ordinary alleys free of added sidewalk/curb furniture; build these
     # treatments only around qualifying wide arterial surfaces.
@@ -127,12 +162,25 @@ def main():
     sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
     add(sidewalk_shadow,"#8d887c","none",0,0.28)
     add(sidewalk,"#d4cdbb","#9d9687",2.0)
-    add(curb,"#f4edda","#8f8878",2.4)
+    add(curb,"#e7dfca","#6f6a60",3.2)
+    # Crisp curb edge on both sides of the broad-road sidewalk band.
+    curb_outer=wide_asphalt.buffer(6.0,join_style=1).boundary.intersection(boundary)
+    curb_inner=wide_asphalt.boundary.intersection(boundary)
+    for edge in (curb_outer,curb_inner):
+        for seg in lineal(edge):
+            pts=[project(x,y) for x,y in seg.coords]
+            d='M'+' L'.join(f'{x:.1f},{y:.1f}' for x,y in pts)
+            chunks.append(f'<path d="{d}" fill="none" stroke="#f2ead5" stroke-width="3.0" opacity="0.95"/>')
     # Decorative raised boulevard medians: restrained green islands with bright curb lips.
     median_shapes=[]
-    for ml in median_lines:
+    for ml,half_gap in median_lines:
         clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
-        median_shapes.extend([x.buffer(2.0,cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
+        median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
+    median_lines=paired_midlines
+    median_shapes=[]
+    for ml,half_gap in median_lines:
+        clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
+        median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
     median_geom=unary_union(median_shapes).intersection(boundary) if median_shapes else GeometryCollection()
     if not median_geom.is_empty:
         add(median_geom,"#8eae79","#e9dfc6",2.0)
@@ -160,7 +208,7 @@ def main():
     for ln,width in furnishing_lines:
         for side in (-1,1):
             step=190.0
-            dist=72.0
+            dist=54.0 + ((int(abs(ln.length*7+side*13))%31))
             while dist < ln.length-12:
                 p0=ln.interpolate(max(0,dist-1.5)); p1=ln.interpolate(min(ln.length,dist+1.5)); q=ln.interpolate(dist)
                 dx,dy=p1.x-p0.x,p1.y-p0.y; norm=math.hypot(dx,dy)
@@ -169,10 +217,10 @@ def main():
                     tx=q.x+nx*side*(width/2+6.0); ty=q.y+ny*side*(width/2+6.0)
                     pt=Point(tx,ty)
                     if boundary.contains(pt) and not roundabout_guard.intersects(pt):
-                        sx,sy=screen_xy(tx,ty); r=9.0
+                        sx,sy=screen_xy(tx,ty); tree_seed=int(abs(tx*3+ty*7+side*11))%5; r=[7.2,9.8,8.1,11.0,8.8][tree_seed]
                         chunks.append(f'<g class="tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.8" cy="5.8" rx="{r+2.8:.1f}" ry="{r*.66:.1f}" fill="#35453a" opacity=".28"/><path d="M-1.6 2.2 L-1.1 -3.2 L2.1 -3.2 L2.7 2.2 Z" fill="#806044" stroke="#5d4937" stroke-width=".8"/><ellipse cx="1.2" cy="-2.5" rx="{r+0.8:.1f}" ry="{r*.73:.1f}" fill="#527b55" stroke="#3d6548" stroke-width="1.2"/><ellipse cx="-2.4" cy="-5.0" rx="{r*.72:.1f}" ry="{r*.58:.1f}" fill="#79a96c" stroke="#5d8a5a" stroke-width=".7"/><ellipse cx="3.1" cy="-5.1" rx="{r*.69:.1f}" ry="{r*.56:.1f}" fill="#8fba78" stroke="#65945f" stroke-width=".7"/><ellipse cx=".2" cy="-7.5" rx="{r*.52:.1f}" ry="{r*.43:.1f}" fill="#b1ce8b"/><circle cx="-4.2" cy="-2.3" r="{r*.20:.1f}" fill="#c1d69b"/><circle cx="5.0" cy="-2.4" r="{r*.18:.1f}" fill="#c1d69b"/></g>')
                         tree_count+=1
-                dist+=step
+                dist+=step + ((tree_seed%3)-1)*24.0
             # Lamps are spaced farther apart and kept on the sidewalk edge.
             dist=96.0
             while dist < ln.length-16:
@@ -188,17 +236,19 @@ def main():
                         lamp_count+=1
                 dist+=210.0
     # Trees in the centre of wide boulevard medians, only where a median exists.
-    for ml in median_lines:
+    for ml,half_gap in median_lines:
         clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
         for seg in lineal(clean):
-            dist=76.0
+            dist=58.0
+            tree_i=0
             while dist < seg.length-18:
                 q=seg.interpolate(dist)
                 if median_geom.buffer(-0.5).contains(q):
-                    sx,sy=screen_xy(q.x,q.y); r=5.8
+                    sx,sy=screen_xy(q.x,q.y); r=[5.0,6.4,5.6,7.0,5.3][tree_i%5]
                     chunks.append(f'<g class="median-tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.5" cy="5.5" rx="{r+2.5:.1f}" ry="{r*.68:.1f}" fill="#35453a" opacity=".26"/><path d="M-1.3 2 L-1 -3 L1.8 -3 L2 2 Z" fill="#806044" stroke="#5d4937" stroke-width=".7"/><ellipse cx=".8" cy="-2.5" rx="{r+1:.1f}" ry="{r*.72:.1f}" fill="#527b55" stroke="#3d6548" stroke-width="1"/><ellipse cx="-2" cy="-4.8" rx="{r*.72:.1f}" ry="{r*.55:.1f}" fill="#79a96c"/><ellipse cx="3" cy="-5" rx="{r*.67:.1f}" ry="{r*.54:.1f}" fill="#8fba78"/><ellipse cx=".4" cy="-7" rx="{r*.5:.1f}" ry="{r*.4:.1f}" fill="#b1ce8b"/></g>')
                     tree_count+=1
-                dist+=168.0
+                    tree_i+=1
+                dist += [118.0,154.0,132.0,176.0,126.0][tree_i%5]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     svg=f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
