@@ -250,7 +250,8 @@ async function loadTreesFromBaseSvg(){
   }
   if(!treePositions.length) throw new Error("هیچ درختی از گروه tree-2-5d نقشهٔ پایه استخراج نشد.");
 }
-\nfunction collectTreeRow(coords, seen){
+
+function collectTreeRow(coords, seen){
   if(!Array.isArray(coords)||coords.length<2)return;
   const pts=coords.map(([lon,lat])=>worldPoint(lon,lat));
   const cumulative=[0];
