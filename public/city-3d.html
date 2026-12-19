@@ -29,18 +29,18 @@
     <section class="world-stage" aria-label="محیط سه‌بعدی شهر شاهرود">
       <div id="world-canvas"></div>
       <div class="scene-vignette"></div>
-      <div class="scene-title"><span>SHAHRUD</span><b>شهر در جریان زندگی</b><small>هندسه خیابان‌ها از نقشه واقعی شهر</small></div>
+      <div class="scene-title"><span>SHAHRUD</span><b>نقشهٔ سه‌بعدی شاهرود</b><small>هندسه خیابان‌ها از نقشه واقعی شهر</small></div>
       <div class="scene-tools">
         <button id="zoom-in" type="button" title="بزرگ‌نمایی">＋ زوم</button>
         <button id="zoom-out" type="button" title="کوچک‌نمایی">− زوم</button>
         <button id="reset-camera" type="button" title="بازنشانی زاویه دوربین">بازنشانی نما</button>
-        <button id="pause-traffic" type="button" aria-pressed="false">توقف خودروها</button>
+        
       </div>
       <div class="loading-panel" id="loading-panel"><div class="loader"></div><b>در حال ساخت شهر سه‌بعدی</b><span id="loading-detail">دریافت شبکه خیابان‌های شاهرود…</span></div>
       <div class="error-panel" id="error-panel" hidden></div>
-      <div class="world-legend"><span><i class="legend-road"></i> مسیر خیابان</span><span><i class="legend-car"></i> ترافیک شبیه‌سازی‌شده</span><span><i class="legend-signal"></i> تقاطع کنترل‌شده آزمایشی</span></div>
+      <div class="world-legend"><span><i class="legend-road"></i> مسیر خیابان</span></div>
     </section>
-    <section class="traffic-panel">
+    <!-- Traffic controls are hidden until explicitly approved. -->\n    <section class="traffic-panel" hidden>
       <div class="traffic-heading"><div><b>مدیریت ترافیک خودروهای ایرانی</b><small>پراید، سمند، پژو ۲۰۶ و ۴۰۵، کوییک، ساینا، نیسان بار، مینی‌بوس، اتوبوس و خاور.</small></div><strong id="vehicle-count">۰ خودرو</strong></div>
       <label class="density-control" for="traffic-density"><span>تراکم خودرو</span><input id="traffic-density" type="range" min="0" max="100" value="55"><output id="density-value">۵۵٪</output></label>
       <p class="simulation-note">مدل‌ها از نظر ابعاد و فرم بدنه متفاوت‌اند؛ جزئیات ظاهری و بافت خیابان‌ها در حال تکمیل است. چراغ‌ها و الگوی توقف فعلاً شبیه‌سازی آزمایشی‌اند.</p>
