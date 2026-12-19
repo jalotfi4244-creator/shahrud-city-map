@@ -76,7 +76,7 @@ function addPilotStreetLayers(mapInstance) {
     ["to-number", ["get", "sidewalk:width"]],
     ["to-number", ["get", "width:sidewalk"]],
     2.8
-  ]]], metresToPixels);
+  ]]]], metresToPixels];
 
   mapInstance.addLayer({
     id: "pilot-road-casing", type: "line", source, "source-layer": sourceLayer, minzoom: 10,
@@ -346,7 +346,7 @@ function addCityLayers(mapInstance) {
     ["to-number", ["get", "sidewalk:width"]],
     ["to-number", ["get", "width:sidewalk"]],
     2.8
-  ]]], metresToPixels);
+  ]]]], metresToPixels];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   // Centerlines remain available for lane markings, bridge/tunnel styling and sidewalk offsets.
