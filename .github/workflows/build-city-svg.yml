@@ -1,0 +1,75 @@
+name: Build one Shahrud SVG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-city-svg.yml"
+      - "scripts/build-city-svg.mjs"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: shahrud-single-svg
+  cancel-in-progress: false
+
+jobs:
+  build-svg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out SVG generator
+        uses: actions/checkout@v4
+
+      - name: Locate latest successful city geometry extraction
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          RUNS=$(curl --fail --silent --show-error -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs?per_page=100")
+          RUN_ID=$(printf '%s' "${RUNS}" | jq -r '[.workflow_runs[] | select(.name == "Extract Shahrud city OSM data") | select(.conclusion == "success")] | sort_by(.created_at) | reverse | first | .id // empty')
+          if [ -z "${RUN_ID}" ]; then RUN_ID="50401614196"; fi
+          ARTIFACTS=$(curl --fail --silent --show-error -H "Authorization: Bearer ${GH_TOKEN}" "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
+          ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '[.artifacts[] | select(.name == "shahrud-city-osm-data") | select(.expired == false)] | first | .id // empty')
+          if [ -z "${ARTIFACT_ID}" ] && [ "${RUN_ID}" = "50401614196" ]; then ARTIFACT_ID="17273445764"; fi
+          test -n "${ARTIFACT_ID}"
+          echo "run_id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+          echo "artifact_id=${ARTIFACT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "Using OSM extraction run ${RUN_ID}."
+
+      - name: Download actual Shahrud road geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.source.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" --output city-data.zip
+          mkdir -p input output
+          unzip -q city-data.zip -d input
+          test -s input/shahrud-roads.geojson
+
+      - name: Generate the single SVG image
+        run: |
+          set -euo pipefail
+          node scripts/build-city-svg.mjs input/shahrud-roads.geojson output/shahrud-city-base.svg
+          test -s output/shahrud-city-base.svg
+          grep -q '<svg ' output/shahrud-city-base.svg
+          grep -q 'shahrud-road-network' output/shahrud-city-base.svg
+          stat -c 'Generated SVG: %s bytes' output/shahrud-city-base.svg
+          printf 'Source: OpenStreetMap contributors. Buildings, shops and POIs excluded.\n' > output/NOTICE.txt
+
+      - name: Upload the SVG file
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahrud-city-single-svg
+          path: |
+            output/shahrud-city-base.svg
+            output/NOTICE.txt
+          if-no-files-found: error
+          retention-days: 30
