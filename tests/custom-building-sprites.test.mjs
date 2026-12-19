@@ -41,3 +41,13 @@ test("approved custom footprints mask fully covered OSM building extrusions", ()
   assert.match(app, /mapInstance\.setFilter\("city-building-blocks"/);
   assert.match(app, /Partial intersections need source-side clipping/);
 });
+
+test("footprint preview supports undo and local GeoJSON export without server writes", () => {
+  assert.match(app, /footprint-undo-button/);
+  assert.match(app, /coordinates\.pop\(\)/);
+  assert.match(app, /footprint-export-button/);
+  assert.match(app, /type: "FeatureCollection",[\s\S]*?name: "shahrud-building-footprint-preview"/);
+  assert.match(app, /type: "application\/geo\+json;charset=utf-8"/);
+  assert.match(app, /link\.download = "shahrud-building-footprint\.geojson"/);
+  assert.match(app, /این فایل هنوز به سرور یا پایگاه داده ارسال نشده است/);
+});
