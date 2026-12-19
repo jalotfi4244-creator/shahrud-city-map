@@ -74,7 +74,7 @@
       "extentErrors": 0
     }
   },
-  "note": "The road-only citywide PMTiles archive is committed to the repository and configured as the citywide map source. It is not yet live on the Worker: deployment requires the repository Actions secret CLOUDFLARE_API_TOKEN. The current live Worker continues to serve the previously deployed asset until deployment succeeds. Buildings, amenities, waterways and green-space layers remain disabled. Store locations remain administrator-created and approved only.",
+  "note": "The road-only citywide PMTiles archive is committed, configured and deployed as a Cloudflare Worker static asset. The live map renders only road surfaces and road centerlines; buildings, amenities, waterways and green-space layers remain disabled. Road surface polygons are estimated from OSM road centerlines and tagged widths/lanes, not traced from aerial imagery. Store locations remain administrator-created and approved only.",
   "pilotBuild": {
     "status": "published-worker-asset",
     "runId": 50325702528,
@@ -111,12 +111,14 @@
     "sourceRunId": 50485647991,
     "assetPath": "/data/shahrud-city-roads.pmtiles",
     "layers": [
+      "road_surfaces",
       "roads"
     ],
     "buildings": false,
     "amenities": false,
     "waterways": false,
     "greenOpen": false,
-    "stores": "admin-created-only"
+    "stores": "admin-created-only",
+    "surfaceGeometry": "merged-asphalt-polygons-estimated-from-osm-centerlines"
   }
 }
