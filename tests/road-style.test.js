@@ -165,3 +165,11 @@ test("city roundabouts and circular junctions use mapped geometry only", () => {
   assert.match(city, /line-gap-width": roadPx/);
   assert.doesNotMatch(city, /guessed island geometry/);
 });
+
+test("mapped zebra crossings have a contrasting paved bed and white markings", () => {
+  const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
+  assert.ok(city.includes('id: "city-pedestrian-crossings-bed"'));
+  assert.ok(city.includes('id: "city-pedestrian-crossings", type: "line"'));
+  assert.ok(city.includes('"line-color": "#f8f5e9"'));
+  assert.ok(city.includes('"line-dasharray": [1.2, 1.2]'));
+});
