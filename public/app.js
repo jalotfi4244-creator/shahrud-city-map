@@ -407,7 +407,7 @@ function addCityLayers(mapInstance) {
     paint: {
       "line-color": "#e9e6dc",
       "line-width": laneMarkWidth,
-      "line-offset": ["*", roadPx, 0.18],
+      "line-offset": 0,
       "line-dasharray": [3.2, 3.2],
       "line-opacity": 0.82
     }
