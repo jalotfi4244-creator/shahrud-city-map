@@ -64,10 +64,11 @@ def main():
         if not geom: continue
         g=transform(TO_METERS,shape(geom))
         if not g.intersects(boundary): continue
-        width=width_m(p)
+        # Slight cartographic emphasis keeps local streets visibly paved at normal
+        # overview zoom while retaining the relative hierarchy between road classes.
+        width=width_m(p)*1.5
         for ln in lineal(g.intersection(boundary)):
             if ln.length<2: continue
-            # Remove sub-metre source noise before buffering thousands of road segments.
             ln=ln.simplify(1.0,preserve_topology=False)
             surf=ln.buffer(width/2, cap_style=1, join_style=1).intersection(boundary)
             if not surf.is_empty:
@@ -76,11 +77,8 @@ def main():
                 if p.get("tunnel") not in (None,"no","false","0"): tunnel_polys.append(surf)
     if not road_polys: raise RuntimeError("No roads intersect the validated Shahrud boundary")
     asphalt=unary_union(road_polys).buffer(0)
-    sidewalk=asphalt.buffer(2.4,join_style=1).difference(asphalt).intersection(boundary)
-    curb=asphalt.buffer(0.75,join_style=1).difference(asphalt).intersection(boundary)
-    # Keep the first city-base render focused on the clipped street geometry.
-    # Polygonizing thousands of road-edge fragments is prohibitively expensive in CI;
-    # the city footprint remains the continuous land surface, ready for later block detailing.
+    sidewalk=asphalt.buffer(4.2,join_style=1).difference(asphalt).intersection(boundary)
+    curb=asphalt.buffer(1.15,join_style=1).difference(asphalt).intersection(boundary)
     blocks=[]
     greens=[]
     for f in load("shahrud-green-and-open-space.geojson")["features"]:
@@ -116,12 +114,12 @@ def main():
             if ln.length<=35: continue
             coords=[project(x,y) for x,y in ln.simplify(1.0,preserve_topology=False).coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in coords)
-            chunks.append(f'<path d="{d}" fill="none" stroke="#e8e1cf" stroke-width="2.1" stroke-dasharray="11 15" stroke-linecap="round" opacity=".8"/>')
+            chunks.append(f'<path d="{d}" fill="none" stroke="#e8e1cf" stroke-width="4.0" stroke-dasharray="18 22" stroke-linecap="round" opacity=".9"/>')
     OUT.parent.mkdir(parents=True,exist_ok=True)
     svg=f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">نقشهٔ هندسی شهر شاهرود</title>
-<desc id="d">نقشهٔ وکتوری یکپارچه بر پایهٔ محدودهٔ شهری و هندسهٔ واقعی خیابان‌ها، بلوک‌های شهری، فضاهای سبز و آبراهه‌های ثبت‌شده. ساختمان‌ها و فروشگاه‌ها عمداً نمایش داده نشده‌اند. عرض معابر فاقد برچسب، برآورد نقشه‌نگاری است.</desc>
+<desc id="d">نقشهٔ وکتوری یکپارچه بر پایهٔ محدودهٔ شهری و هندسهٔ واقعی خیابان‌ها، فضاهای سبز و آبراهه‌های ثبت‌شده. ساختمان‌ها و فروشگاه‌ها عمداً نمایش داده نشده‌اند. عرض معابر فاقد برچسب، برآورد نقشه‌نگاری است.</desc>
 <rect width="100%" height="100%" fill="#e7e4d7"/>
 <g id="shahrud-city-map" stroke-linejoin="round" stroke-linecap="round">{''.join(chunks)}</g>
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
