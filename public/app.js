@@ -288,6 +288,35 @@ function addCityLayers(mapInstance) {
 
   // The published road-only PMTiles archive contains merged asphalt footprints
   // derived from estimated OSM carriageway widths. These polygons are not aerially surveyed.
+  // Real mapped building footprints, shown as simple 2.5D city blocks.
+  const buildingPolygon = ["all", ["==", ["geometry-type"], "Polygon"]];
+  const buildingHeight = ["case",
+    [">", ["to-number", ["get", "height"], 0], 0],
+    ["min", 90, ["to-number", ["get", "height"]]],
+    [">", ["to-number", ["get", "building:levels"], 0], 0],
+    ["min", 60, ["*", ["to-number", ["get", "building:levels"]], 3.2]],
+    5.2
+  ];
+  const buildingBase = ["max", 0, ["to-number", ["get", "min_height"], 0]];
+  mapInstance.addLayer({
+    id: "city-building-blocks",
+    type: "fill-extrusion",
+    source,
+    "source-layer": "buildings",
+    minzoom: 14,
+    filter: buildingPolygon,
+    paint: {
+      "fill-extrusion-color": ["match", ["get", "building"],
+        "commercial", "#c9b99d", "retail", "#d4c2a3",
+        "industrial", "#aaa99f", "apartments", "#c8c0b1",
+        "house", "#d8cbb7", "#d0c4b1"],
+      "fill-extrusion-height": buildingHeight,
+      "fill-extrusion-base": buildingBase,
+      "fill-extrusion-opacity": 0.98,
+      "fill-extrusion-vertical-gradient": true
+    }
+  });
+
   mapInstance.addLayer({
     id: "city-road-surfaces",
     type: "fill",
