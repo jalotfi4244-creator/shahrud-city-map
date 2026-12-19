@@ -285,3 +285,10 @@ Use the existing project AOI bounding rectangle as the first Rasa query: west=54
 Correction to the preceding GSD lead: search snippets surfaced a 20 cm GSD project reference associated with NCC journal material, but the fetched issue-122 PDF did not contain the searched phrase and the exact issue/page supporting that statement was not verified. Therefore the 20 cm GSD project is retained only as an unverified inquiry lead, not as a confirmed official fact or evidence of Shahrud coverage. Before citing it as established, locate the exact NCC issue and page or obtain direct confirmation from NCC.
 
 No production map data changed. No imagery has been downloaded or licensed.
+
+
+## Reusable Rasa search geometry — 2026-12-19
+
+Added `data/queries/shahrud-rasa-search-envelope.geojson`, a WGS84 GeoJSON FeatureCollection containing the project's approximate rectangular search envelope (54.9–55.1E, 36.35–36.5N). Its properties explicitly mark it as a search envelope, not an official municipal boundary, and imagery coverage as unverified. It is a reusable GIS input for preparing an AOI query; the current Rasa guide confirms polygon-based search in general but does not confirm that the live portal accepts GeoJSON specifically. If the portal rejects GeoJSON, convert this geometry to its accepted upload format (for example, a single-feature KML or zipped shapefile) without changing the coordinates.
+
+The Rasa guide states that its product indexes are exposed as web services and can be queried by coordinates/geographic name; aerial-photo metadata includes photo number, flight line, and project/flight name or number. This remains a secondary guide, not proof of Shahrud coverage. Source: https://xkmap.com/NCC_PRODUCT_HELP/.
