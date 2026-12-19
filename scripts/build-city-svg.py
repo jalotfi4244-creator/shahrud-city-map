@@ -215,7 +215,20 @@ def main():
             pts=[project(x,y) for x,y in seg.simplify(2.5,preserve_topology=True).coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#d1edf0" stroke-width="2.0" stroke-dasharray="18 15" opacity="0.62"/>')
+    # Raised asphalt mass: a soft dark offset beneath every paved street gives
+    # the network a shallow 2.5D edge without changing any road geometry.
+    asphalt_shadow=asphalt.buffer(3.2,join_style=1).difference(asphalt).intersection(boundary)
+    add(asphalt_shadow,"#343e40","none",0,0.42)
     add(asphalt,"#596365")
+    # Broad arterials receive a restrained upper-surface highlight so they read
+    # wider and more substantial than residential streets at overview scale.
+    if not wide_asphalt.is_empty:
+        add(wide_asphalt,"#657174","none",0,0.16)
+        inset_edge=wide_asphalt.buffer(-1.1,join_style=1).boundary.intersection(boundary)
+        for seg in lineal(inset_edge):
+            pts=[project(x,y) for x,y in seg.coords]
+            d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
+            chunks.append(f'<path d="{d}" fill="none" stroke="#9aa3a0" stroke-width="2.2" opacity="0.34"/>')
     # Soft cast shadow, raised curb lip and warm concrete sidewalk, layered above asphalt.
     sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
     add(sidewalk_shadow,"#8d887c","none",0,0.28)
