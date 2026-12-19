@@ -72,11 +72,23 @@ async function loadCity(){
   const minX=tileX(AOI.west,TILE_ZOOM),maxX=tileX(AOI.east,TILE_ZOOM);
   const minY=tileY(AOI.north,TILE_ZOOM),maxY=tileY(AOI.south,TILE_ZOOM);
   const coords=[];for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)coords.push([x,y]);
-  detail.textContent=fmt(coords.length)+" قطعه برداری از نقشه شهر دریافت می‌شود…";
-  const tiles=await Promise.all(coords.map(async([x,y])=>{try{return {x,y,result:await pmtiles.getZxy(TILE_ZOOM,x,y)};}catch{return {x,y,result:null};}}));
-  const roadGeometries=[],seen=new Set();let roadCount=0,surfaceCount=0;
+  let completed=0, failed=0;
+  detail.textContent=fmt(coords.length)+" کاشی نقشه؛ دریافت مرحله‌ای داده‌ها…";
+  const tiles=new Array(coords.length);let cursor=0;
+  async function tileWorker(){
+    while(cursor<coords.length){
+      const index=cursor++,[x,y]=coords[index];
+      try{tiles[index]={x,y,result:await Promise.race([pmtiles.getZxy(TILE_ZOOM,x,y),new Promise((_,reject)=>setTimeout(()=>reject(new Error("مهلت دریافت کاشی تمام شد")),18000))])};}
+      catch(err){tiles[index]={x,y,result:null,error:err?.message||String(err)};failed++;}
+      completed++;
+      if(completed%3===0||completed===coords.length)detail.textContent="دریافت کاشی‌های نقشه: "+fmt(completed)+" از "+fmt(coords.length)+" · خطا: "+fmt(failed);
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(6,coords.length)},()=>tileWorker()));
+  const roadGeometries=[],seen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0;
   for(const item of tiles){
     if(!item.result?.data)continue;
+    tilesWithData++;
     const bytes=item.result.data instanceof Uint8Array?item.result.data:new Uint8Array(item.result.data);
     const vectorTile=new VectorTile(new Pbf(bytes));
     for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"road_surfaces")){
@@ -91,11 +103,12 @@ async function loadCity(){
   }
   if(roadGeometries.length){const merged=mergeGeometries(roadGeometries,false);if(merged){const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0}));cityGroup.add(asphalt);}roadGeometries.forEach(g=>g.dispose());}
   allRoads=edges.filter(e=>e.length>100);
-  if(!allRoads.length)throw new Error("هندسه مسیر خیابان‌ها از آرشیو نقشه استخراج نشد.");
+  if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
+  if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
   buildSignals();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
   detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت";
-  return {roadCount,surfaceCount,tiles:tiles.length};
+  return {roadCount,surfaceCount,tiles:tilesWithData,failedTiles:failed};
 }
 function buildSignals(){
   let count=0;
@@ -184,7 +197,7 @@ async function start(){
   setDensity($("#traffic-density").value);
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
-  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر";
+  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · خطای دریافت: "+fmt(result.failedTiles);
   animate();
  }catch(err){
   console.error("3D city preview failed",err);
