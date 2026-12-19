@@ -114,7 +114,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "City map asset is already current."
           else
-            git commit -m "data: publish citywide Shahrud map with buildings"
+            git commit -m "data: publish citywide Shahrud streetscape map"
             for attempt in 1 2 3; do
               git fetch origin main
               git rebase origin/main
