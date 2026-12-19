@@ -40,7 +40,8 @@ test("synthetic lane markings are restricted to major roads, not tertiary street
     assert.match(filter, /"motorway", "trunk", "primary", "secondary"/);
     assert.doesNotMatch(filter, /"tertiary"|residential|service/);
   }
-  assert.match(city, /const mappedOneWayMultiLane[\\s\\S]*?"motorway", "trunk", "primary", "secondary"/);
+  assert.ok(city.includes('const mappedOneWayMultiLane = ["all", line,'));
+  assert.ok(city.includes('["motorway", "trunk", "primary", "secondary"]'));
   assert.doesNotMatch(city.slice(city.indexOf("const mappedOneWayMultiLane"), city.indexOf("mapInstance.addLayer({", city.indexOf("const mappedOneWayMultiLane"))), /"tertiary"/);
 });
 
