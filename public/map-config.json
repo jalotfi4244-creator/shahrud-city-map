@@ -1,7 +1,7 @@
 {
   "cityPmtilesUrl": "/data/shahrud-city-map.pmtiles",
   "pilotPmtilesUrl": "/data/shahrud-market-pilot.pmtiles",
-  "coverage": "citywide-roads-and-buildings",
+  "coverage": "citywide-streetscape",
   "citywideBuild": {
     "status": "qa-artifact-only",
     "artifactRunId": 50402074696,
@@ -108,19 +108,20 @@
   },
   "publishedRoadOnly": {
     "status": "published-worker-asset",
-    "sourceRunId": 50507818929,
+    "sourceRunId": 50507995486,
     "assetPath": "/data/shahrud-city-map.pmtiles",
     "layers": [
       "road_surfaces",
       "roads",
-      "buildings"
+      "amenities",
+      "green_open"
     ],
     "surfaceGeometry": "merged-asphalt-polygons-estimated-from-osm-centerlines",
-    "buildings": "2.5d-extrusion-from-real-footprints",
-    "amenities": false,
+    "buildings": false,
+    "amenities": "mapped-street-lamps-and-public-amenities",
     "waterways": false,
-    "greenOpen": false,
+    "greenOpen": "mapped-parks-green-areas-and-tree-points",
     "stores": "admin-created-only",
-    "note": "Road surfaces are estimated from OSM road centerlines. Building footprints are from OSM; 3D heights use mapped values or a visual fallback."
+    "note": "Road surfaces are estimated from OSM road centerlines; mapped green areas, trees and street lamps are enabled. Sidewalks and lane markings are partly estimated where OSM tags are absent."
   }
 }
