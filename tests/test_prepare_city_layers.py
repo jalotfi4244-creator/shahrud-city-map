@@ -78,6 +78,9 @@ class PrepareCityLayersTests(unittest.TestCase):
             self.assertEqual(report["layers"]["waterways"]["wholly_outside_excluded"], 1)
             green = [json.loads(line) for line in (root / "ndjson" / "green_open.geojsonl").read_text().splitlines()]
             self.assertLess(shape(green[0]["geometry"]).bounds[2], 10)
+            surfaces = [json.loads(line) for line in (root / "ndjson" / "road_surfaces.geojsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertTrue(surfaces)
+            self.assertTrue(all(row["properties"]["surface"] == "asphalt" for row in surfaces))
 
 
 if __name__ == "__main__":
