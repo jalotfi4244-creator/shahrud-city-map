@@ -399,67 +399,25 @@ function addCityLayers(mapInstance) {
   layer("city-roads", "roads", "line", line,
     { "line-color": "#555b58", "line-width": roadPx, "line-opacity": 1 }, 10);
 
-  // Clearly visible game-style boulevard median ribbon. The published base archive
-  // is road-only, so this schematic strip is rendered directly from major road lines
-  // instead of relying on the absent green_open dataset. It is decorative, not surveyed.
-  const boulevardRoad = ["all", line,
-    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]],
-    ["!", ["in", ["get", "junction"], ["literal", ["roundabout", "circular"]]]]
-  ];
+  // Precomputed planted median polygons inferred from opposing one-way main-road pairs.
+  // They are lightweight vector features; no runtime geometry calculations are needed.
   mapInstance.addLayer({
-    id: "city-boulevard-median-curb-shadow", type: "line", source, "source-layer": "roads",
-    minzoom: 12, filter: boulevardRoad,
-    paint: {
-      "line-color": "#40563c",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 4.5, 13, 6.5, 14, 9.5, 16, 15, 19, 23],
-      "line-opacity": 0.96,
-      "line-blur": 0.25
-    }
+    id: "city-boulevard-median-shadow", type: "fill", source, "source-layer": "boulevard_medians",
+    minzoom: 11,
+    paint: {"fill-color": "#40563c", "fill-translate": [0, 2], "fill-opacity": 0.96}
   });
   mapInstance.addLayer({
-    id: "city-boulevard-median-green", type: "line", source, "source-layer": "roads",
-    minzoom: 12, filter: boulevardRoad,
-    paint: {
-      "line-color": "#82a866",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 13, 4.8, 14, 7.5, 16, 12.5, 19, 19],
-      "line-opacity": 1
-    }
+    id: "city-boulevard-median-green", type: "fill", source, "source-layer": "boulevard_medians",
+    minzoom: 11,
+    paint: {"fill-color": "#82a866", "fill-opacity": 1}
   });
   mapInstance.addLayer({
-    id: "city-boulevard-median-highlight", type: "line", source, "source-layer": "roads",
-    minzoom: 13, filter: boulevardRoad,
+    id: "city-boulevard-median-curb", type: "line", source, "source-layer": "boulevard_medians",
+    minzoom: 12,
     paint: {
       "line-color": "#c5d99b",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 14, 1.2, 16, 1.8, 19, 2.4],
-      "line-opacity": 0.95
-    }
-  });
-  mapInstance.addLayer({
-    id: "city-boulevard-median-dashes", type: "line", source, "source-layer": "roads",
-    minzoom: 16, filter: boulevardRoad,
-    paint: {
-      "line-color": "#d9e8b3",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 0.7, 19, 1.2],
-      "line-dasharray": [1.2, 2.4],
-      "line-opacity": 0.82
-    }
-  });
-  mapInstance.addLayer({
-    id: "city-boulevard-decorative-trees", type: "symbol", source, "source-layer": "roads",
-    minzoom: 14, filter: boulevardRoad,
-    layout: {
-      "symbol-placement": "line",
-      "symbol-spacing": 64,
-      "text-field": "●",
-      "text-size": ["interpolate", ["linear"], ["zoom"], 14, 7, 16, 10, 19, 13],
-      "text-allow-overlap": true,
-      "text-ignore-placement": true
-    },
-    paint: {
-      "text-color": "#315f3b",
-      "text-halo-color": "#b9d09b",
-      "text-halo-width": 2,
-      "text-opacity": 1
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.8, 15, 1.5, 19, 2.5],
+      "line-opacity": 0.98
     }
   });
   // Small warm lamp symbols repeat along main streets to give the map a friendly game-world feel.
