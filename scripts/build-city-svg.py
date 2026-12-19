@@ -250,7 +250,7 @@ def main():
             add(other_bridge_geom,"#59666a","#d4cbb8",1.3)
         if not river_bridge_geom.is_empty:
             add(river_bridge_geom.buffer(3.0).difference(river_bridge_geom),"#26383e","none",0,0.42)
-            add(river_bridge_geom,"#667477","#eee5d2",4.2)
+            add(river_bridge_geom,"#667477","#3f4b4d",2.0)
         # Detailed parapet rails and deck joints on bridges crossing the river.
         for bl,bw,bhw,bname in river_crossing_bridges:
             for side in (-1,1):
