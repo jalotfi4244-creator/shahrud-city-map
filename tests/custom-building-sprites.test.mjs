@@ -59,6 +59,11 @@ test("streetscape phase disables building rendering and shows only mapped public
   assert.match(app, /city-green-areas/);
   assert.match(app, /city-mapped-tree-canopies/);
   assert.match(app, /city-mapped-street-lamps/);
-  assert.match(app, /setLayoutProperty\("city-building-blocks", "visibility", "none"\)/);
-  assert.match(app, /setLayoutProperty\("city-custom-building-sprites", "visibility", "none"\)/);
+  const buildingStart = app.indexOf('id: "city-building-blocks"');
+  const buildingEnd = app.indexOf("});", buildingStart);
+  const spriteStart = app.indexOf('id: "city-custom-building-sprites"');
+  const spriteEnd = app.indexOf("});", spriteStart);
+  assert.ok(app.slice(buildingStart, buildingEnd).includes('layout: { visibility: "none" }'));
+  assert.ok(app.slice(spriteStart, spriteEnd).includes('visibility: "none"'));
+  assert.ok(!app.includes('setLayoutProperty("city-custom-building-sprites"'));
 });
