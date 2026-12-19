@@ -330,7 +330,7 @@ function addCityLayers(mapInstance) {
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
   layer("city-road-surfaces", "road_surfaces", "fill",
-    ["==", ["geometry-type"], "Polygon"],
+    ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "MultiPolygon"]],
     { "fill-color": "#555b58", "fill-outline-color": "#424947", "fill-opacity": 1 }, 9);
   layer("city-roads-casing", "roads", "line", line,
     { "line-color": "#424947", "line-width": 0, "line-opacity": 0 }, 10);
