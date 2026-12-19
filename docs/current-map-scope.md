@@ -274,3 +274,14 @@ The same NCC journal (issue 122, winter 1403) states that countrywide aerial pho
 Inquiry should explicitly ask whether Shahrud (AOI approximately 54.9–55.1E, 36.35–36.5N) is covered by: (1) the 20 cm GSD cadastral/1:25,000 project; (2) any countrywide aerial-imaging blocks; and (3) archived historic flights. Request block boundaries, acquisition dates, orthophoto availability, positional accuracy, access price, and written permission for derivative vector digitization/commercial app use.
 
 Sources: NCC technical journal issue 121, https://ncc.gov.ir/uploads/1/2025/Jul/07/ (PDF indexed as issue 121, autumn 1403; search result excerpt); NCC technical journal issue 122, https://ncc.gov.ir/uploads/1/2025/Jul/07/ (PDF indexed as issue 122, winter 1403).
+
+
+## Rasa search procedure clarified — 2026-12-19
+
+The accessible Rasa user guide describes three ways to query the NCC product index: navigate/zoom on the map, enter a geographic bounding rectangle, or upload a single-feature polygon (2D polygon without Z). It says the index is exposed as web map services and that product details for aerial photographs include photo number, flight line, and project/flight name or number. This confirms a practical index-search workflow, but the guide is secondary documentation and does not provide verified current service endpoints or prove any Shahrud coverage. Source: https://xkmap.com/NCC_PRODUCT_HELP/ (crawled 2026-12-19).
+
+Use the existing project AOI bounding rectangle as the first Rasa query: west=54.9, south=36.35, east=55.1, north=36.5 (WGS84). If Rasa supports polygon upload, use a single closed 2D polygon with corners in this order: (54.9,36.35), (55.1,36.35), (55.1,36.5), (54.9,36.5), (54.9,36.35). This is only the rectangular search envelope, not a city boundary. Record each returned product's footprint, product type, year/date, photo number, flight line, project ID, scale/GSD, and order/license terms. Do not treat index footprints as image pixels or assume that a listed product is downloadable without ordering.
+
+Correction to the preceding GSD lead: search snippets surfaced a 20 cm GSD project reference associated with NCC journal material, but the fetched issue-122 PDF did not contain the searched phrase and the exact issue/page supporting that statement was not verified. Therefore the 20 cm GSD project is retained only as an unverified inquiry lead, not as a confirmed official fact or evidence of Shahrud coverage. Before citing it as established, locate the exact NCC issue and page or obtain direct confirmation from NCC.
+
+No production map data changed. No imagery has been downloaded or licensed.
