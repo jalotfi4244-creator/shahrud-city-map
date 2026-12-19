@@ -43,9 +43,9 @@ jobs:
           set -euo pipefail
           RUN_ID="${MANUAL_RUN_ID:-${EVENT_RUN_ID}}"
           test -n "${RUN_ID}"
-          RUN=$(curl --fail --silent --show-error \\
-            -H "Authorization: Bearer ${GH_TOKEN}" \\
-            -H "Accept: application/vnd.github+json" \\
+          RUN=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}")
           test "$(printf '%s' "${RUN}" | jq -r '.conclusion')" = "success"
           test "$(printf '%s' "${RUN}" | jq -r '.head_branch')" = "main"
@@ -58,15 +58,15 @@ jobs:
         run: |
           set -euo pipefail
           API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
-          ARTIFACTS=$(curl --fail --silent --show-error \\
-            -H "Authorization: Bearer ${GH_TOKEN}" \\
-            -H "Accept: application/vnd.github+json" \\
+          ARTIFACTS=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
             "${API}/actions/runs/${RUN_ID}/artifacts?per_page=100")
           ARTIFACT_ID=$(printf '%s' "${ARTIFACTS}" | jq -r '[.artifacts[] | select(.name == "shahrud-city-pmtiles-review") | select(.expired == false)] | first | .id // empty')
           test -n "${ARTIFACT_ID}"
-          curl --fail --location --retry 3 \\
-            -H "Authorization: Bearer ${GH_TOKEN}" \\
-            -H "Accept: application/vnd.github+json" \\
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
             "${API}/actions/artifacts/${ARTIFACT_ID}/zip" --output city-roads.zip
           mkdir -p /tmp/city-roads
           unzip -q city-roads.zip -d /tmp/city-roads
@@ -100,7 +100,7 @@ jobs:
             greenOpen: false,
             stores: 'admin-created-only'
           };
-          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\\n');
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
 
       - name: Commit public road-only map asset
