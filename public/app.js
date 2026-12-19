@@ -862,6 +862,25 @@ function addCityLayers(mapInstance) {
       ["in", ["get", "area:highway"], ["literal", ["traffic_island", "green", "grass", "separator"]]]],
     paint: { "fill-color": "#829a70", "fill-opacity": 0.96 }
   });
+  // Give mapped planted medians and traffic islands a small raised curb.
+  // This is a lightweight outline treatment; it does not add or reshape geometry.
+  mapInstance.addLayer({
+    id: "city-boulevard-median-curb-shadow",
+    type: "line",
+    source,
+    "source-layer": "green_open",
+    minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["in", ["get", "area:highway"], ["literal", ["traffic_island", "green", "grass", "separator"]]]],
+    paint: {
+      "line-color": "#53634b",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.8, 18, 4.2],
+      "line-translate": [0, 1.4],
+      "line-translate-anchor": "viewport",
+      "line-opacity": 0.38,
+      "line-blur": 0.7
+    }
+  });
   mapInstance.addLayer({
     id: "city-boulevard-median-edges",
     type: "line",
@@ -873,6 +892,20 @@ function addCityLayers(mapInstance) {
     paint: { "line-color": "#536d4b",
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 18, 2.0],
       "line-opacity": 0.98 }
+  });
+  mapInstance.addLayer({
+    id: "city-boulevard-median-curb-highlight",
+    type: "line",
+    source,
+    "source-layer": "green_open",
+    minzoom: 14,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"],
+      ["in", ["get", "area:highway"], ["literal", ["traffic_island", "green", "grass", "separator"]]]],
+    paint: {
+      "line-color": "#c5d2a7",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.7, 18, 1.5],
+      "line-opacity": 0.9
+    }
   });
   mapInstance.addLayer({
     id: "city-traffic-island-points",
