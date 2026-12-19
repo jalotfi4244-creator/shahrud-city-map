@@ -230,12 +230,12 @@ def main():
             pts=[project(x,y) for x,y in seg.simplify(2.5,preserve_topology=True).coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#d1edf0" stroke-width="2.0" stroke-dasharray="18 15" opacity="0.62"/>')
-    # Raised asphalt mass: a directional lower-right extrusion makes the
-    # pavement read as a solid surface, while leaving every road centerline intact.
-    asphalt_drop=shift(asphalt,xoff=16.0,yoff=-16.0).difference(asphalt).intersection(boundary)
-    asphalt_shadow=asphalt.buffer(2.2,join_style=1).difference(asphalt).intersection(boundary)
-    add(asphalt_drop,"#202c2f","none",0,0.88)
-    add(asphalt_shadow,"#303a3c","none",0,0.46)
+    # Compact visible road edge: keep the extrusion shallow so it reads as
+    # a curb-like side face, not a long cast shadow across the map.
+    asphalt_drop=shift(asphalt,xoff=4.0,yoff=-4.0).difference(asphalt).intersection(boundary)
+    asphalt_shadow=asphalt.buffer(0.7,join_style=1).difference(asphalt).intersection(boundary)
+    add(asphalt_drop,"#394649","none",0,0.94)
+    add(asphalt_shadow,"#303a3c","none",0,0.24)
     add(asphalt,"#596365")
     # Broad arterials receive a restrained upper-surface highlight so they read
     # wider and more substantial than residential streets at overview scale.
@@ -246,11 +246,12 @@ def main():
             pts=[project(x,y) for x,y in seg.coords]
             d="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
             chunks.append(f'<path d="{d}" fill="none" stroke="#9aa3a0" stroke-width="2.2" opacity="0.34"/>')
-    # Raised sidewalk edge: a compact offset face below the pale walking surface.
-    sidewalk_drop=shift(sidewalk,xoff=9.0,yoff=-9.0).difference(sidewalk).intersection(boundary)
-    sidewalk_shadow=sidewalk.buffer(1.0,join_style=1).difference(sidewalk).intersection(boundary)
-    add(sidewalk_drop,"#716b5f","none",0,0.76)
-    add(sidewalk_shadow,"#8d887c","none",0,0.24)
+    # Sidewalk extrusion is also shallow: a defined stone edge without
+    # the oversized dark offset that previously looked like a cast shadow.
+    sidewalk_drop=shift(sidewalk,xoff=2.0,yoff=-2.0).difference(sidewalk).intersection(boundary)
+    sidewalk_shadow=sidewalk.buffer(0.45,join_style=1).difference(sidewalk).intersection(boundary)
+    add(sidewalk_drop,"#a49b89","none",0,0.90)
+    add(sidewalk_shadow,"#8d887c","none",0,0.14)
     add(sidewalk,"#d4cdbb","#9d9687",2.0)
     add(curb,"#e7dfca","#6f6a60",3.2)
     # Crisp curb edge on both sides of the broad-road sidewalk band.
