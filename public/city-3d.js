@@ -41,6 +41,7 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const trafficGroup = new THREE.Group(); world.add(trafficGroup);
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), cars=[], signals=new Map();
+const treePositions=[];
 let elapsed=0, paused=false, desiredCars=0, allRoads=[];
 const carColors=["#d9a64e","#e8e4d8","#b94e42","#436e83","#303a39","#c7c4b8","#a67c52"];
 const fmt = n => new Intl.NumberFormat("fa-IR").format(n);
@@ -91,7 +92,7 @@ async function loadCity(){
     }
   }
   await Promise.all(Array.from({length:Math.min(6,coords.length)},()=>tileWorker()));
-  const roadGeometries=[],seen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0;
+  const roadGeometries=[],seen=new Set(),treeSeen=new Set();let roadCount=0,surfaceCount=0,tilesWithData=0,treeRowCount=0;
   for(const item of tiles){
     if(!item.result?.data)continue;
     tilesWithData++;
@@ -106,15 +107,63 @@ async function loadCity(){
       const coords=f.geometry.coordinates;const sig=[f.id||"",coords.length,coords[0]?.join(","),coords.at(-1)?.join(",")].join("|");
       if(seen.has(sig))continue;seen.add(sig);addRoadLine(f,sig);roadCount++;
     }
+    for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"green_open")){
+      if(f.properties?.natural!=="tree_row")continue;
+      if(f.geometry?.type==="LineString"){collectTreeRow(f.geometry.coordinates,treeSeen);treeRowCount++;}
+      else if(f.geometry?.type==="MultiLineString"){for(const line of f.geometry.coordinates)collectTreeRow(line,treeSeen);treeRowCount++;}
+    }
+    for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"green_open")){
+      if(f.properties?.natural!=="tree"||f.geometry?.type!=="Point")continue;
+      const [lon,lat]=f.geometry.coordinates,p=worldPoint(lon,lat),key=Math.round(p.x/5)+":"+Math.round(p.z/5);
+      if(!treeSeen.has(key)){treeSeen.add(key);treePositions.push(p);}
+    }
   }
   if(roadGeometries.length){const merged=mergeGeometries(roadGeometries,false);if(merged){const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0}));cityGroup.add(asphalt);}roadGeometries.forEach(g=>g.dispose());}
   allRoads=edges.filter(e=>e.length>100);
   if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
   if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
+  buildTreeModels();
   buildSignals();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
-  detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت";
-  return {roadCount,surfaceCount,tiles:tilesWithData,failedTiles:failed};
+  detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(treePositions.length)+" درخت از "+fmt(treeRowCount)+" ردیف ثبت‌شده";
+  return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,tiles:tilesWithData,failedTiles:failed};
+}
+function collectTreeRow(coords, seen){
+  if(!Array.isArray(coords)||coords.length<2)return;
+  const pts=coords.map(([lon,lat])=>worldPoint(lon,lat));
+  const cumulative=[0];
+  for(let i=1;i<pts.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z));
+  const total=cumulative.at(-1);if(total<4)return;
+  for(let d=0;d<=total;d+=12){
+    let i=1;while(i<cumulative.length-1&&cumulative[i]<d)i++;
+    const span=cumulative[i]-cumulative[i-1],t=span?(d-cumulative[i-1])/span:0;
+    const x=pts[i-1].x+(pts[i].x-pts[i-1].x)*t,z=pts[i-1].z+(pts[i].z-pts[i-1].z)*t;
+    const key=Math.round(x/5)+":"+Math.round(z/5);
+    if(!seen.has(key)){seen.add(key);treePositions.push({x,z});}
+  }
+}
+function buildTreeModels(){
+  if(!treePositions.length)return;
+  const trunkGeometry=new THREE.CylinderGeometry(.2,.3,2.5,7);
+  const canopyGeometry=new THREE.SphereGeometry(1,9,7);
+  const crownGeometry=new THREE.SphereGeometry(1,8,6);
+  const trunkMaterial=new THREE.MeshStandardMaterial({color:"#72533a",roughness:1});
+  const canopyMaterial=new THREE.MeshStandardMaterial({color:"#47734c",roughness:1});
+  const crownMaterial=new THREE.MeshStandardMaterial({color:"#638b58",roughness:1});
+  const trunks=new THREE.InstancedMesh(trunkGeometry,trunkMaterial,treePositions.length);
+  const canopies=new THREE.InstancedMesh(canopyGeometry,canopyMaterial,treePositions.length);
+  const crowns=new THREE.InstancedMesh(crownGeometry,crownMaterial,treePositions.length);
+  const dummy=new THREE.Object3D();
+  treePositions.forEach((p,i)=>{
+    const scale=.82+((i*37)%11)/30;
+    dummy.position.set(p.x,1.25*scale,p.z);dummy.scale.set(scale,scale,scale);dummy.rotation.set(0,(i*2.399)%Math.PI,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(p.x,3.05*scale,p.z);dummy.scale.set(1.35*scale,.9*scale,1.3*scale);dummy.updateMatrix();canopies.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(p.x-.18*scale,3.85*scale,p.z+.12*scale);dummy.scale.set(.92*scale,.76*scale,.9*scale);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);
+    const shade=new THREE.Color().setHSL(.29+((i*13)%9)/180,.28,.31+((i*7)%7)/100);
+    canopies.setColorAt(i,shade);crowns.setColorAt(i,shade.clone().offsetHSL(.015,.02,.08));
+  });
+  trunks.instanceMatrix.needsUpdate=true;canopies.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;
+  cityGroup.add(trunks,canopies,crowns);
 }
 function buildSignals(){
   let count=0;
@@ -206,7 +255,7 @@ async function start(){
   setDensity($("#traffic-density").value);
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
-  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · خطای دریافت: "+fmt(result.failedTiles);
+  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.treeCount)+" درخت · خطای دریافت: "+fmt(result.failedTiles);
   animate();
  }catch(err){
   console.error("3D city preview failed",err);
