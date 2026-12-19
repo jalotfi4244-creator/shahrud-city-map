@@ -25,26 +25,26 @@ Important accuracy limits:
 - The aerial-reference layer is optional and its coverage/resolution is not guaranteed. It has not yet been used to derive the published road geometry.
 - The final 2.5D cartographic treatment, authoritative parcel boundaries, Persian street search, admin store/product APIs and D1 database provisioning remain future work.
 
-## Full-city extraction and citywide vector-tile QA — 19 December 2026
+## Latest citywide road-map build and publication — 19 December 2026
 
-The latest clean full-city extraction completed in [run 50328147087](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50328147087), artifact ID `17239429696`. The source GeoJSON contains 8,491 features: 5,744 roads, 562 buildings, 361 amenities, 255 landuse features, 91 natural features and 127 waterways. OSM shop/business features are not included in the retained display data. The raw PBF is an ephemeral workflow intermediate and is not retained in the uploaded artifact.
+The latest build [run 50483217982](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50483217982) completed successfully on commit `2b0f7de731bb8839ac8532032a1b115c44cea2c6`. The build prepared the citywide vector data, passed spatial extent QA, generated the multi-layer QA archive and the separate road-only PMTiles review archive, and uploaded the review artifact.
 
-The latest five-layer citywide PMTiles QA build completed in [run 50330289004](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50330289004), artifact ID `17240363657`, ZIP size 4,953,556 bytes; the PMTiles file is 5,251,312 bytes. It contains exactly five public base layers: `roads`, `buildings`, `amenities`, `waterways`, and `green_open`. No `osm_shops` layer is present.
+The Worker publication [run 50483277901](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50483277901) then completed successfully. It downloaded the road-only artifact, updated the public map configuration, committed `public/data/shahrud-city-roads.pmtiles`, and deployed the Worker to Cloudflare. The live citywide source is now `/data/shahrud-city-roads.pmtiles`.
 
-### Geometry clipping and extent verification
+The matching validation [run 50483217915](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50483217915) passed GIS extent regression tests, `npm test`, `npm run build`, and syntax checks for both `src/index.js` and `public/app.js`.
 
-Inspection of the earlier PMTiles header revealed that a large multipart nature-reserve feature (OSM relation 11506310, Tepal No Hunting Area) extended far outside the buffered city extraction envelope. The previous "retain complete geometry if it intersects" policy therefore caused the archive's declared bounds to expand well beyond Shahrud. Several road and waterway features also crossed the acquisition envelope.
+### What the published archive contains
 
-The preparation pipeline now clips every intersecting display geometry to the buffered extraction envelope, excludes wholly outside features, and preserves each source geometry's dimension. This is a display/tile-preparation operation only; the original source GeoJSON remains unchanged in the extraction artifact. The latest extent QA reports:
-- 44 road, 4 building, 4 amenity, 14 waterway and 23 green/open features clipped to the envelope.
-- 1 wholly outside waterway feature excluded.
-- Zero geometry or extent QA errors.
+- Citywide OSM-derived road features only.
+- No building, amenity, waterway, green-space or shop overlays.
+- Store locations remain administrator-created and approved only.
+- Road marking visibility was increased at high zoom in the city renderer.
 
-The new PMTiles v3 header confirms bounds `[54.900623, 36.3619429, 55.040287, 36.460161]`, matching the buffered extraction envelope. It contains 8,759 addressed tiles, 7,801 tile entries and 6,643 tile contents, with zoom levels 9–18. The earlier archive had 36,780 addressed tiles and bounds extending to longitude 54.589; the outlying multipart geometry no longer expands the archive.
+### Accuracy and imagery limitations
 
-The clipping change was merged after its synthetic GIS regression test and full Worker validation passed in [run 50330032232](https://github.com/jalotfi4244-creator/shahrud-city-map/actions/runs/50330032232). The post-merge citywide PMTiles build also completed successfully.
+The current publication is a road-network rendering milestone, not a finished aerial-image digitization. Road centerlines and most road widths remain OSM-derived; widths inferred from road class or lane count are estimates. The visible asphalt-like casing is a cartographic rendering of those road features, not a surveyed carriageway polygon dataset. Sidewalks, curbs, medians, crossings, bridges, overpasses and underpasses must be verified individually before being represented as authoritative.
 
-**This remains a QA artifact, not a production map deployment.** The live map still serves the clean market-area pilot. The citywide archive requires visual review and a suitable object-storage origin before activation. Cloudflare R2 is not enabled. The OSM boundary relation remains a candidate rather than a legally verified municipal boundary.
+The optional aerial-reference layer has not yet supplied a confirmed, sufficiently detailed Shahrud image used to derive the published road geometry. A separate imagery-source search is still required. Do not interpret the existing map as having been traced from aerial imagery.
 
 ## Store-location governance
 
