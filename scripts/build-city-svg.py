@@ -106,12 +106,12 @@ def main():
     paired_midlines=[]
     used_pairs=set()
     for i,(a,wa,ha,name_a,oneway_a) in enumerate(arterial_candidates):
-        if i in used_pairs or not oneway_a or not name_a or a.length < 180: continue
+        if i in used_pairs or not oneway_a or not name_a or a.length < 80: continue
         for j in range(i+1,len(arterial_candidates)):
             b,wb,hb,name_b,oneway_b=arterial_candidates[j]
-            if j in used_pairs or not oneway_b or name_b != name_a or b.length < 180: continue
+            if j in used_pairs or not oneway_b or name_b != name_a or b.length < 80: continue
             ratio=min(a.length,b.length)/max(a.length,b.length)
-            if ratio < 0.62: continue
+            if ratio < 0.45: continue
             # Align line direction before sampling corresponding positions.
             if a.interpolate(0).distance(b.interpolate(0)) > a.interpolate(0).distance(b.interpolate(b.length)):
                 b=LineString(list(b.coords)[::-1])
@@ -129,7 +129,7 @@ def main():
                 pb=b.interpolate(b.length*k/(samples-1))
                 midcoords.append(((pa.x+pb.x)/2,(pa.y+pb.y)/2))
             mid=LineString(midcoords).intersection(boundary)
-            if mid.is_empty or mid.length < 140: continue
+            if mid.is_empty or mid.length < 70: continue
             half_gap=max(1.0,(gap-(wa+wb)/2)/2)
             if half_gap < 1.2: continue
             paired_midlines.append((mid,half_gap))
@@ -185,7 +185,7 @@ def main():
     median_shapes=[]
     for ml,half_gap in median_lines:
         clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
-        median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
+        median_shapes.extend([x.buffer(max(1.2,min(half_gap,7.0)),cap_style=1,join_style=1) for x in lineal(clean) if x.length>=60])
     median_geom=unary_union(median_shapes).intersection(boundary) if median_shapes else GeometryCollection()
     if not median_geom.is_empty:
         add(median_geom,"#8eae79","#e9dfc6",2.0)
@@ -244,7 +244,7 @@ def main():
     for ml,half_gap in median_lines:
         clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
         for seg in lineal(clean):
-            dist=58.0
+            dist=30.0
             tree_i=0
             while dist < seg.length-18:
                 q=seg.interpolate(dist)
@@ -253,7 +253,7 @@ def main():
                     chunks.append(f'<g class="median-tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.5" cy="5.5" rx="{r+2.5:.1f}" ry="{r*.68:.1f}" fill="#35453a" opacity=".26"/><path d="M-1.3 2 L-1 -3 L1.8 -3 L2 2 Z" fill="#806044" stroke="#5d4937" stroke-width=".7"/><ellipse cx=".8" cy="-2.5" rx="{r+1:.1f}" ry="{r*.72:.1f}" fill="#527b55" stroke="#3d6548" stroke-width="1"/><ellipse cx="-2" cy="-4.8" rx="{r*.72:.1f}" ry="{r*.55:.1f}" fill="#79a96c"/><ellipse cx="3" cy="-5" rx="{r*.67:.1f}" ry="{r*.54:.1f}" fill="#8fba78"/><ellipse cx=".4" cy="-7" rx="{r*.5:.1f}" ry="{r*.4:.1f}" fill="#b1ce8b"/></g>')
                     tree_count+=1
                     tree_i+=1
-                dist += [118.0,154.0,132.0,176.0,126.0][tree_i%5]
+                dist += [68.0,88.0,76.0,96.0,72.0][tree_i%5]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     svg=f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
@@ -264,5 +264,5 @@ def main():
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
 </svg>'''
     OUT.write_text(svg,encoding="utf-8")
-    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
+    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,"median_segments":len(median_lines),"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
 if __name__=="__main__": main()
