@@ -292,6 +292,31 @@ function addCityLayers(mapInstance) {
   const line = ["==", ["geometry-type"], "LineString"];
   const point = ["==", ["geometry-type"], "Point"];
 
+  // The published road-only PMTiles archive contains merged asphalt footprints
+  // derived from estimated OSM carriageway widths. These polygons are not aerially surveyed.
+  mapInstance.addLayer({
+    id: "city-road-surfaces",
+    type: "fill",
+    source,
+    "source-layer": "road_surfaces",
+    minzoom: 9,
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: { "fill-color": "#555b58", "fill-opacity": 1 }
+  });
+  mapInstance.addLayer({
+    id: "city-road-surface-edges",
+    type: "line",
+    source,
+    "source-layer": "road_surfaces",
+    minzoom: 13,
+    filter: ["==", ["geometry-type"], "Polygon"],
+    paint: {
+      "line-color": "#424947",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.45, 18, 1.2],
+      "line-opacity": 0.9
+    }
+  });
+
   // This phase intentionally renders only the street network. Building,
   // public-place and generic green/water overlays stay hidden until manually
   // curated tile-by-tile. The road-only city archive has no tree/green source layer.
@@ -317,7 +342,7 @@ function addCityLayers(mapInstance) {
     12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
   ];
   // Slightly widen the rendered carriageway so the citywide view reads as actual streets, not hairline OSM centerlines. Widths remain visual estimates where source widths are absent.
-  const roadPx = ["*", ["*", asphaltWidthM, 1.9], metresToPixels];
+  const roadPx = ["*", asphaltWidthM, metresToPixels];
   const hasBothSidewalks = ["any",
     ["in", ["get", "sidewalk"], ["literal", ["both", "yes"]]],
     ["in", ["get", "sidewalk:both"], ["literal", ["yes", "raised", "flush", "lane", "both"]]]
@@ -329,10 +354,8 @@ function addCityLayers(mapInstance) {
   ];
 
   // OSM left/right tags are directional, so draw a single offset sidewalk rather than both sides.
-  // The published citywide archive currently contains the `roads` line layer only.
-  // Render those centerlines as asphalt-width strokes instead of referencing the
-  // unavailable `road_surfaces` polygon layer. Widths remain estimates where OSM
-  // has no explicit carriageway width or lane count.
+  // Centerlines remain available for lane markings, bridge/tunnel styling and sidewalk offsets.
+  // The merged road_surfaces polygons above define the visible asphalt footprint.
   layer("city-roads-casing", "roads", "line", line,
     { "line-color": "#424947", "line-width": ["+", roadPx, ["*", 2.4, metresToPixels]], "line-opacity": 1 }, 10);
   layer("city-roads", "roads", "line", line,
