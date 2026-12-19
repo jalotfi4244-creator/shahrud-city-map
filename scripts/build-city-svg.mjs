@@ -5,6 +5,7 @@
  * Road widths are cartographic estimates unless explicit OSM width/lanes tags exist.
  */
 import fs from "node:fs/promises";
+import { dirname } from "node:path";
 
 const ROAD_WIDTHS = {
   motorway: 19, motorway_link: 11, trunk: 16, trunk_link: 10,
@@ -103,7 +104,7 @@ async function main() {
   const output = process.argv[3] || "output/shahrud-city-base.svg";
   const data = JSON.parse(await fs.readFile(input, "utf8"));
   const svg = buildSvg(data);
-  await fs.mkdir(new URL(".", `file://${process.cwd()}/${output}`).pathname, { recursive: true }).catch(() => {});
+  await fs.mkdir(dirname(output), { recursive: true });
   await fs.writeFile(output, svg, "utf8");
   console.log(JSON.stringify({ output, roadFeatures: data.features.filter(f => f?.properties?.highway && lineParts(f.geometry).length).length, bytes: Buffer.byteLength(svg), width: 6000, height: Number(svg.match(/height="(\\d+)"/)?.[1]) || null }));
 }
