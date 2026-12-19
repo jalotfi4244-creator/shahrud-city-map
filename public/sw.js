@@ -1,4 +1,4 @@
-const CACHE_NAME = "shahrud-shell-v4";
+const CACHE_NAME = "shahrud-shell-v6";
 const APP_SHELL = [
   "/",
   "/index.html",
