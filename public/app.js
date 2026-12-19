@@ -122,7 +122,13 @@ function addPilotStreetLayers(mapInstance) {
       }
     });
   }
-    // Polygon roundabouts are outlined only; OSM polygons do not encode the inner island.
+    // Render mapped roundabout polygons as paved asphalt areas. The OSM polygon
+  // represents the mapped paved footprint, not a surveyed landscaped central island.
+  mapInstance.addLayer({
+    id: "pilot-roundabout-pavement", type: "fill", source, "source-layer": sourceLayer, minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
+  });
   mapInstance.addLayer({
     id: "pilot-roundabout-boundaries", type: "line", source, "source-layer": sourceLayer, minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
@@ -349,7 +355,13 @@ function addCityLayers(mapInstance) {
       }
     });
   }
-    // Mapped roundabout polygons get an outer boundary only. No fill or inner island is inferred.
+    // Render mapped roundabout polygons as paved asphalt areas. The OSM polygon
+  // represents the mapped paved footprint, not a surveyed landscaped central island.
+  mapInstance.addLayer({
+    id: "city-roundabout-pavement", type: "fill", source, "source-layer": "roads", minzoom: 13,
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
+    paint: { "fill-color": "#626763", "fill-opacity": 0.96 }
+  });
   mapInstance.addLayer({
     id: "city-roundabout-boundaries", type: "line", source, "source-layer": "roads", minzoom: 13,
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "junction"], "roundabout"]],
