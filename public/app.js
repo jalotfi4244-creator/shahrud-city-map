@@ -394,6 +394,24 @@ function addCityLayers(mapInstance) {
       }
     });
   }
+  // One-way multi-lane streets do not get a centerline. Add one or more
+  // dashed lane separators only when the source explicitly records 2+ lanes.
+  const mappedOneWayMultiLane = ["all", line,
+    ["in", ["get", "oneway"], ["literal", ["yes", "1", "true", "-1"]]],
+    [">=", ["to-number", ["get", "lanes"], 0], 2],
+    ["in", ["get", "highway"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]]
+  ];
+  mapInstance.addLayer({
+    id: "city-oneway-lane-separators", type: "line", source, "source-layer": "roads",
+    minzoom: 14, filter: mappedOneWayMultiLane,
+    paint: {
+      "line-color": "#e9e6dc",
+      "line-width": laneMarkWidth,
+      "line-offset": ["*", roadPx, 0.18],
+      "line-dasharray": [3.2, 3.2],
+      "line-opacity": 0.82
+    }
+  });
   // Roundabout/circular geometry is styled only where the source explicitly maps it.
   // Polygon footprints are paved areas; no unrecorded central island is fabricated.
   const mappedRoundabout = ["in", ["get", "junction"], ["literal", ["roundabout", "circular"]]];
