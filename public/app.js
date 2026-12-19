@@ -445,6 +445,53 @@ function addCityLayers(mapInstance) {
   layer("city-roads", "roads", "line", line,
     { "line-color": "#555b58", "line-width": roadPx, "line-opacity": 1 }, 10);
 
+  // Citywide streetscape symbols belong to the active "city" source, not the pilot source.
+  // These are intentionally schematic roadside details to make the first preview legible.
+  const cityTreeRoads = ["all", line,
+    ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary", "tertiary"]]]
+  ];
+  mapInstance.addLayer({
+    id: "city-schematic-roadside-trees", type: "symbol", source, "source-layer": "roads",
+    minzoom: 13, filter: cityTreeRoads,
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 135,
+      "text-field": "♣",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 13, 11, 16, 16, 19, 20],
+      "text-offset": [0, 1.8],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    paint: {
+      "text-color": "#477b42",
+      "text-halo-color": "#e5eadc",
+      "text-halo-width": 1.5,
+      "text-opacity": 1
+    }
+  });
+  mapInstance.addLayer({
+    id: "city-schematic-power-poles", type: "symbol", source, "source-layer": "roads",
+    minzoom: 13,
+    filter: ["all", line,
+      ["in", ["get", "highway"], ["literal", ["trunk", "primary", "secondary"]]]
+    ],
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": 190,
+      "text-field": "╋",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 13, 9, 16, 12, 19, 15],
+      "text-offset": [0, -1.9],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    paint: {
+      "text-color": "#606763",
+      "text-halo-color": "#f0eee5",
+      "text-halo-width": 1.4,
+      "text-opacity": 1
+    }
+  });
+
   // Precomputed planted median polygons inferred from opposing one-way main-road pairs.
   // They are lightweight vector features; no runtime geometry calculations are needed.
   mapInstance.addLayer({
