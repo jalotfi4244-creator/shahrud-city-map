@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Inspect public Shahrnama page and referenced bundles
+      - name: Inspect municipal website and Shahrnama references
         shell: bash
         run: |
           set +e
@@ -23,57 +23,64 @@ jobs:
           echo "Target: $URL" > inspect/report.txt
           echo "UTC: $(date -u +%FT%TZ)" >> inspect/report.txt
           echo >> inspect/report.txt
-          curl -A "Mozilla/5.0 (compatible; ShahrudMapSourceAudit/1.0)" -L --connect-timeout 12 --max-time 35 -sS -D inspect/headers.txt -o inspect/page.html -w "HTTP status: %{http_code}\nFinal URL: %{url_effective}\nRemote IP: %{remote_ip}\nContent type: %{content_type}\n" "$URL" >> inspect/report.txt 2> inspect/curl-error.txt
-          echo "DNS/curl diagnostics:" >> inspect/report.txt
-          cat inspect/curl-error.txt >> inspect/report.txt
+          curl -A "Mozilla/5.0 (compatible; ShahrudMapSourceAudit/1.0)" -L --connect-timeout 12 --max-time 35 -sS -D inspect/shahrnama-headers.txt -o inspect/shahrnama.html -w "HTTP status: %{http_code}\nFinal URL: %{url_effective}\nRemote IP: %{remote_ip}\nContent type: %{content_type}\n" "$URL" >> inspect/report.txt 2> inspect/shahrnama-error.txt
+          echo "Shahrnama diagnostics:" >> inspect/report.txt
+          cat inspect/shahrnama-error.txt >> inspect/report.txt
           echo >> inspect/report.txt
-          echo "Response headers:" >> inspect/report.txt
-          head -35 inspect/headers.txt >> inspect/report.txt 2>/dev/null
+          if [ -s inspect/shahrnama.html ]; then
+            echo "Shahrnama HTML received." >> inspect/report.txt
+            grep -Eio '.{0,100}(arcgis|geoserver|mapserver|wms|wmts|tile[s]?[/_.-]|vector.?tile|map.?service).{0,180}' inspect/shahrnama.html | head -80 >> inspect/report.txt
+          else
+            echo "No Shahrnama HTML body retrieved." >> inspect/report.txt
+          fi
           echo >> inspect/report.txt
-          if [ -s inspect/page.html ]; then
-            echo "Page title and referenced JS/CSS:" >> inspect/report.txt
-            python - <<'PY' >> inspect/report.txt
+          echo "Municipal homepage fetch:" >> inspect/report.txt
+          curl -A "Mozilla/5.0" -L --connect-timeout 12 --max-time 35 -sS -D inspect/city-headers.txt -o inspect/city.html -w "HTTP status: %{http_code}\nFinal URL: %{url_effective}\nRemote IP: %{remote_ip}\nContent type: %{content_type}\n" "https://shahrood.ir/" >> inspect/report.txt 2> inspect/city-error.txt
+          cat inspect/city-error.txt >> inspect/report.txt
+          if [ -s inspect/city.html ]; then
+            python - <<'PY' > inspect/municipal-links.txt
           import re
           from html import unescape
-          s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
-          title=re.search(r"<title[^>]*>(.*?)</title>",s,re.I|re.S)
-          print("Title:", unescape(re.sub(r"\s+"," ",title.group(1)).strip()) if title else "(not found)")
-          for u in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+\.(?:js|css)(?:\\?[^"']*)?)["']''',s,re.I):
-              print(unescape(u))
+          from urllib.parse import urljoin
+          s=open("inspect/city.html",encoding="utf-8",errors="ignore").read()
+          print("TITLE")
+          m=re.search(r"<title[^>]*>(.*?)</title>",s,re.I|re.S)
+          print(unescape(re.sub(r"\\s+"," ",m.group(1)).strip()) if m else "(not found)")
+          print("\\nLINKS MATCHING MAP / GIS / CITY SYSTEM")
+          for u in re.findall(r'''(?:href|src)\\s*=\\s*["']([^"']+)["']''',s,re.I):
+              v=urljoin("https://shahrood.ir/",unescape(u))
+              if re.search(r"shahrnama|map|gis|geo|nagh|نقشه|شهرنما",v,re.I):
+                  print(v)
+          print("\\nSCRIPT FILES")
+          for u in re.findall(r'''<script[^>]+src\\s*=\\s*["']([^"']+)["']''',s,re.I):
+              print(urljoin("https://shahrood.ir/",unescape(u)))
           PY
+            cat inspect/municipal-links.txt >> inspect/report.txt
             python - <<'PY'
           import re
           from urllib.parse import urljoin
-          s=open("inspect/page.html",encoding="utf-8",errors="ignore").read()
+          s=open("inspect/city.html",encoding="utf-8",errors="ignore").read()
           urls=[]
-          for u in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+\.js(?:\\?[^"']*)?)["']''',s,re.I):
-              v=urljoin("https://shahrnama.shahrood.ir/Shahrnama/index.html",u)
+          for u in re.findall(r'''<script[^>]+src\\s*=\\s*["']([^"']+)["']''',s,re.I):
+              v=urljoin("https://shahrood.ir/",u)
               if v not in urls: urls.append(v)
-          open("inspect/bundles.txt","w").write("\\n".join(urls[:15]))
+          open("inspect/city-scripts.txt","w").write("\\n".join(urls[:20]))
           PY
             n=0
-            while IFS= read -r bundle; do
-              [ -n "$bundle" ] || continue
+            while IFS= read -r script; do
+              [ -n "$script" ] || continue
               n=$((n+1))
-              curl -A "Mozilla/5.0" -L --connect-timeout 8 --max-time 25 -sS "$bundle" -o "inspect/bundle-$n.js" || true
-            done < inspect/bundles.txt
+              curl -A "Mozilla/5.0" -L --connect-timeout 8 --max-time 20 -sS "$script" -o "inspect/city-script-$n.js" || true
+            done < inspect/city-scripts.txt
             echo >> inspect/report.txt
-            echo "Potential map service and layer references in page/bundles:" >> inspect/report.txt
-            grep -Eio '.{0,100}(arcgis|geoserver|mapserver|wms|wmts|xyz|tile[s]?[/_.-]|vector.?tile|map.?service|shahrnama|serverUrl|urlTemplate).{0,180}' inspect/page.html inspect/bundle-*.js 2>/dev/null | head -100 >> inspect/report.txt
+            echo "Map-related references in municipal HTML/scripts:" >> inspect/report.txt
+            grep -Eio '.{0,100}(shahrnama|arcgis|geoserver|mapserver|wms|wmts|map.?service|gis|نقشه|شهرنما).{0,180}' inspect/city.html inspect/city-script-*.js 2>/dev/null | head -120 >> inspect/report.txt
           else
-            echo "No HTML body was retrieved; inspect DNS/curl diagnostics above." >> inspect/report.txt
+            echo "Municipal homepage HTML not retrieved." >> inspect/report.txt
           fi
           echo >> inspect/report.txt
           echo "DNS lookup:" >> inspect/report.txt
           getent ahosts shahrnama.shahrood.ir >> inspect/report.txt 2>&1 || true
-          echo >> inspect/report.txt
-          echo "Additional connectivity probes:" >> inspect/report.txt
-          for target in "https://shahrnama.shahrood.ir/" "http://shahrnama.shahrood.ir/Shahrnama/index.html" "https://shahrood.ir/" "https://www.shahrood.ir/"; do
-            echo "---- $target" >> inspect/report.txt
-            curl -A "Mozilla/5.0" -I -L --connect-timeout 8 --max-time 15 -sS -o /dev/null -w "HTTP %{http_code}; remote %{remote_ip}; TLS verify %{ssl_verify_result}; final %{url_effective}\n" "$target" >> inspect/report.txt 2>&1 || true
-          done
-          echo "TCP 443 test to resolved Shahrnama IP:" >> inspect/report.txt
-          timeout 8 bash -c '</dev/tcp/46.100.105.149/443' >> inspect/report.txt 2>&1 && echo "TCP 443 reachable" >> inspect/report.txt || echo "TCP 443 connection failed/timed out" >> inspect/report.txt
           echo "Report completed." >> inspect/report.txt
           cat inspect/report.txt
       - name: Upload source audit report
