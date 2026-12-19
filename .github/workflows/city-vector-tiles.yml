@@ -1,4 +1,4 @@
-name: Build Shahrud citywide multi-layer PMTiles
+name: Build Shahrud citywide multi-layer PMTiles # rebuild after release workflow fix
 
 on:
   push:
