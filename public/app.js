@@ -30,7 +30,7 @@ function initLeaflet() {
     return;
   }
   mapEngine = "leaflet";
-  map = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([36.4195, 54.965], 14);
+  map = L.map("map", { zoomControl: true, scrollWheelZoom: true, maxZoom: 22 }).setView([36.4195, 54.965], 14);
   setTimeout(() => map.invalidateSize(), 150);
 }
 
@@ -57,7 +57,7 @@ function addPilotStreetLayers(mapInstance) {
   ];
   // Ground metres -> CSS pixels at Shahrud latitude (~36.42 N), MapLibre 512px tiles; calibrated to the Web Mercator ground resolution.
   const metresToPixels = ["interpolate", ["linear"], ["zoom"],
-    12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326
+    12, 0.06505, 14, 0.2602, 16, 1.0408, 18, 4.163, 19, 8.326, 20, 16.652, 22, 66.608
   ];
   const roadPx = ["*", asphaltWidthM, metresToPixels];
   const bothSidewalks = ["any",
@@ -802,7 +802,7 @@ async function initMap() {
           },
           layers: [{ id: "map-background", type: "background", paint: { "background-color": "#eae8e0" } }]
         },
-        maxZoom: 19
+        maxZoom: 22
       });
       map.addControl(new maplibregl.NavigationControl(), "top-left");
       map.on("load", () => {
