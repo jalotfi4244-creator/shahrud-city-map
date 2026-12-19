@@ -57,7 +57,7 @@ def main():
     boundary=unary_union([transform(TO_METERS,shape(f["geometry"])) for f in boundary_fc["features"]])
     roads_fc=load("shahrud-roads.geojson")
     road_polys=[]; road_classes=Counter(); bridge_polys=[]; tunnel_polys=[]
-    wide_road_polys=[]; marking_lines=[]; furnishing_lines=[]; roundabout_parts=[]
+    wide_road_polys=[]; marking_lines=[]; furnishing_lines=[]; median_lines=[]; roundabout_parts=[]
     for f in roads_fc["features"]:
         p=f.get("properties") or {}; hw=p.get("highway")
         if not hw or hw in {"traffic_signals","crossing","bus_stop","speed_camera","motorway_junction","turning_circle"}: continue
@@ -84,6 +84,8 @@ def main():
                 if broad:
                     wide_road_polys.append(surf)
                     furnishing_lines.append((ln,width))
+                    if width >= 18.0 and hw in {"trunk","primary","secondary"}:
+                        median_lines.append(ln)
                     if hw in {"trunk","primary","secondary"}:
                         marking_lines.append((ln,width))
                 if p.get("bridge") not in (None,"no","false","0"): bridge_polys.append(surf)
@@ -120,7 +122,16 @@ def main():
     chunks.append(f'<path d="{path_d(boundary,project)}" fill="#e7e4d7" fill-rule="evenodd"/>')
     for b in blocks: add(b,"#f0ede2","#ddd8ca",0.9)
     add(green,"#a8c59a"); add(water,"#8dbbc5")
-    add(sidewalk,"#c4c0b3"); add(curb,"#eee9d9"); add(asphalt,"#596365")
+    add(sidewalk,"#c9c4b5","#a59f91",1.4); add(curb,"#f1ead7","#aaa18d",1.6); add(asphalt,"#596365")
+    # Decorative raised boulevard medians: restrained green islands with bright curb lips.
+    median_shapes=[]
+    for ml in median_lines:
+        clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
+        median_shapes.extend([x.buffer(2.0,cap_style=1,join_style=1) for x in lineal(clean) if x.length>=100])
+    median_geom=unary_union(median_shapes).intersection(boundary) if median_shapes else GeometryCollection()
+    if not median_geom.is_empty:
+        add(median_geom,"#8eae79","#e9dfc6",2.0)
+        add(median_geom.buffer(-0.9).intersection(median_geom),"#a8c78b","none",0)
     if bridge_polys: add(unary_union(bridge_polys),"#4c5659","#d4cbb8",1.3)
     if tunnel_polys: add(unary_union(tunnel_polys),"#41494b")
 
@@ -154,7 +165,7 @@ def main():
                     pt=Point(tx,ty)
                     if boundary.contains(pt) and not roundabout_guard.intersects(pt):
                         sx,sy=screen_xy(tx,ty); r=9.0
-                        chunks.append(f'<g class="tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2" cy="5" rx="{r+3}" ry="{r*.62:.1f}" fill="#34463a" opacity=".22"/><ellipse cx="0" cy="1" rx="{r+1}" ry="{r*.72:.1f}" fill="#6e986c" stroke="#426b4d" stroke-width="1.5"/><ellipse cx="-2" cy="-2" rx="{r*.68:.1f}" ry="{r*.58:.1f}" fill="#91b985"/><circle cx="2" cy="-3" r="{r*.34:.1f}" fill="#b1c99a"/><circle cx="0" cy="0" r="2.1" fill="#725d43"/></g>')
+                        chunks.append(f'<g class="tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.8" cy="5.8" rx="{r+2.8:.1f}" ry="{r*.66:.1f}" fill="#35453a" opacity=".28"/><path d="M-1.6 2.2 L-1.1 -3.2 L2.1 -3.2 L2.7 2.2 Z" fill="#806044" stroke="#5d4937" stroke-width=".8"/><ellipse cx="1.2" cy="-2.5" rx="{r+0.8:.1f}" ry="{r*.73:.1f}" fill="#527b55" stroke="#3d6548" stroke-width="1.2"/><ellipse cx="-2.4" cy="-5.0" rx="{r*.72:.1f}" ry="{r*.58:.1f}" fill="#79a96c" stroke="#5d8a5a" stroke-width=".7"/><ellipse cx="3.1" cy="-5.1" rx="{r*.69:.1f}" ry="{r*.56:.1f}" fill="#8fba78" stroke="#65945f" stroke-width=".7"/><ellipse cx=".2" cy="-7.5" rx="{r*.52:.1f}" ry="{r*.43:.1f}" fill="#b1ce8b"/><circle cx="-4.2" cy="-2.3" r="{r*.20:.1f}" fill="#c1d69b"/><circle cx="5.0" cy="-2.4" r="{r*.18:.1f}" fill="#c1d69b"/></g>')
                         tree_count+=1
                 dist+=step
             # Lamps are spaced farther apart and kept on the sidewalk edge.
@@ -168,9 +179,21 @@ def main():
                     pt=__import__('shapely.geometry',fromlist=['Point']).Point(tx,ty)
                     if boundary.contains(pt) and not roundabout_exclusion.buffer(2).intersects(pt):
                         sx,sy=screen_xy(tx,ty)
-                        chunks.append(f'<g class="streetlight-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2" cy="3" rx="4.5" ry="2.2" fill="#30383a" opacity=".25"/><path d="M0 2 L0 -13 M0 -13 L5 -17" stroke="#30383a" stroke-width="2.3" fill="none"/><circle cx="5" cy="-17" r="2.3" fill="#f2d98b" stroke="#665f4c" stroke-width=".8"/><path d="M-1 2 L1 2" stroke="#d7d0bc" stroke-width="1.5"/></g>')
+                        chunks.append(f'<g class="streetlight-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.5" cy="4" rx="4.8" ry="2.6" fill="#293437" opacity=".30"/><path d="M0 2 L0 -14" stroke="#343d3e" stroke-width="3.2"/><path d="M-0.8 1 L-0.8 -13" stroke="#89908a" stroke-width=".8"/><path d="M0 -14 L5.8 -18" stroke="#343d3e" stroke-width="2.8"/><path d="M3.8 -18.4 Q6.2 -20.4 8.3 -18.1 L7.2 -15.8 L4.2 -16.3 Z" fill="#d8d0b9" stroke="#5d625a" stroke-width=".8"/><ellipse cx="6.1" cy="-17.4" rx="2.0" ry="1.0" fill="#ffe5a0"/><circle cx="0" cy="2" r="2.1" fill="#68736d" stroke="#30383a" stroke-width=".8"/></g>')
                         lamp_count+=1
                 dist+=58.0
+    # Trees in the centre of wide boulevard medians, only where a median exists.
+    for ml in median_lines:
+        clean=ml.difference(roundabout_exclusion).intersection(boundary) if not roundabout_exclusion.is_empty else ml
+        for seg in lineal(clean):
+            dist=26.0
+            while dist < seg.length-18:
+                q=seg.interpolate(dist)
+                if median_geom.buffer(-0.5).contains(q):
+                    sx,sy=screen_xy(q.x,q.y); r=5.8
+                    chunks.append(f'<g class="median-tree-2-5d" transform="translate({sx:.1f} {sy:.1f})"><ellipse cx="2.5" cy="5.5" rx="{r+2.5:.1f}" ry="{r*.68:.1f}" fill="#35453a" opacity=".26"/><path d="M-1.3 2 L-1 -3 L1.8 -3 L2 2 Z" fill="#806044" stroke="#5d4937" stroke-width=".7"/><ellipse cx=".8" cy="-2.5" rx="{r+1:.1f}" ry="{r*.72:.1f}" fill="#527b55" stroke="#3d6548" stroke-width="1"/><ellipse cx="-2" cy="-4.8" rx="{r*.72:.1f}" ry="{r*.55:.1f}" fill="#79a96c"/><ellipse cx="3" cy="-5" rx="{r*.67:.1f}" ry="{r*.54:.1f}" fill="#8fba78"/><ellipse cx=".4" cy="-7" rx="{r*.5:.1f}" ry="{r*.4:.1f}" fill="#b1ce8b"/></g>')
+                    tree_count+=1
+                dist+=42.0
     OUT.parent.mkdir(parents=True,exist_ok=True)
     svg=f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
@@ -181,5 +204,5 @@ def main():
 <metadata>© OpenStreetMap contributors. City boundary is an OSM candidate relation, not an authoritative cadastral boundary. Unspecified road widths are estimated.</metadata>
 </svg>'''
     OUT.write_text(svg,encoding="utf-8")
-    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"marking_segments":len(marking_lines),"trees":tree_count,"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
+    print(json.dumps({"svg":str(OUT),"roads_inside_boundary":sum(road_classes.values()),"road_classes":dict(road_classes),"wide_arterial_segments":len(furnishing_lines),"median_segments":len(median_lines),"marking_segments":len(marking_lines),"trees":tree_count,"streetlights":lamp_count,"city_blocks":len(blocks),"svg_bytes":OUT.stat().st_size,"viewBox":[W,H]},ensure_ascii=False))
 if __name__=="__main__": main()
