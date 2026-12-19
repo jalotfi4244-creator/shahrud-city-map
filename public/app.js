@@ -991,6 +991,7 @@ function addFootprintPreview(mapInstance) {
   const undoButton = document.querySelector("#footprint-undo-button");
   const exportButton = document.querySelector("#footprint-export-button");
   const spritePreviewButton = document.querySelector("#footprint-sprite-preview-button");
+  const spriteSelect = document.querySelector("#footprint-sprite-select");
   let drawing = false;
   let coordinates = [];
   let completedFeature = null;
@@ -1106,12 +1107,13 @@ function addFootprintPreview(mapInstance) {
       type: "FeatureCollection",
       features: [{
         type: "Feature",
-        properties: { sprite: "residential-3floor", scale: 0.34 },
+        properties: { sprite: spriteSelect.value, scale: 0.34 },
         geometry: { type: "Point", coordinates: anchor }
       }]
     };
     mapInstance.getSource("building-sprite-preview").setData(preview);
-    showNotice("نمونهٔ سه‌طبقه روی محدوده قرار گرفت",
+    const selectedLabel = spriteSelect.options[spriteSelect.selectedIndex]?.textContent || "مدل انتخاب‌شده";
+    showNotice("پیش‌نمایش " + selectedLabel + " روی محدوده قرار گرفت",
       "این فقط پیش‌نمایش یک مدل گرافیکی عمومی است؛ ساختمان واقعی این محل را شناسایی نمی‌کند و در پایگاه داده ذخیره نمی‌شود. اندازه و جهت مدل در مرحلهٔ تنظیم نهایی اصلاح می‌شود.");
   });
   exportButton.addEventListener("click", () => {
