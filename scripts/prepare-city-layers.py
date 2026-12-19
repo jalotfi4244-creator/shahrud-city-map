@@ -56,6 +56,7 @@ def preserve_source_dimension(clipped, source_dimension):
 
 
 def estimated_carriageway_width(properties):
+    """Match the renderer's carriageway width estimates for consistent asphalt edges."""
     highway = properties.get("highway", "residential")
     try:
         explicit = float(properties.get("width:carriageway") or properties.get("width") or 0)
@@ -67,14 +68,16 @@ def estimated_carriageway_width(properties):
         lanes = float(properties.get("lanes") or 0)
     except (TypeError, ValueError):
         lanes = 0
-    oneway = str(properties.get("oneway", "")).lower() in ("yes", "1", "true", "-1")
+    if lanes <= 0:
+        try:
+            lanes = float(properties.get("lanes:forward") or 0) + float(properties.get("lanes:backward") or 0)
+        except (TypeError, ValueError):
+            lanes = 0
     if lanes > 0:
-        return max(3.8, lanes * (3.45 if oneway else 3.3) + (0.8 if oneway else 1.4))
-    if oneway:
-        return {"motorway": 7.5, "trunk": 7.0, "primary": 6.8, "secondary": 6.5,
-                "tertiary": 6.0, "residential": 4.5, "unclassified": 4.8, "service": 4.0}.get(highway, 4.5)
-    return {"motorway": 25, "trunk": 21, "primary": 16, "secondary": 14, "tertiary": 11,
-            "unclassified": 9, "residential": 8, "living_street": 7, "service": 6, "track": 4.5}.get(highway, 7)
+        return lanes * 3.3 + 1.4
+    return {"motorway": 18, "trunk": 15, "primary": 12, "secondary": 10,
+            "tertiary": 8.5, "unclassified": 7.5, "residential": 6.5,
+            "living_street": 5.5, "service": 4.5, "track": 3.5}.get(highway, 5)
 
 
 def write_merged_road_surfaces(input_path, output_path, extent):
