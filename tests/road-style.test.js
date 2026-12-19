@@ -153,6 +153,6 @@ test("citywide road widths use realistic lane-based estimates and visible initia
 });
 test("mapped pedestrian crossings are visible from city zoom 15", () => {
   const city = app.slice(app.indexOf("function addCityLayers"), app.indexOf("function addAerialTracedSurfaces"));
-  assert.match(city, /id: "city-pedestrian-crossings"[\\s\\S]*?minzoom: 15/);
-  assert.match(city, /"line-width": \\["interpolate", \\["linear"\\], \\["zoom"\\], 15, 1\\.15, 19, 3\\.2\\]/);
+  assert.ok(city.includes('id: "city-pedestrian-crossings", type: "line", source, "source-layer": "roads", minzoom: 15'));
+  assert.ok(city.includes('"line-width": ["interpolate", ["linear"], ["zoom"], 15, 1.15, 19, 3.2]'));
 });
