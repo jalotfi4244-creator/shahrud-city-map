@@ -1,4 +1,5 @@
 (() => {
+// Admin map editor: native SVG coordinates; no tile-map or Leaflet runtime.
 const $=s=>document.querySelector(s), STORAGE="shahrud-streetscape-draft-v1";
 const catalog={
  tree:[["tree-1","چنار پهن‌تاج",""],["tree-2","کاج نواری",""],["tree-3","اقاقیای چتری",""],["tree-4","سرو ستونی",""],["tree-5","درخت پاییزی",""]],
