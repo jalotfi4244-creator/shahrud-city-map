@@ -157,4 +157,10 @@ test("city renderer keeps building footprints hidden while showing mapped trees 
   assert.ok(cityRenderer.includes('"source-layer": "green_open"'), "mapped green areas and tree points must be available");
   assert.ok(cityRenderer.includes('id: "city-mapped-tree-canopies"'), "individually mapped tree points must render");
   assert.ok(cityRenderer.includes('id: "city-mapped-street-lamps"'), "mapped street lamps must render");
+  assert.ok(cityRenderer.includes('id: "city-boulevard-medians"'), "mapped boulevard medians must render");
+  assert.ok(cityRenderer.includes('id: "city-boulevard-tree-rows"'), "mapped boulevard tree rows must render");
+  assert.ok(cityRenderer.includes('id: "city-traffic-island-points"'), "mapped traffic islands must render");
+  assert.ok(cityRenderer.includes('id: "city-boulevard-hedges"'), "mapped boulevard hedges must render");
+  assert.ok(extractWorkflow.includes("area:highway,traffic_calming,barrier"), "extract mapped boulevard and traffic-island tags");
+  assert.ok(extractWorkflow.includes(".properties.area:highway != null"), "export mapped traffic-island polygons into the green streetscape layer");
 });
