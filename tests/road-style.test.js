@@ -57,9 +57,9 @@ test("directional sidewalks and curbs are rendered after asphalt", () => {
 });
 
 test("mapped surface materials control the road surface appearance", () => {
-  assert.match(app, /"asphalt", "#555a58"/);
-  assert.match(app, /"paving_stones", "#aaa394"/);
-  assert.match(app, /"gravel", "#b9ad96"/);
+  assert.match(app, /"asphalt", "#505654"/);
+  assert.match(app, /"paving_stones", "#858981"/);
+  assert.match(app, /"gravel", "#b0a58e"/);
 });
 
 test("pilot and city map include mapped pedestrian crossing markings", () => {
@@ -68,8 +68,8 @@ test("pilot and city map include mapped pedestrian crossing markings", () => {
 });
 
 test("pilot surface material tags affect the asphalt and paving appearance", () => {
-  assert.match(app, /"asphalt", "#555a58"/);
-  assert.match(app, /"paving_stones", "#aaa394"/);
+  assert.match(app, /"asphalt", "#505654"/);
+  assert.match(app, /"paving_stones", "#858981"/);
 });
 
 test("crossing markings are limited to explicitly mapped crossing paths", () => {
@@ -80,8 +80,8 @@ test("crossing markings are limited to explicitly mapped crossing paths", () => 
 test("citywide roads use mapped surface materials before highway-class fallback", () => {
   const cityRoadStyle = app.slice(app.indexOf('layer("city-roads"'), app.indexOf('layer("city-amenities"'));
   assert.match(cityRoadStyle, /\["get", "surface"\]/);
-  assert.match(cityRoadStyle, /"asphalt", "#555a58"/);
-  assert.match(cityRoadStyle, /"gravel", "#b9ad96"/);
+  assert.match(cityRoadStyle, /"asphalt", "#505654"/);
+  assert.match(cityRoadStyle, /"gravel", "#b0a58e"/);
 });
 
 test("broad pilot sidewalks and curb bands are painted above asphalt", () => {
