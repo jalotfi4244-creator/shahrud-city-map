@@ -40,7 +40,7 @@ jobs:
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           npm install --no-audit --no-fund
           npm run build
-          test -s public/city-3d-runtime-v5.js
+          test -s public/city-3d-runtime-v6.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f public/city-3d-runtime-v5.js
