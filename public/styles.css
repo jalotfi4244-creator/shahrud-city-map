@@ -46,3 +46,12 @@ button:focus-visible,input:focus-visible { outline:2px solid #b18b4a; outline-of
 .maplibregl-ctrl-attrib { font-size: 10px; }
 
 .aerial-mode[aria-pressed="true"] { background:#29443d; color:#fff; border-color:#29443d; }
+
+/* Local-only building footprint digitizing controls. No data is sent to the server. */
+.footprint-tool { border-color:#c9a35e; background:#fff8e9; color:#76501a; }
+.footprint-tool:disabled { opacity:.45; cursor:not-allowed; }
+@media (max-width:760px) {
+  .map-toolbar { height:auto; min-height:52px; align-items:flex-start; flex-direction:column; gap:8px; padding:10px; }
+  .map-actions { flex-wrap:wrap; width:100%; }
+  .footprint-tool { padding:7px 8px; font-size:10px; }
+}
