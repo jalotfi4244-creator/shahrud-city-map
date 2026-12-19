@@ -71,15 +71,15 @@ jobs:
           mkdir -p /tmp/city-roads
           unzip -q city-roads.zip -d /tmp/city-roads
           test -s /tmp/city-roads/shahrud-city-multilayer.pmtiles
-          SIZE=$(stat -c '%s' /tmp/city-roads/shahrud-city-roads.pmtiles)
+          SIZE=$(stat -c '%s' /tmp/city-roads/shahrud-city-multilayer.pmtiles)
           test "${SIZE}" -le 25000000
           mkdir -p public/data
-          cp /tmp/city-roads/shahrud-city-roads.pmtiles public/data/
+          cp /tmp/city-roads/shahrud-city-multilayer.pmtiles public/data/shahrud-city-map.pmtiles
           test -s /tmp/city-roads/NOTICE.txt
           cp /tmp/city-roads/NOTICE.txt public/data/shahrud-city-map-NOTICE.txt
-          echo "Multi-layer PMTiles size: ${SIZE} bytes"
+          echo "City map PMTiles size: ${SIZE} bytes"
 
-      - name: Enable citywide road-only map in configuration
+      - name: Enable citywide roads and buildings in configuration
         env:
           RUN_ID: ${{ steps.source.outputs.run_id }}
         run: |
@@ -105,16 +105,16 @@ jobs:
           fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
 
-      - name: Commit public road-only map asset
+      - name: Commit city map asset
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/shahrud-city-map.pmtiles public/data/shahrud-city-roads-NOTICE.txt public/map-config.json
+          git add public/data/shahrud-city-map.pmtiles public/data/shahrud-city-map-NOTICE.txt public/map-config.json
           if git diff --cached --quiet; then
-            echo "Road-only map asset is already current."
+            echo "City map asset is already current."
           else
-            git commit -m "data: publish citywide road-only Shahrud map"
+            git commit -m "data: publish citywide Shahrud map with buildings"
             git push origin HEAD:main
           fi
 
