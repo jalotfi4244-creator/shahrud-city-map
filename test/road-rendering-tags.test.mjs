@@ -97,3 +97,22 @@ test("boulevard median polygons render from the precomputed vector layer", () =>
   assert.ok(source.includes('"line-color": "#c5d99b"'));
   assert.doesNotMatch(source, /city-boulevard-decorative-trees|city-boulevard-median-dashes/);
 });
+
+
+test("citywide map visibly renders schematic roadside trees and utility poles", () => {
+  for (const id of ["city-schematic-roadside-trees", "city-schematic-power-poles"]) {
+    assert.ok(source.includes(id), "missing visible streetscape layer: " + id);
+  }
+  assert.ok(source.includes('"text-field": "♣"'));
+  assert.ok(source.includes('"text-field": "╋"'));
+  assert.ok(source.includes('"symbol-spacing": 175'));
+  assert.ok(source.includes('"symbol-spacing": 210'));
+});
+
+test("citywide sidewalks, curbs, mapped trees and lamps appear at closer everyday zoom", () => {
+  assert.match(source, /id: "city-estimated-sidewalk-" \+ side, type: "line", source, "source-layer": "roads", minzoom: 14/);
+  assert.match(source, /id: "city-estimated-curb-" \+ side, type: "line", source, "source-layer": "roads", minzoom: 14/);
+  assert.match(source, /id: "city-mapped-tree-canopies".*?minzoom: 14/s);
+  assert.match(source, /id: "city-mapped-street-lamps".*?minzoom: 14/s);
+  assert.ok(source.includes('["max", 1.35, ["*", estimatedSidewalkM, metresToPixels]]'));
+});
