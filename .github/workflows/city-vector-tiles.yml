@@ -7,6 +7,8 @@ on:
       - '.github/workflows/city-vector-tiles.yml'
       - '.github/workflows/publish-city-roads.yml'
       - 'scripts/prepare-city-layers.py'
+      - 'public/app.js'
+      - 'public/index.html'
   pull_request:
     branches: [main]
     paths:
