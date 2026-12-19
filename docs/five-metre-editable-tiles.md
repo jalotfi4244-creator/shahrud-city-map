@@ -1,28 +1,41 @@
-# Five-metre editable map tiles and close-zoom policy
+# شبکهٔ تایل‌های قابل ویرایش ۲۰×۲۰ متر
 
-## Tile grid
+## تصمیم معماری
 
-Use a fixed metric grid in a local projected coordinate system (metric CRS, not longitude/latitude degrees). Each logical cell is exactly 5 m × 5 m on the ground.
+شبکهٔ مدیریت و ویرایش نقشه در محدودهٔ شهر شاهرود ۲۰×۲۰ متر است. تایل، واحد انتخاب و مدیریت محدوده است؛ مرز تایل، مرز ساختمان یا دارایی گرافیکی نیست.
 
-- Grid origin and CRS are versioned project constants. Never derive IDs from a tile's current screen position.
-- A cell ID is deterministic from integer grid coordinates, for example `T5-E123456-N987654`. The exact encoding may be compacted, but the integer coordinates remain the source of truth.
-- Create records only for occupied/edited cells; do not generate millions of empty records for the whole city.
-- Admin search supports tile ID and map click. Selecting a cell shows its ID, grid coordinates, geographic center, and bounds.
-- Each cell is an independent edit unit. Replacing a PNG or metadata in one cell must not rewrite neighboring cells.
-- PNGs are transparent visual assets, not the geographic grid itself. Keep image asset/version separate from cell placement so one asset can be reused where appropriate.
-- A building that spans several cells should be one logical building record with a footprint/anchor and references to the affected cells; avoid splitting one building into unrelated fragments merely because it crosses a grid line.
-- Roads and the fixed city base remain a separate immutable layer. Editing a cell overlay must never regenerate the road PMTiles archive.
+## دستگاه مختصات و شناسه
 
-## Admin workflow
+- شبکه در یک دستگاه مختصات متریک محلی و ثابت برای محدودهٔ شاهرود تعریف می‌شود؛ مبدأ شبکه در کد پروژه نسخه‌بندی و ثابت نگه داشته می‌شود.
+- تبدیل فعلی، تصویر محلی متریک با مبدأ طول و عرض جغرافیایی 55.0 و 36.4 درجه است و برای محدودهٔ شهری و شناسه‌گذاری/نمایش شبکه به کار می‌رود. برای عملیات ثبتی یا نقشه‌برداری دقیق، باید به CRS رسمی متریک (مانند UTM zone 40N / EPSG:32640) مهاجرت شود؛ شناسه‌ها باید با نسخهٔ شبکه حفظ یا مهاجرت کنترل‌شده شوند.
+- شناسه از اندیس‌های صحیح شبکه ساخته می‌شود؛ نمونه: `T20-E123-N456`. شناسه به زوم، پیکسل، اندازهٔ نمایش یا موقعیت صفحه وابسته نیست.
+- شبکه فقط در زوم نزدیک (از 17 به بالا) روی نقشه نمایش داده می‌شود. هندسهٔ سلول‌های قابل مشاهده در لحظه تولید می‌شود؛ رکورد دائمی برای تمام سلول‌های خالی شهر ایجاد نمی‌شود.
+- تولید هندسهٔ نمایشی در هر به‌روزرسانی به ۱۶۰۰ سلول محدود شده تا روی موبایل بار پردازشی کنترل شود.
 
-1. Search a stable tile ID or click the map to select a 5 m cell.
-2. Show the selected cell boundary and neighboring IDs as an optional editing guide.
-3. Upload or choose a transparent PNG, preview it at the selected ground anchor, and adjust scale/offset.
-4. Save only that cell's overlay record and asset version.
-5. Keep revision history so a prior PNG/placement can be restored.
+## ساختمان‌ها و دارایی‌های گرافیکی
 
-Do not expose a public write endpoint. Persistence and upload require authenticated admin authorization and object storage; the current Worker has no admin identity, database, or upload API yet. This document defines the data model direction, not a claim that the editor or backend already exists.
+- هر ساختمان یک رکورد مستقل با شناسهٔ پایدار، footprint، anchor، ارتفاع، جهت و ارجاع به PNG اصلی دارد.
+- رابطهٔ ساختمان با تایل‌ها از روی footprint محاسبه می‌شود؛ یک ساختمان می‌تواند با چند تایل تداخل داشته باشد و نباید به چند ساختمان مستقل شکسته شود.
+- PNG اصلی یکپارچه باقی می‌ماند. برش/clip یا تولید قطعات کش‌شده برای نمایش، فقط مرحلهٔ رندر است و نباید منبع اصلی ویرایش شود.
+- تغییر footprint یا موقعیت ساختمان، فهرست تایل‌های درگیر را دوباره محاسبه و cacheهای مرتبط را باطل می‌کند.
+- تایل‌های مجاور از مختصات جهانی و یکسان‌سازی anchor/scale استفاده می‌کنند تا لبه‌ها و سایه‌ها به هم متصل بمانند.
 
-## Zoom levels
+## رفتار فعلی نقشه
 
-The interactive map now permits zoom level 22. The current city PMTiles archive has source data only through zoom 18, so MapLibre overzooms those vector tiles at levels 19–22. This makes the view closer, but does not create new survey detail. Crisp close-up buildings and parcel-level editing depend on the independent 5 m grid and high-resolution transparent PNG assets. New source detail can be added later without changing the tile IDs.
+- در نمای MapLibre، شبکهٔ ۲۰ متری از زوم 17 به بالا به صورت خطوط ظریف نمایش داده می‌شود.
+- کلیک روی یک خانه، شناسهٔ ثابت آن را نشان می‌دهد و خانه را هایلایت می‌کند.
+- شبکه یک overlay مستقل است و دادهٔ PMTiles خیابان‌ها یا ساختمان‌های پایه را تغییر نمی‌دهد.
+- این مرحله، نمایش و انتخاب بصری تایل را فراهم می‌کند؛ هنوز پنل ادمین، ذخیرهٔ تغییرات، آپلود امن، تاریخچهٔ نسخه و پایگاه دادهٔ ساختمان‌ها پیاده‌سازی نشده‌اند.
+
+## مسیر توسعه
+
+1. تأیید نمایش شبکه و شناسه‌ها در محدوده‌های مختلف و زوم‌های نزدیک.
+2. تعریف schema پایدار برای tile، building، asset و ارتباط building-tile.
+3. پیاده‌سازی ذخیره‌سازی امن ادمین و نسخه‌بندی.
+4. پیاده‌سازی انتخاب ساختمان به صورت موجودیت یکپارچه، حتی در صورت عبور از چند تایل.
+5. رندر PNG با مختصات زمینی، anchor و clip هماهنگ؛ آزمون مرزهای تایل.
+6. اضافه کردن تاریخچه و بازگردانی نسخه‌ها.
+
+## محدودیت دقت
+
+شبکهٔ فعلی برای مدیریت گرافیکی محدودهٔ شهری است، نه تعیین حدود ثبتی ملک. برای دقت نقشه‌برداری، تبدیل CRS باید به UTM 40N با پیاده‌سازی geodesic/CRS معتبر ارتقا یابد.
