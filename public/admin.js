@@ -43,16 +43,30 @@ const shapes={
 "curb-5":'<path d="M7 48 32 34l25 14-25 14z" fill="#744b3c"/><path d="M7 41 32 27l25 14-25 14z" fill="#b77b5d" stroke="#80543f"/><path d="m19 34 25 14m-12-21v28" stroke="#e1b095" stroke-width="1.5"/>'
 };
 if(id.startsWith("plant-")){
- const n=Number(id.split("-")[1]),color=colors[id]||"#56854b",flower=n<=10||n>=19;
- if(flower){
-  const petals=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=32+Math.cos(a)*10,y=27+Math.sin(a)*10;return '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="5.5" ry="9" transform="rotate('+(i*45)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+color+'" stroke="#ffffff" stroke-opacity=".22"/>'}).join("");
-  return start+'<path d="M32 66Q30 49 32 31M31 49l-12-9m14 15 12-10" fill="none" stroke="#47734b" stroke-width="3"/><path d="M30 50q-10-10-14-2 7 9 14 2m4 7q8-11 15-5-5 10-15 5" fill="#6b9957"/>'+petals+'<circle cx="32" cy="27" r="5" fill="#e9c85d"/></svg>';
+ const n=Number(id.split("-")[1]),c=colors[id]||"#56854b";
+ const leaf=(x,y,rot,fill="#679653",rx=4,ry=9)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+rot+' '+x+' '+y+')" fill="'+fill+'" stroke="#315d3b" stroke-width=".6"/>';
+ const stem='<path d="M32 68V38M32 54Q19 50 17 39M32 59Q44 54 47 42" fill="none" stroke="#47734b" stroke-width="2.4"/>';
+ const flower=(cx,cy,count,petalColor,center="#e8c65c",radius=8,petal=4)=>Array.from({length:count},(_,i)=>{const a=i*2*Math.PI/count,x=cx+Math.cos(a)*radius,y=cy+Math.sin(a)*radius;return '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+petal+'" ry="'+(petal*1.55)+'" transform="rotate('+(i*360/count)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+petalColor+'" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>'}).join("")+'<circle cx="'+cx+'" cy="'+cy+'" r="3.2" fill="'+center+'"/>';
+ if(n===1)return start+stem+leaf(22,51,-48)+leaf(42,56,48)+leaf(18,44,-30)+flower(32,27,18,"#d95d69","#b77b35",7,2.4)+flower(32,27,10,"#f18b91","#e8c65c",4,1.8)+'</svg>';
+ if(n===2)return start+stem+leaf(22,52,-48)+leaf(42,56,48)+flower(24,30,5,c,"#e5c15b",5,3)+flower(39,26,5,c,"#e5c15b",5,3)+flower(32,19,5,c,"#e5c15b",5,3)+'</svg>';
+ if(n===3)return start+stem+leaf(20,54,-55)+leaf(44,55,55)+flower(32,28,6,"#fff5dc","#e8c65c",7,3.2)+'</svg>';
+ if(n===4)return start+'<path d="M32 68V18M32 38l-8-7m8 16 8-8m-8 15-7-5" stroke="#47734b" stroke-width="2" fill="none"/>'+Array.from({length:5},(_,i)=>'<path d="M'+(26+i*2)+' '+(18+i*5)+'q-8-7-5-11 8 2 5 11m6 '+(i*5)+'q8-8 10-3-2 7-10 8" fill="'+(i%2?"#8b83bd":"#7569a8")+'"/>').join("")+'</svg>';
+ if(n===5)return start+stem+leaf(21,53,-50)+leaf(43,54,50)+flower(32,28,24,"#f6a52e","#6c512b",7,2.2)+flower(32,28,12,"#ffd15a","#754d27",3.5,1.6)+'</svg>';
+ if(n===6)return start+stem+leaf(21,52,-48)+leaf(43,54,48)+'<path d="M32 35q-17-2-15-13 12-6 15 13 3-19 16-13 2 12-16 13z" fill="'+c+'" stroke="#fff" stroke-opacity=".35"/><path d="M32 35v-8" stroke="#f6e8d1" stroke-width="1.5"/>'+'</svg>';
+ if(n===7)return start+'<path d="M32 68Q22 45 24 17q10 16 8 51Q41 35 48 22q2 25-16 46" fill="#4d8750" stroke="#315d3b" stroke-width="1"/><path d="M32 38q-17-18-20-4 5 12 20 4 15-19 20-5-5 12-20 5" fill="'+c+'" stroke="#6b4c85" stroke-width="1"/><path d="M32 35v9" stroke="#e9c65e" stroke-width="2"/>'+'</svg>';
+ if(n===8)return start+'<path d="M32 68V23M32 55Q13 42 17 27q16 4 15 28M32 58Q50 42 48 25q-16 4-16 33M32 45Q20 28 24 12q13 9 8 33" fill="#4f884d" stroke="#315d3b" stroke-width="1.2"/>'+flower(32,23,5,c,"#e6c45b",5,3)+'</svg>';
+ if(n===9)return start+stem+leaf(21,54,-50)+leaf(43,54,50)+flower(32,27,16,"#fff4d8","#e7bd42",7,2.4)+'</svg>';
+ if(n===10)return start+stem+leaf(20,54,-48)+leaf(44,55,48)+flower(32,28,22,c,"#d5a63d",8,2.8)+flower(32,28,14,"#f2c66b","#bd8b32",4,2)+'</svg>';
+ if(n===11||n===12||n===13||n===14){
+  const bush=n===11?'<circle cx="23" cy="39" r="13"/><circle cx="39" cy="35" r="15"/><circle cx="31" cy="25" r="12"/>':n===12?'<circle cx="22" cy="39" r="13"/><circle cx="40" cy="35" r="15"/><circle cx="31" cy="25" r="12"/>':n===13?'<ellipse cx="15" cy="43" rx="8" ry="13"/><ellipse cx="31" cy="40" rx="8" ry="13"/><ellipse cx="48" cy="43" rx="8" ry="13"/>':'<path d="M32 9 17 55h30z"/>';
+  return start+'<g fill="'+c+'" stroke="#315d3b" stroke-width="1">'+bush+'</g><g fill="#9abb72"><circle cx="23" cy="31" r="2"/><circle cx="39" cy="39" r="2"/><circle cx="31" cy="49" r="2"/><circle cx="43" cy="25" r="1.8"/></g>'+(n===12?'<path d="M17 37q14-14 29 0" fill="none" stroke="#e9e3bd" stroke-width="2"/>':"")+'</svg>';
  }
- if(n>=11&&n<=17){
-  const blobs=Array.from({length:n===13?5:3},(_,i)=>'<ellipse cx="'+(18+i*13)+'" cy="'+(39+(i%2)*-9)+'" rx="'+(n===13?10:14)+'" ry="'+(n===14?19:15)+'" fill="'+(i%2?"#78a05e":color)+'" stroke="#315d3b" stroke-opacity=".35"/>').join("");
-  return start+blobs+(n===12?'<path d="M9 35l12-9 12 7 12-10 12 8" fill="none" stroke="#e9e3bd" stroke-width="3"/>':"")+'<path d="M10 55q22 9 44 0" fill="none" stroke="#315d3b" stroke-width="2"/></svg>';
- }
- return start+'<path d="M32 67V24" stroke="#527c4a" stroke-width="3"/><path d="M32 44Q12 36 14 20M32 51Q52 39 50 21M32 35Q24 20 28 9" fill="none" stroke="#5d8c50" stroke-width="3"/>'+Array.from({length:5},(_,i)=>'<path d="M'+(13+i*9)+' 63q-7-17 1-28 9 12 4 28" fill="'+color+'" opacity=".9"/>').join("")+'</svg>';
+ if(n===15)return start+'<path d="M32 68Q14 53 24 36T36 8M32 55Q50 47 42 30" fill="none" stroke="#47734b" stroke-width="2.5"/>'+leaf(23,45,-45)+leaf(39,36,45)+leaf(29,20,-40)+leaf(39,13,35)+flower(23,34,5,c,"#e9c65c",4,2.4)+flower(42,23,5,c,"#e9c65c",4,2.4)+'</svg>';
+ if(n===16)return start+'<path d="M32 68V19" stroke="#6d8150" stroke-width="2"/>'+Array.from({length:8},(_,i)=>leaf(25+(i%2)*14,60-i*5,i%2?48:-48,"#78965c",1.7,6)).join("")+'</svg>';
+ if(n===17)return start+'<path d="M32 68V22m0 34L17 39m15 8 15-13m-15-1L22 20m10 11 11-13" stroke="#879b86" stroke-width="1.6" fill="none"/>'+Array.from({length:10},(_,i)=>leaf(17+(i%3)*15,25+Math.floor(i/3)*10,(i%2?48:-48),"#a5ad91",2.4,6)).join("")+'</svg>';
+ if(n===18)return start+'<g fill="none" stroke="#6d9856" stroke-width="2.4" stroke-linecap="round"><path d="M32 68Q10 35 17 22M32 68Q18 32 28 12M32 68Q32 29 36 8M32 68Q47 31 48 18M32 68Q55 42 55 31M32 68Q12 48 9 38"/></g><g fill="#a5bb73"><path d="M17 22l-5-7 8 3zM28 12l-2-8 6 6zM36 8l3-7 1 9zM48 18l7-5-4 9z"/></g></svg>';
+ if(n===19)return start+'<g fill="'+c+'" stroke="#47734b" stroke-width=".8">'+Array.from({length:10},(_,i)=>'<ellipse cx="32" cy="35" rx="5" ry="16" transform="rotate('+(i*36)+' 32 35)"/>').join("")+'</g><circle cx="32" cy="35" r="6" fill="#d9b84d"/><path d="M32 49v17" stroke="#47734b" stroke-width="2"/>'+'</svg>';
+ return start+stem+leaf(18,51,-50)+leaf(46,52,50)+leaf(21,40,-45)+leaf(43,42,45)+flower(23,26,7,c,"#e9c65c",4,2.5)+flower(40,22,7,c,"#e9c65c",4,2.5)+flower(33,38,7,c,"#e9c65c",4,2.5)+'</svg>';
 }
 const details={
 "tree-1":'<g fill="#8dbb75" opacity=".8"><circle cx="19" cy="24" r="3"/><circle cx="29" cy="17" r="2.6"/><circle cx="43" cy="23" r="3.2"/><circle cx="17" cy="36" r="2.5"/><circle cx="38" cy="39" r="3"/><circle cx="48" cy="34" r="2.2"/></g><path d="M32 48v17m0-12-8-9m8 3 8-11" fill="none" stroke="#674a32" stroke-width="2.2" stroke-linecap="round"/><path d="M31 53v12m3-10v10" stroke="#a27a52" stroke-width="1"/>',
