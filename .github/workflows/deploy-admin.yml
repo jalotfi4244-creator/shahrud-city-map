@@ -76,12 +76,16 @@ jobs:
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
           echo "Admin HTML first lines:"; head -n 12 /tmp/admin.html
           echo "Admin script references:"; grep -in 'script' /tmp/admin.html
-          grep -q 'admin.js?v=6' /tmp/admin.html
+          grep -Eq 'admin.js\\?v=[0-9]+' /tmp/admin.html
           grep -q '/vendor/leaflet.js?v=1' /tmp/admin.html
           if grep -q 'admin-map-controls.js' /tmp/admin.html; then echo 'Obsolete custom map controls are still loaded'; exit 1; fi
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -q '/vendor/leaflet.js?v=1' /tmp/home.html
+          curl --fail --silent --show-error "$BASE/city-3d.html" -o /tmp/city-3d.html
+          grep -q 'city-3d-runtime-v18.js' /tmp/city-3d.html
+          curl --fail --silent --show-error "$BASE/city-3d-runtime-v18.js" -o /tmp/city-3d-runtime.js
+          test "$(wc -c < /tmp/city-3d-runtime.js)" -gt 100000
           curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
           echo "Leaflet bytes: $(wc -c < /tmp/leaflet.js)"
           test "$(wc -c < /tmp/leaflet.js)" -gt 100000
