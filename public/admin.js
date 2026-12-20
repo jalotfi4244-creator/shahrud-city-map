@@ -98,10 +98,9 @@ async function init(){try{
  svgRoot.style.display="block";svgRoot.style.touchAction="none";
  baseViewBox={x:0,y:0,width:6000,height:5004};pan={x:0,y:0};
  const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"xMidYMid meet"});
- baseImage.addEventListener("error",()=>{$("#map-status").textContent="مرورگر فایل SVG را دریافت کرد اما نتوانست نمایش دهد."});
  baseImage.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",imageUrl);
- baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ فایل مستقیم از سرور";});
- baseImage.addEventListener("error",()=>{$("#map-status").textContent="دریافت SVG موفق بود اما نمایش تصویر شکست خورد؛ نوع محتوا: "+(response.headers.get("content-type")||"نامشخص")+" · حجم: "+svgText.length+" نویسه";});
+ baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ فایل مستقیم از سرور";},{once:true});
+ baseImage.addEventListener("error",()=>{$("#map-status").textContent="مرورگر نتوانست تصویر SVG را نمایش دهد. پاسخ سرور: "+(response.headers.get("content-type")||"نامشخص")+"؛ حجم فایل: "+svgText.length+" نویسه";},{once:true});
  svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
