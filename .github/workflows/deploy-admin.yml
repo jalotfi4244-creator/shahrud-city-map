@@ -82,8 +82,11 @@ jobs:
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -Fq 'src="/app.js' /tmp/home.html || { echo 'Homepage app bundle reference missing'; grep -in 'script' /tmp/home.html; exit 1; }
-          curl --fail --silent --show-error -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE/city-3d.html?smoke=$(date +%s)" -o /tmp/city-3d.html
+          curl --fail --silent --show-error -D /tmp/city-3d-headers.txt -w "3D HTTP status: %{http_code} bytes: %{size_download} URL: %{url_effective}\\n" -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE/city-3d.html?smoke=$(date +%s)" -o /tmp/city-3d.html
+          echo "3D response headers:"; cat /tmp/city-3d-headers.txt
+          echo "3D HTML bytes: $(wc -c < /tmp/city-3d.html)"
           echo "3D HTML response:"; head -n 25 /tmp/city-3d.html
+          test "$(wc -c < /tmp/city-3d.html)" -gt 1000 || { echo "3D HTML response is unexpectedly empty or truncated"; exit 1; }
           grep -Fq 'city-3d-runtime-v18.js' /tmp/city-3d.html || { echo '3D HTML runtime reference missing'; grep -in 'script' /tmp/city-3d.html; exit 1; }
           curl --fail --silent --show-error "$BASE/city-3d-runtime-v18.js" -o /tmp/city-3d-runtime.js
           test "$(wc -c < /tmp/city-3d-runtime.js)" -gt 100000
