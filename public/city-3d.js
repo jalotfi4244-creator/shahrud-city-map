@@ -400,8 +400,7 @@ function nextEdge(car,node){
 }
 function animate(){
   requestAnimationFrame(animate);
-  
-  // Keep rendering continuously so camera zoom/pan and resize changes become visible.\n  animate();
+  renderer.render(world,camera);
 }
 const clock=new THREE.Clock();
 function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
@@ -419,10 +418,9 @@ async function start(){
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
   detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
-  // Static scene only. No vehicles or traffic simulation until explicitly approved.
-  currentStage = "رندر نخستین فریم سه‌بعدی";
-  
-  renderer.render(world,camera);
+  // Continuous render loop is required for camera gestures and zoom controls.
+  currentStage = "شروع رندر مداوم سه‌بعدی";
+  animate();
  }catch(err){
   console.error("3D city preview failed",err);
   loading.hidden=true;errorPanel.hidden=false;
