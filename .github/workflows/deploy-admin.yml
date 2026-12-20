@@ -76,7 +76,9 @@ jobs:
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
           echo "Admin HTML first lines:"; head -n 12 /tmp/admin.html
           echo "Admin script references:"; grep -in 'script' /tmp/admin.html
-          grep -q 'admin.js?v=5' /tmp/admin.html
+          grep -q 'admin.js?v=6' /tmp/admin.html
+          grep -q '/vendor/leaflet.js?v=1' /tmp/admin.html
+          ! grep -q 'admin-map-controls.js' /tmp/admin.html
           grep -q 'admin-map-controls.js?v=2' /tmp/admin.html
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
@@ -84,4 +86,6 @@ jobs:
           curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
           echo "Leaflet bytes: $(wc -c < /tmp/leaflet.js)"
           test "$(wc -c < /tmp/leaflet.js)" -gt 100000
-          echo "All homepage/admin/map asset smoke tests passed."
+          curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/admin-leaflet.js
+          test "$(wc -c < /tmp/admin-leaflet.js)" -gt 100000
+          echo "All homepage/admin/shared-projection map asset smoke tests passed."
