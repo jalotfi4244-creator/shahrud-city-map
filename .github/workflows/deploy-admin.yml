@@ -60,21 +60,25 @@ jobs:
           fi
           git status --short public/city-3d-runtime-v16.js
           npx wrangler deploy
-      - name: Smoke-test deployed admin and SVG map over GET
+      - name: Smoke-test deployed admin, homepage and map assets
         run: |
           set -euo pipefail
           BASE="https://shahrud-city-map.ja-lotfi4244.workers.dev"
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 -D /tmp/map-headers.txt "$BASE/data/shahrud-city-base.svg?smoke=1" -o /tmp/shahrud-city-base.svg
-          echo "SVG response headers:"; cat /tmp/map-headers.txt
-          echo "SVG response bytes: $(wc -c < /tmp/shahrud-city-base.svg)"
-          grep -Fqi 'content-type: image/svg+xml' /tmp/map-headers.txt || { echo "SVG MIME type missing or incorrect"; exit 1; }
-          test "$(wc -c < /tmp/shahrud-city-base.svg)" -gt 100000
-          grep -q '<svg' /tmp/shahrud-city-base.svg
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 "$BASE/admin.html?smoke=1" -o /tmp/admin.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 -D /tmp/map-headers.txt "$BASE/data/shahrud-city-base.svg?smoke=2" -o /tmp/map.svg
+          echo "SVG headers:"; cat /tmp/map-headers.txt
+          echo "SVG bytes: $(wc -c < /tmp/map.svg)"
+          grep -Fqi 'content-type: image/svg+xml' /tmp/map-headers.txt
+          test "$(wc -c < /tmp/map.svg)" -gt 100000
+          head -c 500 /tmp/map.svg
+          grep -Eqi '<svg([[:space:]>])' /tmp/map.svg
+          curl --fail --silent --show-error "$BASE/admin.html?smoke=2" -o /tmp/admin.html
+          echo "Admin references:"; grep -Eo 'admin.js[^"]+|admin-map-controls.js[^"]+' /tmp/admin.html
           grep -q 'admin.js?v=5' /tmp/admin.html
           grep -q 'admin-map-controls.js?v=2' /tmp/admin.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 "$BASE/" -o /tmp/home.html
+          curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
+          echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -q '/vendor/leaflet.js?v=1' /tmp/home.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
+          curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
+          echo "Leaflet bytes: $(wc -c < /tmp/leaflet.js)"
           test "$(wc -c < /tmp/leaflet.js)" -gt 100000
-          echo "Worker SVG and admin HTML GET smoke tests passed."
+          echo "All homepage/admin/map asset smoke tests passed."
