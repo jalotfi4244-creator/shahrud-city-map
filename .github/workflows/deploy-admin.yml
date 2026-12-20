@@ -82,7 +82,9 @@ jobs:
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -Fq 'src="/app.js' /tmp/home.html || { echo 'Homepage app bundle reference missing'; grep -in 'script' /tmp/home.html; exit 1; }
-          curl --fail --silent --show-error -D /tmp/city-3d-headers.txt -w "3D HTTP status: %{http_code} bytes: %{size_download} URL: %{url_effective}\\n" -H "Cache-Control: no-cache" -H "Pragma: no-cache" "$BASE/city-3d.html?smoke=$(date +%s)" -o /tmp/city-3d.html
+          curl --location --fail --silent --show-error --retry 3 --retry-delay 1 -D /tmp/city-3d-headers.txt -w "%{http_code}" -H "Cache-Control: no-cache, no-store, max-age=0" -H "Pragma: no-cache" -H "If-None-Match:" "$BASE/city-3d.html?smoke=$(date +%s%N)" -o /tmp/city-3d.html > /tmp/city-3d-status.txt
+          echo "3D HTTP status: $(cat /tmp/city-3d-status.txt)"
+          test "$(cat /tmp/city-3d-status.txt)" = "200"
           echo "3D response headers:"; cat /tmp/city-3d-headers.txt
           echo "3D HTML bytes: $(wc -c < /tmp/city-3d.html)"
           echo "3D HTML response:"; head -n 25 /tmp/city-3d.html
