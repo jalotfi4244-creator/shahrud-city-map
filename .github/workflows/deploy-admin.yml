@@ -78,6 +78,10 @@ jobs:
           echo "Admin script references:"; grep -in 'script' /tmp/admin.html
           grep -q 'admin.js' /tmp/admin.html
           grep -q '/vendor/leaflet.js?v=1' /tmp/admin.html
+          curl --fail --silent --show-error "$BASE/admin.js?v=8" -o /tmp/admin.js
+          grep -Fq 'L.imageOverlay(imageUrl,mapBounds' /tmp/admin.js || { echo 'Admin base map image overlay missing'; exit 1; }
+          grep -Fq 'L.svgOverlay(svgRoot,mapBounds' /tmp/admin.js || { echo 'Admin placement overlay missing'; exit 1; }
+          echo "Admin base map and editable overlay code verified."
           if grep -q 'admin-map-controls.js' /tmp/admin.html; then echo 'Obsolete custom map controls are still loaded'; exit 1; fi
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
