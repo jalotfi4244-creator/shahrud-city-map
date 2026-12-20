@@ -1,4 +1,4 @@
-import * as THREE from "three";
+// Runtime v19: validate map geometry and accept the admin editor export envelope.\nimport * as THREE from "three";
 
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { PMTiles } from "pmtiles";
