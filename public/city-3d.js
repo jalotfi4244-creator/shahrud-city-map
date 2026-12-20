@@ -332,27 +332,58 @@ function collectTreeRow(coords, seen){
 }
 function buildTreeModels(){
   if(!treePositions.length)return;
-  const trunkGeometry=new THREE.CylinderGeometry(.2,.3,2.5,7);
-  const canopyGeometry=new THREE.SphereGeometry(1,9,7);
-  const crownGeometry=new THREE.SphereGeometry(1,8,6);
-  const trunkMaterial=new THREE.MeshStandardMaterial({color:"#72533a",roughness:1});
-  const canopyMaterial=new THREE.MeshStandardMaterial({color:"#47734c",roughness:1});
-  const crownMaterial=new THREE.MeshStandardMaterial({color:"#638b58",roughness:1});
+  // Twelve distinct low-poly tree silhouettes, distributed deterministically
+  // across mapped tree locations. Instancing keeps the city scene lightweight.
+  const trunkGeometry=new THREE.CylinderGeometry(.16,.28,2.9,7);
+  const trunkMaterial=new THREE.MeshStandardMaterial({color:"#725039",roughness:1});
   const trunks=new THREE.InstancedMesh(trunkGeometry,trunkMaterial,treePositions.length);
-  const canopies=new THREE.InstancedMesh(canopyGeometry,canopyMaterial,treePositions.length);
-  const crowns=new THREE.InstancedMesh(crownGeometry,crownMaterial,treePositions.length);
   const dummy=new THREE.Object3D();
+  const variants=[
+    {color:"#477c49",parts:[["sphere",0,4.35,0,2.15,1.8,2],["sphere",-1.05,4.8,.15,1.35,1.3,1.35],["sphere",1,4.7,-.12,1.3,1.25,1.35]]},
+    {color:"#285f45",parts:[["cone",0,3.8,0,1.75,2.35,1.75],["cone",0,5,0,1.35,2,1.35],["cone",0,6,0,.9,1.55,.9]]},
+    {color:"#648b4e",parts:[["sphere",0,4.55,0,2.6,.72,2.35],["sphere",0,5,0,1.85,.85,1.75]]},
+    {color:"#34714f",parts:[["cone",0,4.5,0,1.15,3.8,1.15],["cone",0,5.45,0,.83,2.8,.83]]},
+    {color:"#bb783c",parts:[["sphere",0,4.3,0,1.95,1.8,1.9],["sphere",-.9,4.8,.2,1.15,1.1,1.2],["sphere",.9,4.75,-.1,1.15,1.05,1.2]]},
+    {color:"#668c4c",parts:[["sphere",0,4.65,0,1.9,1.35,1.9],["sphere",-1,3.9,0,.55,1.8,.65],["sphere",1,3.85,.1,.55,1.85,.65],["sphere",0,3.8,1,.6,1.75,.55]]},
+    {color:"#d58b9c",parts:[["sphere",0,4.5,0,1.9,1.7,1.9],["sphere",-1,4.9,.2,1,1,1],["sphere",1,4.85,-.15,1,1,1]]},
+    {color:"#244f3c",parts:[["cone",0,4,0,1.65,2.5,1.65],["cone",0,5.1,0,1.2,2,1.2]]},
+    {color:"#b2a34d",parts:[["sphere",0,4.4,0,1.95,1.7,1.9],["sphere",-.9,4.8,.1,1.1,1.1,1.1],["sphere",.9,4.8,-.1,1.1,1.1,1.1]]},
+    {color:"#39734b",parts:[["cone",0,4.2,0,1.35,3.1,1.35],["cone",0,5.35,0,.95,2.5,.95],["cone",0,6.2,0,.58,1.7,.58]]},
+    {color:"#e5b3b0",parts:[["sphere",0,4.65,0,1.7,1.55,1.7],["sphere",-.85,4.95,.15,.95,.9,.95],["sphere",.85,4.95,-.15,.95,.9,.95]]},
+    {color:"#66865b",parts:[["sphere",0,4.8,0,.92,2.65,.92],["sphere",0,5.8,0,.72,1.8,.72]]}
+  ];
   treePositions.forEach((p,i)=>{
     const scale=.82+((i*37)%11)/30;
-    dummy.position.set(p.x,1.25*scale,p.z);dummy.scale.set(scale,scale,scale);dummy.rotation.set(0,(i*2.399)%Math.PI,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-    dummy.position.set(p.x,3.05*scale,p.z);dummy.scale.set(1.35*scale,.9*scale,1.3*scale);dummy.updateMatrix();canopies.setMatrixAt(i,dummy.matrix);
-    dummy.position.set(p.x-.18*scale,3.85*scale,p.z+.12*scale);dummy.scale.set(.92*scale,.76*scale,.9*scale);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);
-    const shade=new THREE.Color().setHSL(.29+((i*13)%9)/180,.28,.31+((i*7)%7)/100);
-    canopies.setColorAt(i,shade);crowns.setColorAt(i,shade.clone().offsetHSL(.015,.02,.08));
+    dummy.position.set(p.x,1.45*scale,p.z);
+    dummy.scale.set(scale,scale,scale);
+    dummy.rotation.set(0,(i*2.399)%Math.PI,0);
+    dummy.updateMatrix();
+    trunks.setMatrixAt(i,dummy.matrix);
   });
-  trunks.instanceMatrix.needsUpdate=true;canopies.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;
-  cityGroup.add(trunks,canopies,crowns);
+  trunks.instanceMatrix.needsUpdate=true;
+  cityGroup.add(trunks);
+  variants.forEach((variant,typeIndex)=>{
+    const indices=[];
+    for(let i=typeIndex;i<treePositions.length;i+=variants.length)indices.push(i);
+    if(!indices.length)return;
+    const material=new THREE.MeshStandardMaterial({color:variant.color,roughness:.96});
+    variant.parts.forEach(([shape,ox,oy,oz,sx,sy,sz])=>{
+      const geometry=shape==="cone"?new THREE.ConeGeometry(1,2,8):new THREE.SphereGeometry(1,10,8);
+      const mesh=new THREE.InstancedMesh(geometry,material,indices.length);
+      indices.forEach((treeIndex,j)=>{
+        const p=treePositions[treeIndex],scale=.82+((treeIndex*37)%11)/30;
+        dummy.position.set(p.x+ox*scale,oy*scale,p.z+oz*scale);
+        dummy.scale.set(sx*scale,sy*scale,sz*scale);
+        dummy.rotation.set(0,(treeIndex*2.399)%Math.PI,0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(j,dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate=true;
+      cityGroup.add(mesh);
+    });
+  });
 }
+
 function buildSignals(){
   let count=0;
   const poleGeometry=new THREE.CylinderGeometry(.13,.16,3.8,7);
