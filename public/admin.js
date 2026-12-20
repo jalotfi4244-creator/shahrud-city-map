@@ -145,17 +145,18 @@ async function init(){try{
  if(!Array.isArray(boundsData.southWest)||!Array.isArray(boundsData.northEast))throw new Error("مختصات نقشه معتبر نیست");
  mapBounds=L.latLngBounds(boundsData.southWest,boundsData.northEast);
  adminLeafletMap=L.map("admin-map",{zoomControl:false,attributionControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,dragging:true,boxZoom:true,keyboard:true,maxZoom:28,minZoom:8,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:65,wheelDebounceTime:35,maxBoundsViscosity:0.65});
- svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"6000",height:"5004",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
+ // Render the base SVG as a native Leaflet image layer. Keeping it separate
+ // from the editable SVG avoids nested blob-URL image resolution failures.
+ const baseLayer=L.imageOverlay(imageUrl,mapBounds,{interactive:false,opacity:1});
+ baseLayer.on("load",()=>{$("#map-status").textContent="نقشهٔ پایهٔ شاهرود بارگذاری شد؛ لایهٔ جانمایی جداگانه فعال است";});
+ baseLayer.on("error",()=>{$("#map-status").textContent="نمایش تصویر پایه ناموفق بود؛ نوع پاسخ: "+(response.headers.get("content-type")||"نامشخص")+"؛ حجم: "+svgText.length+" نویسه";});
+ baseLayer.addTo(adminLeafletMap);
+ svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"6000",height:"5004",viewBox:"0 0 6000 5004",preserveAspectRatio:"none",role:"img","aria-label":"لایهٔ جانمایی تجهیزات شهری"});
  svgRoot.style.display="block";
  baseViewBox={x:0,y:0,width:6000,height:5004};
- const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"none"});
- baseImage.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",imageUrl);
- baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ پایه با همان تصویر و پروجکشن صفحهٔ اصلی بارگذاری شد";},{once:true});
- baseImage.addEventListener("error",()=>{$("#map-status").textContent="نمایش SVG ناموفق بود؛ نوع پاسخ: "+(response.headers.get("content-type")||"نامشخص")+"؛ حجم: "+svgText.length+" نویسه";},{once:true});
- svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);
- const sharedOverlay=L.svgOverlay(svgRoot,mapBounds,{interactive:true,opacity:1});
- sharedOverlay.addTo(adminLeafletMap);
+ const placementOverlay=L.svgOverlay(svgRoot,mapBounds,{interactive:true,opacity:1});
+ placementOverlay.addTo(adminLeafletMap);
  adminLeafletMap.fitBounds(mapBounds,{animate:false});
  adminLeafletMap.setMaxBounds(mapBounds.pad(0.35));
  adminLeafletMap.on("zoomend",updateZoomLabel);
