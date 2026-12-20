@@ -7,6 +7,7 @@ on:
       - "public/admin.html"
       - "public/admin.css"
       - "public/admin.js"
+      - "public/admin-map-controls.js"
       - "public/city-3d.html"
       - "public/city-3d.css"
       - "public/city-3d.js"
@@ -57,9 +58,12 @@ jobs:
           set -euo pipefail
           BASE="https://shahrud-city-map.ja-lotfi4244.workers.dev"
           curl --fail --silent --show-error --retry 5 --retry-delay 2 -D /tmp/map-headers.txt "$BASE/data/shahrud-city-base.svg?smoke=1" -o /tmp/shahrud-city-base.svg
-          grep -qi '^content-type:.*image/svg+xml' /tmp/map-headers.txt || { cat /tmp/map-headers.txt; echo "SVG MIME type missing"; exit 1; }
+          echo "SVG response headers:"; cat /tmp/map-headers.txt
+echo "SVG response bytes: $(wc -c < /tmp/shahrud-city-base.svg)"
+grep -Eqi '^content-type:.*image/svg\+xml\b' /tmp/map-headers.txt || { echo "SVG MIME type missing or incorrect"; exit 1; }
           test "$(wc -c < /tmp/shahrud-city-base.svg)" -gt 100000
           grep -q '<svg' /tmp/shahrud-city-base.svg
           curl --fail --silent --show-error --retry 5 --retry-delay 2 "$BASE/admin.html?smoke=1" -o /tmp/admin.html
           grep -q 'admin.js?v=4' /tmp/admin.html
+grep -q 'admin-map-controls.js?v=1' /tmp/admin.html
           echo "Worker SVG and admin HTML GET smoke tests passed."
