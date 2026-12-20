@@ -241,13 +241,13 @@ function addRoadLine(feature,signature){
   const highway=feature.properties?.highway;if(!["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","service"].includes(highway))return;
   const points=coords.map(([lon,lat])=>worldPoint(lon,lat));
   collectMappedSidewalks(feature,points);
-  addLaneMarkings(feature,points);
+  // Road markings are intentionally omitted to preserve the clean street style requested.
   let length=0;for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
   if(length<45)return;
   const startNode=nodeKey(points[0]),endNode=nodeKey(points.at(-1));
   if(startNode===endNode)return;
   const cumulative=[0];for(let i=1;i<points.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
-  const edge={id:signature,points,length,cumulative,startNode,endNode,highway,weight:({motorway:1,trunk:1.1,primary:1.2,secondary:1.3,tertiary:1.5,unclassified:1.8,residential:2, living_street:2.2,service:2.4})[highway]||1.7};
+  const edge={id:signature,points,length,cumulative,startNode,endNode,highway,width:roadWidthMeters(feature.properties),weight:({motorway:1,trunk:1.1,primary:1.2,secondary:1.3,tertiary:1.5,unclassified:1.8,residential:2, living_street:2.2,service:2.4})[highway]||1.7};
   edges.push(edge);addToGraph(edge);
 }
 function tileFeatures(tile,x,y,z,layerName){
