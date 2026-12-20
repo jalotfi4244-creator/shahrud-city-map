@@ -99,7 +99,7 @@ async function init(){try{
  baseViewBox={x:0,y:0,width:6000,height:5004};pan={x:0,y:0};
  const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"xMidYMid meet"});
  baseImage.addEventListener("error",()=>{$("#map-status").textContent="مرورگر فایل SVG را دریافت کرد اما نتوانست نمایش دهد."});
- baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ فایل مستقیم از سرور";URL.revokeObjectURL(svgObjectUrl)});
+ baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ فایل مستقیم از سرور";});
  svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
