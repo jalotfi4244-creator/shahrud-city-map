@@ -5,9 +5,10 @@ const catalog={
  tree:[["tree-1","چنار پهن‌تاج",""],["tree-2","کاج نواری",""],["tree-3","اقاقیای چتری",""],["tree-4","سرو ستونی",""],["tree-5","درخت پاییزی",""]],
  curb:[["curb-1","سنگ گرانیتی روشن",""],["curb-2","بتن شیاردار",""],["curb-3","سنگ بازالت تیره",""],["curb-4","جدول سنگی کرم",""],["curb-5","آجر قزاقی",""]],
  pole:[["pole-1","تیر بتنی با بازوی چراغ",""],["pole-2","پایه فلزی گالوانیزه",""],["pole-3","تیر چوبی شبکه برق",""],["pole-4","تیر دوبازو خیابانی",""],["pole-5","پایه مدرن کوتاه",""]],
- "park-light":[["light-1","چراغ فانوسی کلاسیک",""],["light-2","چراغ کاسه‌ای پارکی",""],["light-3","چراغ دوشاخه",""],["light-4","چراغ کوتاه مسیر",""],["light-5","چراغ LED مدرن",""]]
+ "park-light":[["light-1","چراغ فانوسی کلاسیک",""],["light-2","چراغ کاسه‌ای پارکی",""],["light-3","چراغ دوشاخه",""],["light-4","چراغ کوتاه مسیر",""],["light-5","چراغ LED مدرن",""]],
+ plant:[["plant-1","رز بوته‌ای"],["plant-2","شمعدانی"],["plant-3","یاس"],["plant-4","اسطوخودوس"],["plant-5","همیشه‌بهار"],["plant-6","اطلسی"],["plant-7","زنبق"],["plant-8","کانا"],["plant-9","مینا"],["plant-10","داوودی"],["plant-11","شمشاد کروی"],["plant-12","شمشاد ابلق"],["plant-13","شمشاد کوتاه ردیفی"],["plant-14","شمشاد هرمی"],["plant-15","پیچ امین‌الدوله"],["plant-16","رزماری"],["plant-17","آرتمیسیا"],["plant-18","علف زینتی"],["plant-19","گل‌سنگ"],["plant-20","بوته گلدار"]].map(([id,name])=>[id,name,""])
 };
-const colors={"tree-1":"#548b4c","tree-2":"#39734a","tree-3":"#7b9b45","tree-4":"#4d9870","tree-5":"#bd7845","curb-1":"#e7e1d2","curb-2":"#858b89","curb-3":"#555b59","curb-4":"#c8b99a","curb-5":"#a96d55","pole-1":"#858b87","pole-2":"#4d5552","pole-3":"#876b4e","pole-4":"#68716d","pole-5":"#596b65","light-1":"#c8a55e","light-2":"#e2c47e","light-3":"#d4b16a","light-4":"#f2d78c","light-5":"#e8c56d"};
+const colors={"tree-1":"#548b4c","tree-2":"#39734a","tree-3":"#7b9b45","tree-4":"#4d9870","tree-5":"#bd7845","curb-1":"#e7e1d2","curb-2":"#858b89","curb-3":"#555b59","curb-4":"#c8b99a","curb-5":"#a96d55","pole-1":"#858b87","pole-2":"#4d5552","pole-3":"#876b4e","pole-4":"#68716d","pole-5":"#596b65","light-1":"#c8a55e","light-2":"#e2c47e","light-3":"#d4b16a","light-4":"#f2d78c","light-5":"#e8c56d","plant-1":"#c84d67","plant-2":"#d65b78","plant-3":"#f2eee2","plant-4":"#8872b6","plant-5":"#e9a72f","plant-6":"#d85c91","plant-7":"#8c79c5","plant-8":"#d64c45","plant-9":"#f1c84a","plant-10":"#d77b37","plant-11":"#39734b","plant-12":"#75965a","plant-13":"#47764b","plant-14":"#315f43","plant-15":"#4e8c53","plant-16":"#668b52","plant-17":"#9b9b75","plant-18":"#72945d","plant-19":"#8ba16b","plant-20":"#56854b"};
 function assetSvg(id){
 const start='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 76" width="64" height="76"><ellipse cx="32" cy="68" rx="22" ry="5" fill="#26352e" opacity=".22"/>';
 const shapes={
@@ -32,13 +33,25 @@ const shapes={
 "curb-4":'<path d="M7 48 32 34l25 14-25 14z" fill="#8e8067"/><path d="M7 41 32 27l25 14-25 14z" fill="#d5c5a5" stroke="#a39477"/><path d="M7 41h50" stroke="#f4e7ca" stroke-width="2"/>',
 "curb-5":'<path d="M7 48 32 34l25 14-25 14z" fill="#744b3c"/><path d="M7 41 32 27l25 14-25 14z" fill="#b77b5d" stroke="#80543f"/><path d="m19 34 25 14m-12-21v28" stroke="#e1b095" stroke-width="1.5"/>'
 };
+if(id.startsWith("plant-")){
+ const n=Number(id.split("-")[1]),color=colors[id]||"#56854b",flower=n<=10||n>=19;
+ if(flower){
+  const petals=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=32+Math.cos(a)*10,y=27+Math.sin(a)*10;return '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="5.5" ry="9" transform="rotate('+(i*45)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+color+'" stroke="#ffffff" stroke-opacity=".22"/>'}).join("");
+  return start+'<path d="M32 66Q30 49 32 31M31 49l-12-9m14 15 12-10" fill="none" stroke="#47734b" stroke-width="3"/><path d="M30 50q-10-10-14-2 7 9 14 2m4 7q8-11 15-5-5 10-15 5" fill="#6b9957"/>'+petals+'<circle cx="32" cy="27" r="5" fill="#e9c85d"/></svg>';
+ }
+ if(n>=11&&n<=17){
+  const blobs=Array.from({length:n===13?5:3},(_,i)=>'<ellipse cx="'+(18+i*13)+'" cy="'+(39+(i%2)*-9)+'" rx="'+(n===13?10:14)+'" ry="'+(n===14?19:15)+'" fill="'+(i%2?"#78a05e":color)+'" stroke="#315d3b" stroke-opacity=".35"/>').join("");
+  return start+blobs+(n===12?'<path d="M9 35l12-9 12 7 12-10 12 8" fill="none" stroke="#e9e3bd" stroke-width="3"/>':"")+'<path d="M10 55q22 9 44 0" fill="none" stroke="#315d3b" stroke-width="2"/></svg>';
+ }
+ return start+'<path d="M32 67V24" stroke="#527c4a" stroke-width="3"/><path d="M32 44Q12 36 14 20M32 51Q52 39 50 21M32 35Q24 20 28 9" fill="none" stroke="#5d8c50" stroke-width="3"/>'+Array.from({length:5},(_,i)=>'<path d="M'+(13+i*9)+' 63q-7-17 1-28 9 12 4 28" fill="'+color+'" opacity=".9"/>').join("")+'</svg>';
+}
 return start+(shapes[id]||"")+ "</svg>";
 }
 let kind="tree",model=catalog.tree[0][0],items=[],selected=null,drawing=false,path=[],map,layerGroup;
 try{items=JSON.parse(localStorage.getItem(STORAGE)||"[]")}catch{items=[]}
 function save(){localStorage.setItem(STORAGE,JSON.stringify(items));$("#save-state").textContent="ذخیره شد در این مرورگر";renderCounts()}
 function renderCounts(){$("#counts").textContent=items.length+" عنصر ثبت شده · "+items.filter(x=>x.kind==="tree").length+" درخت · "+items.filter(x=>x.kind==="curb").length+" مسیر جدول"}
-function renderCatalog(){$("#catalog-title").textContent="مدل‌های "+({tree:"درخت",curb:"جدول",pole:"تیر برق","park-light":"چراغ پارکی"}[kind]);$("#catalog").innerHTML="";catalog[kind].forEach(([id,name])=>{const b=document.createElement("button");b.className="model"+(model===id?" active":"");b.innerHTML='<span class="preview">'+assetSvg(id)+'</span><b>'+name+'</b><small>'+id+'</small>';b.onclick=()=>{model=id;renderCatalog()};$("#catalog").append(b)})}
+function renderCatalog(){$("#catalog-title").textContent="مدل‌های "+({tree:"درخت",curb:"جدول",pole:"تیر برق","park-light":"چراغ پارکی",plant:"گل و گیاه زینتی"}[kind]);$("#catalog").innerHTML="";catalog[kind].forEach(([id,name])=>{const b=document.createElement("button");b.className="model"+(model===id?" active":"");b.innerHTML='<span class="preview">'+assetSvg(id)+'</span><b>'+name+'</b><small>'+id+'</small>';b.onclick=()=>{model=id;renderCatalog()};$("#catalog").append(b)})}
 let svgRoot=null,overlayGroup=null,baseViewBox=null,zoom=1,pan={x:0,y:0},panning=null;
 function svgEl(tag,attrs={}){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
 function applyView(){if(!svgRoot||!baseViewBox)return;const w=baseViewBox.width/zoom,h=baseViewBox.height/zoom;svgRoot.setAttribute("viewBox",`${pan.x} ${pan.y} ${w} ${h}`)}
