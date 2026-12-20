@@ -54,7 +54,38 @@ if(id.startsWith("plant-")){
  }
  return start+'<path d="M32 67V24" stroke="#527c4a" stroke-width="3"/><path d="M32 44Q12 36 14 20M32 51Q52 39 50 21M32 35Q24 20 28 9" fill="none" stroke="#5d8c50" stroke-width="3"/>'+Array.from({length:5},(_,i)=>'<path d="M'+(13+i*9)+' 63q-7-17 1-28 9 12 4 28" fill="'+color+'" opacity=".9"/>').join("")+'</svg>';
 }
-return start+(shapes[id]||"")+ "</svg>";
+const details={
+"tree-1":'<g fill="#8dbb75" opacity=".8"><circle cx="19" cy="24" r="3"/><circle cx="29" cy="17" r="2.6"/><circle cx="43" cy="23" r="3.2"/><circle cx="17" cy="36" r="2.5"/><circle cx="38" cy="39" r="3"/><circle cx="48" cy="34" r="2.2"/></g><path d="M32 48v17m0-12-8-9m8 3 8-11" fill="none" stroke="#674a32" stroke-width="2.2" stroke-linecap="round"/><path d="M31 53v12m3-10v10" stroke="#a27a52" stroke-width="1"/>',
+"tree-2":'<g fill="#75a982"><path d="m32 9-3 10h6zM32 27l-3 10h6zM32 42l-3 8h6z"/></g><path d="M32 18v48m-1-26-8-8m9 17 9-9" fill="none" stroke="#765638" stroke-width="1.8"/>',
+"tree-3":'<g fill="#a5bd72" opacity=".8"><circle cx="19" cy="24" r="3"/><circle cx="26" cy="17" r="2.4"/><circle cx="42" cy="20" r="3"/><circle cx="47" cy="31" r="2.4"/><circle cx="23" cy="39" r="2.8"/><circle cx="37" cy="42" r="3"/></g><path d="M32 37v29m0-18-9-8m9 3 9-9" stroke="#765438" stroke-width="2" fill="none"/>',
+"tree-4":'<path d="M32 12v54m0-35-7-8m7 20 8-10" fill="none" stroke="#765438" stroke-width="2"/><g fill="#91b58b"><circle cx="28" cy="18" r="2"/><circle cx="36" cy="31" r="2"/><circle cx="27" cy="43" r="2"/></g>',
+"tree-5":'<g fill="#e5ad61"><circle cx="20" cy="25" r="2.5"/><circle cx="42" cy="20" r="3"/><circle cx="47" cy="35" r="2.4"/><circle cx="25" cy="41" r="2.6"/><circle cx="35" cy="31" r="2"/></g><path d="M32 40v26m0-12-8-8m8 2 9-10" stroke="#765438" stroke-width="2" fill="none"/>',
+"tree-6":'<path d="M32 38v28m0-18-13-8m13 13 14-13" stroke="#765438" stroke-width="2" fill="none"/><g fill="none" stroke="#9bbd72" stroke-width="1.5"><path d="M13 25q8 8 17 11M36 35q10-8 15-12M16 45q7 2 14 2M35 48q8-2 13-7"/></g>',
+"tree-7":'<g fill="#fff0f2"><circle cx="20" cy="24" r="1.6"/><circle cx="40" cy="19" r="1.5"/><circle cx="47" cy="35" r="1.7"/><circle cx="24" cy="42" r="1.5"/></g><path d="M32 40v26m0-13-8-9m8 5 9-10" stroke="#765438" stroke-width="2" fill="none"/>',
+"tree-8":'<path d="M32 10v56m0-34-8-9m8 23 8-10" stroke="#765438" stroke-width="2" fill="none"/><g fill="#67977a"><circle cx="24" cy="23" r="2"/><circle cx="39" cy="36" r="2"/><circle cx="27" cy="46" r="2"/></g>',
+"tree-9":'<g fill="#e1d47a"><circle cx="19" cy="29" r="2.5"/><circle cx="31" cy="16" r="2.5"/><circle cx="44" cy="27" r="2.5"/><circle cx="37" cy="42" r="2.5"/></g><path d="M32 40v26m0-13-8-8m8 3 8-10" stroke="#765438" stroke-width="2" fill="none"/>',
+"tree-10":'<path d="M32 9v57M32 22l-9-8m9 19 9-11m-9 22-9-7m9 16 9-8" stroke="#765438" stroke-width="2" fill="none"/><g fill="#8db28a"><circle cx="23" cy="22" r="2"/><circle cx="41" cy="31" r="2"/><circle cx="25" cy="43" r="2"/></g>',
+"tree-11":'<g fill="#fff0e8"><circle cx="22" cy="27" r="1.7"/><circle cx="42" cy="36" r="1.8"/><circle cx="33" cy="16" r="1.6"/></g><path d="M32 42v24m0-13-8-9m8 5 8-10" stroke="#765438" stroke-width="2" fill="none"/>',
+"tree-12":'<path d="M32 8v58m0-38-8-8m8 21 8-9m-8 19-7-6" stroke="#765438" stroke-width="2" fill="none"/><g fill="#a4bd86"><circle cx="23" cy="24" r="2"/><circle cx="41" cy="33" r="2"/><circle cx="28" cy="44" r="2"/></g>',
+"pole-1":'<g fill="#d8ded9" stroke="#56615b" stroke-width="1"><rect x="14" y="13" width="7" height="5" rx="1"/><rect x="43" y="13" width="7" height="5" rx="1"/><rect x="28" y="13" width="8" height="5" rx="1"/></g><path d="M4 10Q32 3 60 10M4 13Q32 6 60 13" fill="none" stroke="#303b36" stroke-width="1"/><path d="M30 24v39" stroke="#dce1dc" stroke-width="1.2"/><circle cx="32" cy="31" r="1.5" fill="#e8d7a2"/>',
+"pole-2":'<g fill="#d6ddd9" stroke="#424e49" stroke-width=".8"><rect x="18" y="12" width="5" height="7" rx="1"/><rect x="41" y="12" width="5" height="7" rx="1"/><rect x="29" y="12" width="6" height="7" rx="1"/></g><path d="M3 8q29-8 58 0M3 11q29-8 58 0" fill="none" stroke="#2e3934" stroke-width="1"/><path d="m30 26 4 0m-4 7 4 0m-4 7 4 0" stroke="#d5ddd8" stroke-width="1.2"/>',
+"pole-3":'<path d="M30 23v39m4-39v39" stroke="#b48b61" stroke-width="1"/><g fill="#e4ddd0"><rect x="17" y="12" width="5" height="6" rx="1"/><rect x="42" y="12" width="5" height="6" rx="1"/></g><path d="M4 8q28-7 56 0" fill="none" stroke="#333d38" stroke-width="1.2"/>',
+"pole-4":'<g fill="#d8dfda" stroke="#46514c" stroke-width=".8"><rect x="8" y="11" width="6" height="7" rx="1"/><rect x="27" y="11" width="8" height="7" rx="1"/><rect x="49" y="11" width="6" height="7" rx="1"/></g><path d="M1 7q31-8 62 0M1 10q31-8 62 0" fill="none" stroke="#303b36" stroke-width="1"/><path d="M31 23v40" stroke="#b7c1bc" stroke-width="1"/>',
+"pole-5":'<path d="M16 10q16 4 33-1" fill="none" stroke="#35443e" stroke-width="1.5"/><path d="M17 11v5m28-7v5" stroke="#d7dcd7" stroke-width="2"/><path d="M31 26v38" stroke="#9bb3a8" stroke-width="1.2"/>',
+"pole-6":'<g fill="#e3ddd0"><rect x="15" y="12" width="6" height="6" rx="1"/><rect x="43" y="12" width="6" height="6" rx="1"/></g><path d="M3 8q29-7 58 0" fill="none" stroke="#303b36" stroke-width="1.2"/><path d="M31 24v39" stroke="#bd9b73" stroke-width="1"/>',
+"light-1":'<path d="M32 22v-6m-8 0h16" stroke="#8c754b" stroke-width="1.5"/><path d="M26 16h12" stroke="#fff4c9" stroke-width="2"/><path d="M27 21h10" stroke="#f8e9b5" stroke-width="1.5"/>',
+"light-2":'<path d="M21 23q11-8 22 0" fill="none" stroke="#d9c58d" stroke-width="1.5"/><path d="M25 25h14" stroke="#fff1bc" stroke-width="2"/><path d="M32 29v34" stroke="#aebdb4" stroke-width="1"/>',
+"light-3":'<path d="M12 14h10m20-1h10" stroke="#fff1bd" stroke-width="2"/><path d="M14 15v4m36-5v4" stroke="#d7c58e" stroke-width="1"/>',
+"light-4":'<path d="M25 34h14" stroke="#fff2c5" stroke-width="2"/><path d="M29 43v18m6-18v18" stroke="#9eafa5" stroke-width="1"/>',
+"light-5":'<path d="M28 17h8" stroke="#fff4d1" stroke-width="2"/><path d="M32 24v39" stroke="#a8b8ae" stroke-width="1"/>',
+"light-6":'<path d="M44 8h10m-43 2h10" stroke="#fff0bb" stroke-width="2"/><path d="M47 11v4M16 13v4" stroke="#d6c38b" stroke-width="1"/>',
+"curb-1":'<path d="M7 42 32 56 57 42M15 38l25 14m-9-24v28m16-30v28" fill="none" stroke="#aaa99e" stroke-width="1"/>',
+"curb-2":'<path d="m13 38 25 14m-8-23v28m16-30v28" stroke="#d9dfdb" stroke-width="1" fill="none"/>',
+"curb-3":'<path d="m7 41 25 14 25-14" fill="none" stroke="#7b8580" stroke-width="1"/>',
+"curb-4":'<path d="M7 41 32 55 57 41M19 34l25 14m-12-21v28" fill="none" stroke="#b8a98c" stroke-width="1"/>',
+"curb-5":'<path d="m7 41 25 14 25-14M19 34l25 14m-12-21v28" fill="none" stroke="#8c5e49" stroke-width="1"/>'
+};
+return start+(shapes[id]||"")+(details[id]||"")+ "</svg>";
 }
 let kind="tree",model=catalog.tree[0][0],items=[],selected=null,drawing=false,path=[],map,layerGroup;
 try{items=JSON.parse(localStorage.getItem(STORAGE)||"[]")}catch{items=[]}
