@@ -43,7 +43,7 @@ function distanceBetweenTouches(touches){
 }
 function panCamera(dx,dy,rect){
   const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));
-  const sx=-dx*unit,sz=dy*unit;
+  const sx=dx*unit,sz=-dy*unit;
   camera.position.x+=sx;camera.position.z+=sz;
   controls.target.x+=sx;controls.target.z+=sz;
 }
