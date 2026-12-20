@@ -1,9 +1,11 @@
-const CACHE_NAME = "shahrud-shell-v8";
+const CACHE_NAME = "shahrud-shell-v9";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/styles.css",
-  "/app.js",
+  "/app.js?v=9",
+  "/vendor/leaflet.js?v=1",
+  "/vendor/leaflet.css?v=1",
   "/manifest.webmanifest",
   "/icon.svg",
   "/offline.html"
