@@ -131,7 +131,7 @@ function tileX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
 function tileY(lat,z){const r=lat*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(r))/Math.PI)/2*Math.pow(2,z));}
 function nodeKey(p){return Math.round(p.x/10)+":"+Math.round(p.z/10);}
 function addToGraph(edge){for(const [key,atStart] of [[edge.startNode,true],[edge.endNode,false]]){if(!graph.has(key))graph.set(key,[]);graph.get(key).push({edge,atStart});}}
-function projectRing(ring){return ring.map(([lon,lat])=>{const p=worldPoint(lon,lat);return [p.x,-p.z];});}
+function projectRing(ring){return (Array.isArray(ring)?ring:[]).filter(c=>Array.isArray(c)&&Number.isFinite(Number(c[0]))&&Number.isFinite(Number(c[1]))).map(([lon,lat])=>{const p=worldPoint(Number(lon),Number(lat));return [p.x,-p.z];});}
 function addPolygonGeometry(geometryList,coordinates){
   if(!coordinates?.length)return;
   const outer=projectRing(coordinates[0]); if(outer.length<4)return;
@@ -215,7 +215,7 @@ function addLaneMarkings(feature,points){
   }
 }
 function addRoadLine(feature,signature){
-  const coords=feature.geometry?.coordinates;if(!Array.isArray(coords)||coords.length<2)return;
+  const rawCoords=feature.geometry?.coordinates;if(!Array.isArray(rawCoords))return;const coords=rawCoords.filter(c=>Array.isArray(c)&&Number.isFinite(Number(c[0]))&&Number.isFinite(Number(c[1])));if(coords.length<2)return;
   const highway=feature.properties?.highway;if(!["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","service"].includes(highway))return;
   const points=coords.map(([lon,lat])=>worldPoint(lon,lat));
   collectMappedSidewalks(feature,points);
@@ -321,7 +321,7 @@ async function loadTreesFromBaseSvg(){
 
 function collectTreeRow(coords, seen){
   if(!Array.isArray(coords)||coords.length<2)return;
-  const pts=coords.map(([lon,lat])=>worldPoint(lon,lat));
+  const pts=coords.filter(c=>Array.isArray(c)&&Number.isFinite(Number(c[0]))&&Number.isFinite(Number(c[1]))).map(([lon,lat])=>worldPoint(Number(lon),Number(lat)));
   const cumulative=[0];
   for(let i=1;i<pts.length;i++)cumulative.push(cumulative[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z));
   const total=cumulative.at(-1);if(total<4)return;
@@ -417,7 +417,7 @@ function updateTreeLod(force=false){
 function buildAdminPlants(){
   let placements=[];
   try{placements=JSON.parse(localStorage.getItem("shahrud-streetscape-draft-v1")||"[]");}catch{placements=[];}
-  const plants=placements.filter(item=>item.kind==="plant"&&Number.isFinite(item.x)&&Number.isFinite(item.y));
+  const placementItems=Array.isArray(placements)?placements:(Array.isArray(placements?.items)?placements.items:[]);\n  const plants=placementItems.filter(item=>item&&item.kind==="plant"&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)));
   const palette=["#c84d67","#d65b78","#f2eee2","#8872b6","#e9a72f","#d85c91","#8c79c5","#d64c45","#f1c84a","#d77b37","#39734b","#75965a","#47764b","#315f43","#4e8c53","#668b52","#9b9b75","#72945d","#8ba16b","#56854b"];
   const sphere=new THREE.SphereGeometry(1,8,6);
   plants.forEach(item=>{
