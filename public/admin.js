@@ -80,15 +80,20 @@ function addPoint(p){if(drawing){path.push([p.x,p.y]);$("#curb-finish").disabled
 async function init(){try{
  // Keep the large base SVG as an image layer: this avoids parsing and importing
  // the entire 1.4 MB city document into the admin DOM on mobile browsers.
- const imageUrl="/data/shahrud-city-base.svg?v=admin-base-1";
- const probe=await fetch(imageUrl,{method:"HEAD",cache:"no-store"});
- if(!probe.ok)throw new Error("فایل نقشه از سرور دریافت نشد (HTTP "+probe.status+")");
+ const imageUrl="/data/shahrud-city-base.svg?v=admin-base-2";
+ // Cloudflare static assets and mobile Safari can behave inconsistently with
+ // HEAD requests. Fetch the actual SVG bytes and render the verified response.
+ const response=await fetch(imageUrl,{method:"GET",cache:"no-store"});
+ if(!response.ok)throw new Error("فایل نقشه از سرور دریافت نشد (HTTP "+response.status+")");
+ const svgBlob=await response.blob();
+ if(!svgBlob.size)throw new Error("فایل نقشه خالی است");
+ const svgObjectUrl=URL.createObjectURL(new Blob([svgBlob],{type:"image/svg+xml"}));
  svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"100%",height:"100%",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
  svgRoot.style.display="block";svgRoot.style.touchAction="none";
  baseViewBox={x:0,y:0,width:6000,height:5004};pan={x:0,y:0};
- const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"xMidYMid meet"});
- baseImage.addEventListener("error",()=>{$("#map-status").textContent="فایل SVG پیدا شد اما مرورگر نتوانست آن را نمایش دهد؛ صفحه را تازه‌سازی کن."});
- baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ بدون Leaflet و بدون سرویس نقشه"});
+ const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:svgObjectUrl,preserveAspectRatio:"xMidYMid meet"});
+ baseImage.addEventListener("error",()=>{$("#map-status").textContent="فایل SVG دریافت شد اما رندر آن ناموفق بود؛ اندازه یا ساختار فایل را بررسی کن.";URL.revokeObjectURL(svgObjectUrl)});
+ baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ بدون Leaflet و بدون سرویس نقشه";URL.revokeObjectURL(svgObjectUrl)});
  svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
