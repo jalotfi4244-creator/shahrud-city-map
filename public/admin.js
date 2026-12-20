@@ -63,7 +63,9 @@ function renderCounts(){$("#counts").textContent=items.length+" عنصر ثبت 
 function renderCatalog(){$("#catalog-title").textContent="مدل‌های "+({tree:"درخت",curb:"جدول",pole:"تیر برق","park-light":"چراغ پارکی",plant:"گل و گیاه زینتی"}[kind]);$("#catalog").innerHTML="";catalog[kind].forEach(([id,name])=>{const b=document.createElement("button");b.className="model"+(model===id?" active":"");b.innerHTML='<span class="preview">'+assetSvg(id)+'</span><b>'+name+'</b><small>'+id+'</small>';b.onclick=()=>{model=id;renderCatalog()};$("#catalog").append(b)})}
 let svgRoot=null,overlayGroup=null,baseViewBox=null,zoom=1,pan={x:0,y:0},panning=null;
 function svgEl(tag,attrs={}){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
-function applyView(){if(!svgRoot||!baseViewBox)return;const w=baseViewBox.width/zoom,h=baseViewBox.height/zoom;svgRoot.setAttribute("viewBox",`${pan.x} ${pan.y} ${w} ${h}`)}
+function applyView(){if(!svgRoot||!baseViewBox)return;const w=baseViewBox.width/zoom,h=baseViewBox.height/zoom;pan.x=Math.max(0,Math.min(baseViewBox.width-w,pan.x));pan.y=Math.max(0,Math.min(baseViewBox.height-h,pan.y));svgRoot.setAttribute("viewBox",`${pan.x} ${pan.y} ${w} ${h}`);const z=$("#zoom-level");if(z)z.textContent=Math.round(zoom*100)+"٪"}
+function zoomAt(f,x,y){const rect=svgRoot.getBoundingClientRect(),p=pointFromEvent({clientX:x??rect.left+rect.width/2,clientY:y??rect.top+rect.height/2}),ow=baseViewBox.width/zoom,oh=baseViewBox.height/zoom;zoom=Math.max(1,Math.min(32,zoom*f));const nw=baseViewBox.width/zoom,nh=baseViewBox.height/zoom;pan.x=p.x-(p.x-pan.x)*nw/ow;pan.y=p.y-(p.y-pan.y)*nh/oh;applyView()}
+function resetView(){zoom=1;pan={x:0,y:0};applyView()}
 function pointFromEvent(e){const p=svgRoot.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svgRoot.getScreenCTM().inverse())}
 function draw(){
  if(!overlayGroup)return;overlayGroup.replaceChildren();
@@ -104,7 +106,11 @@ async function init(){try{
  svgRoot.append(baseImage);
  overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
- svgRoot.addEventListener("wheel",e=>{e.preventDefault();const p=pointFromEvent(e);const factor=e.deltaY<0?1.18:.85;const oldW=baseViewBox.width/zoom,oldH=baseViewBox.height/zoom;zoom=Math.max(1,Math.min(12,zoom*factor));const nw=baseViewBox.width/zoom,nh=baseViewBox.height/zoom;pan.x=p.x-(p.x-pan.x)*nw/oldW;pan.y=p.y-(p.y-pan.y)*nh/oldH;applyView()},{passive:false});
+ svgRoot.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+ const pointers=new Map();let gesture=null;svgRoot.addEventListener("pointerdown",e=>{if(e.target.closest?.("#admin-placement-layer .placed")||drawing)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});svgRoot.setPointerCapture?.(e.pointerId);if(pointers.size===1)gesture={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};else if(pointers.size===2){const a=[...pointers.values()];gesture={pinch:true,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}}},{passive:false});
+ svgRoot.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!gesture)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pointers.values()],rect=svgRoot.getBoundingClientRect();if(a.length===2){const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoomAt(d/Math.max(1,gesture.d),(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);gesture.d=d}else{pan.x=gesture.px-(e.clientX-gesture.x)*(baseViewBox.width/zoom)/rect.width;pan.y=gesture.py-(e.clientY-gesture.y)*(baseViewBox.height/zoom)/rect.height;applyView()}},{passive:false});
+ const endPointer=e=>{pointers.delete(e.pointerId);if(!pointers.size)gesture=null;else if(pointers.size===1){const p=[...pointers.values()][0];gesture={x:p.x,y:p.y,px:pan.x,py:pan.y}}};svgRoot.addEventListener("pointerup",endPointer);svgRoot.addEventListener("pointercancel",endPointer);
+ $("#map-zoom-in").onclick=()=>zoomAt(1.5);$("#map-zoom-out").onclick=()=>zoomAt(1/1.5);$("#map-reset").onclick=resetView;
  draw();renderCounts();
  }catch(e){console.error("Admin SVG initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;model=catalog[kind][0][0];renderCatalog();if(kind==="curb")$("#curb-start").focus()});
