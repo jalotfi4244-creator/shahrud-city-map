@@ -107,6 +107,8 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), signals=new Map();
 const treePositions=[], mappedSignalPoints=[], curbSegments=[], sidewalkSegments=[];
+const treeFoliageInstances=[];
+let lastTreeLodScale=0;
 let currentStage = "راه‌اندازی موتور سه‌بعدی";
 let allRoads=[];
 const vehiclePalette=["#ece9df","#d7d9d5","#aeb6b7","#9c292b","#254b70","#c5b18a","#f2f0e8","#343a3b"];
@@ -381,8 +383,34 @@ function buildTreeModels(){
       });
       mesh.instanceMatrix.needsUpdate=true;
       cityGroup.add(mesh);
+      treeFoliageInstances.push({mesh,indices,part});
     });
   });
+  updateTreeLod(true);
+}
+
+function updateTreeLod(force=false){
+  if(!treeFoliageInstances.length)return;
+  const height=renderer.domElement.clientHeight||700;
+  const worldPerPixel=(camera.top-camera.bottom)/(Math.max(.2,camera.zoom)*height);
+  // Keep mapped trees legible in the city overview, then return to natural
+  // dimensions as the camera zooms in. Trunks and planting coordinates stay fixed.
+  const lodScale=Math.max(1,Math.min(8,(worldPerPixel*2.5)/2));
+  if(!force&&Math.abs(lodScale-lastTreeLodScale)<.08)return;
+  lastTreeLodScale=lodScale;
+  const dummy=new THREE.Object3D();
+  for(const entry of treeFoliageInstances){
+    const [shape,ox,oy,oz,sx,sy,sz]=entry.part;
+    entry.indices.forEach((treeIndex,j)=>{
+      const p=treePositions[treeIndex],scale=.82+((treeIndex*37)%11)/30;
+      dummy.position.set(p.x+ox*scale*lodScale,oy*scale,p.z+oz*scale*lodScale);
+      dummy.scale.set(sx*scale*lodScale,sy*scale*Math.min(1.35,1+(lodScale-1)*.06),sz*scale*lodScale);
+      dummy.rotation.set(0,(treeIndex*2.399)%Math.PI,0);
+      dummy.updateMatrix();
+      entry.mesh.setMatrixAt(j,dummy.matrix);
+    });
+    entry.mesh.instanceMatrix.needsUpdate=true;
+  }
 }
 
 function buildAdminPlants(){
@@ -394,7 +422,7 @@ function buildAdminPlants(){
   plants.forEach(item=>{
     const lon=54.91426356888572+(item.x/6000)*(55.02625404045267-54.91426356888572);
     const lat=36.44884374325922-(item.y/5004)*(36.44884374325922-36.373672742773905);
-    const p=worldPoint(lon,lat),n=Math.max(1,Math.min(20,Number(item.model.split("-")[1])||1));
+    const p=worldPoint(lon,lat),modelId=String(item.model||"plant-1"),n=Math.max(1,Math.min(20,Number(modelId.split("-")[1])||1));
     const scale=Math.max(.5,Math.min(2.2,Number(item.scale)||1));
     const group=new THREE.Group();group.position.set(p.x,.12,p.z);group.rotation.y=(Number(item.rotation)||0)*Math.PI/180;
     const green=new THREE.MeshStandardMaterial({color:n===12?"#e1dfbd":n===17?"#9b9b75":"#527e49",roughness:1});
@@ -469,6 +497,7 @@ function nextEdge(car,node){
 }
 function animate(){
   requestAnimationFrame(animate);
+  updateTreeLod();
   renderer.render(world,camera);
 }
 const clock=new THREE.Clock();
