@@ -417,7 +417,8 @@ function updateTreeLod(force=false){
 function buildAdminPlants(){
   let placements=[];
   try{placements=JSON.parse(localStorage.getItem("shahrud-streetscape-draft-v1")||"[]");}catch{placements=[];}
-  const placementItems=Array.isArray(placements)?placements:(Array.isArray(placements?.items)?placements.items:[]);\n  const plants=placementItems.filter(item=>item&&item.kind==="plant"&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)));
+  const placementItems=Array.isArray(placements)?placements:(Array.isArray(placements?.items)?placements.items:[]);
+  const plants=placementItems.filter(item=>item&&item.kind==="plant"&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)));
   const palette=["#c84d67","#d65b78","#f2eee2","#8872b6","#e9a72f","#d85c91","#8c79c5","#d64c45","#f1c84a","#d77b37","#39734b","#75965a","#47764b","#315f43","#4e8c53","#668b52","#9b9b75","#72945d","#8ba16b","#56854b"];
   const sphere=new THREE.SphereGeometry(1,8,6);
   plants.forEach(item=>{
