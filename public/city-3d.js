@@ -290,6 +290,7 @@ async function loadCity(){
   if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
   currentStage = "ساخت مدل درخت‌ها";
   buildTreeModels();
+  buildAdminPlants();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
   detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(curbSegments.length)+" قطعه جدول · "+fmt(sidewalkSegments.length)+" قطعه پیاده‌رو · "+fmt(treePositions.length)+" درخت";
   return {roadCount,surfaceCount,treeCount:treePositions.length,treeRows:treeRowCount,curbCount:curbSegments.length,sidewalkCount:sidewalkSegments.length,tiles:tilesWithData,failedTiles:failed};
@@ -384,6 +385,43 @@ function buildTreeModels(){
   });
 }
 
+function buildAdminPlants(){
+  let placements=[];
+  try{placements=JSON.parse(localStorage.getItem("shahrud-streetscape-draft-v1")||"[]");}catch{placements=[];}
+  const plants=placements.filter(item=>item.kind==="plant"&&Number.isFinite(item.x)&&Number.isFinite(item.y));
+  const palette=["#c84d67","#d65b78","#f2eee2","#8872b6","#e9a72f","#d85c91","#8c79c5","#d64c45","#f1c84a","#d77b37","#39734b","#75965a","#47764b","#315f43","#4e8c53","#668b52","#9b9b75","#72945d","#8ba16b","#56854b"];
+  const sphere=new THREE.SphereGeometry(1,8,6);
+  plants.forEach(item=>{
+    const lon=54.91426356888572+(item.x/6000)*(55.02625404045267-54.91426356888572);
+    const lat=36.44884374325922-(item.y/5004)*(36.44884374325922-36.373672742773905);
+    const p=worldPoint(lon,lat),n=Math.max(1,Math.min(20,Number(item.model.split("-")[1])||1));
+    const scale=Math.max(.5,Math.min(2.2,Number(item.scale)||1));
+    const group=new THREE.Group();group.position.set(p.x,.12,p.z);group.rotation.y=(Number(item.rotation)||0)*Math.PI/180;
+    const green=new THREE.MeshStandardMaterial({color:n===12?"#e1dfbd":n===17?"#9b9b75":"#527e49",roughness:1});
+    const bloom=new THREE.MeshStandardMaterial({color:palette[n-1],roughness:.9});
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.65,5),green);stem.position.y=.33;group.add(stem);
+    if(n>=11&&n<=17){
+      const count=n===13?5:3;
+      for(let i=0;i<count;i++){
+        const bush=new THREE.Mesh(sphere,green);bush.scale.set((n===14?.42:.5)*scale,(n===14?.8:.55)*scale,(n===14?.42:.5)*scale);
+        bush.position.set((i-(count-1)/2)*.48*scale,.55*scale+(i%2)*.12,.0);group.add(bush);
+      }
+      if(n===12){const pale=new THREE.Mesh(sphere,new THREE.MeshStandardMaterial({color:"#e8e1c4"}));pale.scale.set(.55,.38,.55);pale.position.y=.85;group.add(pale);}
+      if(n===18){for(let i=0;i<9;i++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.08,.9,5),green);blade.position.set(Math.sin(i*2.4)*.3,.55,Math.cos(i*2.4)*.3);blade.rotation.z=(i%2?.28:-.28);group.add(blade);}}
+    }else{
+      const count=n===4?9:7;
+      for(let i=0;i<count;i++){
+        const a=i*Math.PI*2/count;
+        const petal=new THREE.Mesh(sphere,bloom);petal.scale.set(.19*scale,.12*scale,.32*scale);
+        petal.position.set(Math.cos(a)*.25*scale,.82*scale,Math.sin(a)*.25*scale);
+        petal.rotation.y=-a;group.add(petal);
+      }
+      const center=new THREE.Mesh(sphere,new THREE.MeshStandardMaterial({color:"#e9c85d"}));center.scale.set(.15,.12,.15);center.position.y=.84*scale;group.add(center);
+      const leaf=new THREE.Mesh(sphere,green);leaf.scale.set(.24,.09,.12);leaf.position.set(.22,.38,.05);group.add(leaf);
+    }
+    group.scale.setScalar(scale);cityGroup.add(group);
+  });
+}
 function buildSignals(){
   let count=0;
   const poleGeometry=new THREE.CylinderGeometry(.13,.16,3.8,7);
