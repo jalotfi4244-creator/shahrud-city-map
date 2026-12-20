@@ -1535,7 +1535,11 @@ async function initMap() {
   }
 
   const svgUrl = typeof config.citySvgUrl === "string" ? config.citySvgUrl.trim() : "";
-  if (svgUrl && window.L) {
+  if (svgUrl) {
+    if (!window.L) {
+      showNotice("نقشهٔ اصلی بارگذاری نشد", "کتابخانهٔ نمایش نقشه در دسترس نیست؛ برای جلوگیری از نمایش نقشه‌ای متفاوت، به نقشهٔ جایگزین سوییچ نمی‌کنیم.");
+      return;
+    }
     try {
       const boundsResponse = await fetch("/data/shahrud-city-base.json", { cache: "no-cache" });
       if (!boundsResponse.ok) throw new Error("SVG bounds manifest unavailable");
@@ -1543,7 +1547,9 @@ async function initMap() {
       const bounds = L.latLngBounds(boundsData.southWest, boundsData.northEast);
       initLeaflet();
       if (!map) throw new Error("Leaflet map unavailable");
-      L.imageOverlay(svgUrl, bounds, { opacity: 1, interactive: false }).addTo(map);
+      const svgVersion = String(config.svgPublishedAtRun || "base");
+      const versionedSvgUrl = svgUrl + (svgUrl.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(svgVersion);
+      L.imageOverlay(versionedSvgUrl, bounds, { opacity: 1, interactive: false }).addTo(map);
       map.fitBounds(bounds, { animate: false });
       map.setMaxBounds(bounds.pad(0.18));
       map.options.maxZoom = 22;
@@ -1554,7 +1560,9 @@ async function initMap() {
         "هندسهٔ خیابان‌ها، پیاده‌روها، جدول‌ها، رودخانه و پل‌های ساحلی از فایل SVG اصلی نمایش داده می‌شوند. ساختمان‌ها و فروشگاه‌ها روی نقشهٔ پایه قرار نگرفته‌اند.");
       return;
     } catch (error) {
-      console.warn("SVG base map initialization failed; falling back to vector tiles.", error);
+      console.error("SVG base map initialization failed; alternate map intentionally disabled.", error);
+      showNotice("نقشهٔ اصلی شاهرود بارگذاری نشد", "نمایش فایل پایهٔ مشترک با پنل مدیریت ناموفق بود. صفحه عمداً نقشهٔ PMTiles را جایگزین نمی‌کند تا دو نقشه متفاوت نمایش داده نشوند.");
+      return;
     }
   }
 
