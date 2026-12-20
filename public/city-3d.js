@@ -215,6 +215,27 @@ function addLaneMarkings(feature,points){
     makeLine(0,"#e5d4a0",5,3);
   }
 }
+function buildRoadFallback(){
+  const vertices=[],indices=[];
+  for(const edge of edges){
+    const width=({motorway:18,trunk:15,primary:12,secondary:10,tertiary:8.5,unclassified:7.5,residential:6.5,living_street:5.5,service:4.5})[edge.highway]||5;
+    for(let i=1;i<edge.points.length;i++){
+      const a=edge.points[i-1],b=edge.points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+      if(!Number.isFinite(len)||len<.2)continue;
+      const nx=-dz/len*width/2,nz=dx/len*width/2,base=vertices.length/3;
+      vertices.push(a.x+nx,.025,a.z+nz,a.x-nx,.025,a.z-nz,b.x+nx,.025,b.z+nz,b.x-nx,.025,b.z-nz);
+      indices.push(base,base+1,base+2,base+2,base+1,base+3);
+    }
+  }
+  if(!indices.length)return false;
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:"#515956",roughness:.98,side:THREE.DoubleSide}));
+  mesh.position.y=.015;cityGroup.add(mesh);
+  console.warn("Road surface polygons unavailable; rendered asphalt ribbons from road centerlines.");
+  return true;
+}
 function addRoadLine(feature,signature){
   const rawCoords=feature.geometry?.coordinates;if(!Array.isArray(rawCoords))return;const coords=rawCoords.filter(c=>Array.isArray(c)&&Number.isFinite(Number(c[0]))&&Number.isFinite(Number(c[1])));if(coords.length<2)return;
   const highway=feature.properties?.highway;if(!["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","service"].includes(highway))return;
@@ -285,8 +306,18 @@ async function loadCity(){
       if(!treeSeen.has(key)){treeSeen.add(key);treePositions.push(p);}
     }
   }
-  if(roadGeometries.length){const merged=mergeGeometries(roadGeometries,false);if(merged){const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0}));cityGroup.add(asphalt);}roadGeometries.forEach(g=>g.dispose());}
+  let asphaltReady=false;
+  if(roadGeometries.length){
+    const valid=roadGeometries.filter(g=>g?.attributes?.position?.count>=3);
+    const merged=valid.length?mergeGeometries(valid,false):null;
+    if(merged){
+      const asphalt=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:"#515956",roughness:.96,metalness:0,side:THREE.DoubleSide}));
+      cityGroup.add(asphalt);asphaltReady=true;
+    }
+    roadGeometries.forEach(g=>g?.dispose?.());
+  }
   currentStage = "ساخت آسفالت، جدول و پیاده‌رو";
+  if(!asphaltReady)asphaltReady=buildRoadFallback();
   buildRoadDetails();
   allRoads=edges.filter(e=>e.length>100);
   if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
@@ -512,6 +543,9 @@ function animate(){
 const clock=new THREE.Clock();
 function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
 window.addEventListener("resize",resize);
+window.visualViewport?.addEventListener("resize",resize);
+if(typeof ResizeObserver!=="undefined"){const worldResizeObserver=new ResizeObserver(resize);worldResizeObserver.observe($("#world-canvas"));}
+resize();
 
 $("#zoom-in").addEventListener("click",()=>setCameraZoom(camera.zoom*1.6));
 $("#zoom-out").addEventListener("click",()=>setCameraZoom(camera.zoom/1.6));
