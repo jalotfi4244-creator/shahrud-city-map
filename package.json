@@ -19,6 +19,7 @@
     "three": "^0.180.0",
     "pmtiles": "^4.3.0",
     "@mapbox/vector-tile": "^2.0.5",
-    "pbf": "^4.0.1"
+    "pbf": "^4.0.1",
+    "leaflet": "^1.9.4"
   }
 }
