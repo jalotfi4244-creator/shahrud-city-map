@@ -370,7 +370,8 @@ function buildTreeModels(){
     for(let i=typeIndex;i<treePositions.length;i+=variants.length)indices.push(i);
     if(!indices.length)return;
     const material=new THREE.MeshStandardMaterial({color:variant.color,roughness:.96});
-    variant.parts.forEach(([shape,ox,oy,oz,sx,sy,sz])=>{
+    variant.parts.forEach((part)=>{
+      const [shape,ox,oy,oz,sx,sy,sz]=part;
       const geometry=shape==="cone"?new THREE.ConeGeometry(1,2,8):new THREE.SphereGeometry(1,10,8);
       const mesh=new THREE.InstancedMesh(geometry,material,indices.length);
       indices.forEach((treeIndex,j)=>{
