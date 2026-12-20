@@ -82,7 +82,7 @@ jobs:
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -Eq '<script[^>]+src="/app\\.js([?" ])' /tmp/home.html || { echo 'Homepage app bundle reference missing'; grep -in 'script' /tmp/home.html; exit 1; }
-          curl --fail --silent --show-error "$BASE/city-3d.html" -o /tmp/city-3d.html
+          curl --fail --silent --show-error "$BASE/city-3d.html?smoke=runtime-v18" -o /tmp/city-3d.html
           grep -Fq 'city-3d-runtime-v18.js' /tmp/city-3d.html || { echo '3D HTML runtime reference missing'; grep -in 'script' /tmp/city-3d.html; exit 1; }
           curl --fail --silent --show-error "$BASE/city-3d-runtime-v18.js" -o /tmp/city-3d-runtime.js
           test "$(wc -c < /tmp/city-3d-runtime.js)" -gt 100000
