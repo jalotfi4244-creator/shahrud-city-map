@@ -257,7 +257,12 @@ function tileFeatures(tile,x,y,z,layerName){
 }
 async function loadCity(){
   currentStage = "دریافت کاشی‌های نقشه";
-  await loadTreesFromBaseSvg();
+  try{
+    await loadTreesFromBaseSvg();
+  }catch(treeError){
+    treePositions.length=0;
+    console.warn("Optional SVG tree overlay unavailable; continuing with vector road tiles.",treeError);
+  }
   const minX=tileX(AOI.west,TILE_ZOOM),maxX=tileX(AOI.east,TILE_ZOOM);
   const minY=tileY(AOI.north,TILE_ZOOM),maxY=tileY(AOI.south,TILE_ZOOM);
   const coords=[];for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)coords.push([x,y]);
@@ -279,6 +284,7 @@ async function loadCity(){
   for(const item of tiles){
     if(!item.result?.data)continue;
     tilesWithData++;
+    try{
     const bytes=item.result.data instanceof Uint8Array?item.result.data:new Uint8Array(item.result.data);
     const vectorTile=new VectorTile(new Pbf(bytes));
     for(const f of tileFeatures(vectorTile,item.x,item.y,TILE_ZOOM,"road_surfaces")){
@@ -304,6 +310,10 @@ async function loadCity(){
       if(f.properties?.natural!=="tree"||f.geometry?.type!=="Point")continue;
       const [lon,lat]=f.geometry.coordinates,p=worldPoint(lon,lat),key=Math.round(p.x/5)+":"+Math.round(p.z/5);
       if(!treeSeen.has(key)){treeSeen.add(key);treePositions.push(p);}
+    }
+    }catch(tileError){
+      failed++;
+      console.warn("Skipping malformed vector tile",item.x,item.y,tileError);
     }
   }
   let asphaltReady=false;
