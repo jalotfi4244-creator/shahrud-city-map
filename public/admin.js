@@ -1,5 +1,5 @@
 (() => {
-// Admin map editor: native SVG coordinates; no tile-map or Leaflet runtime.
+// Admin map editor: the same Leaflet projection and SVG bounds as the public map.
 const $=s=>document.querySelector(s), STORAGE="shahrud-streetscape-draft-v1";
 const catalog={
  tree:[["tree-1","چنار پهن‌تاج",""],["tree-2","کاج نواری",""],["tree-3","اقاقیای چتری",""],["tree-4","سرو ستونی",""],["tree-5","درخت پاییزی",""],["tree-6","بید مجنون",""],["tree-7","درخت شکوفه‌دار",""],["tree-8","سرو همیشه‌سبز",""],["tree-9","اقاقیای طلایی",""],["tree-10","سدر پهن‌برگ",""],["tree-11","درخت زینتی صورتی",""],["tree-12","صنوبر بلند",""]],
@@ -61,11 +61,10 @@ try{items=JSON.parse(localStorage.getItem(STORAGE)||"[]")}catch{items=[]}
 function save(){localStorage.setItem(STORAGE,JSON.stringify(items));$("#save-state").textContent="ذخیره شد در این مرورگر";renderCounts()}
 function renderCounts(){$("#counts").textContent=items.length+" عنصر ثبت شده · "+items.filter(x=>x.kind==="tree").length+" درخت · "+items.filter(x=>x.kind==="curb").length+" مسیر جدول"}
 function renderCatalog(){$("#catalog-title").textContent="مدل‌های "+({tree:"درخت",curb:"جدول",pole:"تیر برق","park-light":"چراغ پارکی",plant:"گل و گیاه زینتی"}[kind]);$("#catalog").innerHTML="";catalog[kind].forEach(([id,name])=>{const b=document.createElement("button");b.className="model"+(model===id?" active":"");b.innerHTML='<span class="preview">'+assetSvg(id)+'</span><b>'+name+'</b><small>'+id+'</small>';b.onclick=()=>{model=id;renderCatalog()};$("#catalog").append(b)})}
-let svgRoot=null,overlayGroup=null,baseViewBox=null,zoom=1,pan={x:0,y:0},panning=null;
+let svgRoot=null,overlayGroup=null,baseViewBox=null,panning=null,adminLeafletMap=null,mapBounds=null;
 function svgEl(tag,attrs={}){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
-function applyView(){if(!svgRoot||!baseViewBox)return;const w=baseViewBox.width/zoom,h=baseViewBox.height/zoom;pan.x=Math.max(0,Math.min(baseViewBox.width-w,pan.x));pan.y=Math.max(0,Math.min(baseViewBox.height-h,pan.y));svgRoot.setAttribute("viewBox",`${pan.x} ${pan.y} ${w} ${h}`);const z=$("#zoom-level");if(z)z.textContent=Math.round(zoom*100)+"٪"}
-function zoomAt(f,x,y){const rect=svgRoot.getBoundingClientRect(),p=pointFromEvent({clientX:x??rect.left+rect.width/2,clientY:y??rect.top+rect.height/2}),ow=baseViewBox.width/zoom,oh=baseViewBox.height/zoom;zoom=Math.max(1,Math.min(32,zoom*f));const nw=baseViewBox.width/zoom,nh=baseViewBox.height/zoom;pan.x=p.x-(p.x-pan.x)*nw/ow;pan.y=p.y-(p.y-pan.y)*nh/oh;applyView()}
-function resetView(){zoom=1;pan={x:0,y:0};applyView()}
+function updateZoomLabel(){const z=$("#zoom-level");if(z&&adminLeafletMap)z.textContent="سطح "+adminLeafletMap.getZoom().toFixed(1)}
+function resetView(){if(adminLeafletMap&&mapBounds)adminLeafletMap.fitBounds(mapBounds,{animate:false})}
 function pointFromEvent(e){const p=svgRoot.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svgRoot.getScreenCTM().inverse())}
 function draw(){
  if(!overlayGroup)return;overlayGroup.replaceChildren();
@@ -89,28 +88,38 @@ function draw(){
 function select(id){selected=id;const item=items.find(x=>x.id===id);$("#delete").disabled=!item;$("#duplicate").disabled=!item;$("#scale").value=Math.round((item?.scale||1)*100);$("#rotation").value=item?.rotation||0;$("#scale-value").textContent=$("#scale").value+"٪";$("#rotation-value").textContent=$("#rotation").value+"°";draw()}
 function addPoint(p){if(drawing){path.push([p.x,p.y]);$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return}if(kind==="curb"){alert("برای جدول‌کشی از دکمهٔ «شروع مسیر جدول» استفاده کن.");return}const item={id:crypto.randomUUID(),kind,model,x:p.x,y:p.y,scale:1,rotation:0};items.push(item);save();select(item.id)}
 async function init(){try{
- // Validate the same-origin asset, then render directly by URL.
- // Direct URL avoids iOS Safari Blob-URL SVG rendering inconsistencies.
- const imageUrl="/data/shahrud-city-base.svg?v=admin-base-3";
- const response=await fetch(imageUrl,{method:"GET",cache:"no-store"});
+ const imageUrl="/data/shahrud-city-base.svg?v=admin-base-4";
+ const [response,boundsResponse]=await Promise.all([
+  fetch(imageUrl,{method:"GET",cache:"no-store"}),
+  fetch("/data/shahrud-city-base.json",{cache:"no-store"})
+ ]);
  if(!response.ok)throw new Error("فایل نقشه از سرور دریافت نشد (HTTP "+response.status+")");
- const svgText=await response.text();
- if(!svgText.includes("<svg")||svgText.length<10000)throw new Error("پاسخ سرور فایل SVG معتبر یا کامل نیست؛ اندازه: "+svgText.length+" نویسه");
- svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"100%",height:"100%",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
- svgRoot.style.display="block";svgRoot.style.touchAction="none";
- baseViewBox={x:0,y:0,width:6000,height:5004};pan={x:0,y:0};
- const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"xMidYMid meet"});
+ if(!boundsResponse.ok)throw new Error("محدودهٔ جغرافیایی نقشه دریافت نشد");
+ const svgText=await response.text(),boundsData=await boundsResponse.json();
+ if(!svgText.includes('<svg')||svgText.length<10000)throw new Error("فایل SVG معتبر یا کامل نیست؛ اندازه: "+svgText.length+" نویسه");
+ if(!Array.isArray(boundsData.southWest)||!Array.isArray(boundsData.northEast))throw new Error("مختصات نقشه معتبر نیست");
+ mapBounds=L.latLngBounds(boundsData.southWest,boundsData.northEast);
+ adminLeafletMap=L.map("admin-map",{zoomControl:false,attributionControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,dragging:true,maxZoom:22,minZoom:10,zoomSnap:0.25});
+ svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"6000",height:"5004",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
+ svgRoot.style.display="block";
+ baseViewBox={x:0,y:0,width:6000,height:5004};
+ const baseImage=svgEl("image",{x:0,y:0,width:6000,height:5004,href:imageUrl,preserveAspectRatio:"none"});
  baseImage.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",imageUrl);
- baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ وکتور ثابت بارگذاری شد؛ فایل مستقیم از سرور";},{once:true});
- baseImage.addEventListener("error",()=>{$("#map-status").textContent="مرورگر نتوانست تصویر SVG را نمایش دهد. پاسخ سرور: "+(response.headers.get("content-type")||"نامشخص")+"؛ حجم فایل: "+svgText.length+" نویسه";},{once:true});
+ baseImage.addEventListener("load",()=>{$("#map-status").textContent="نقشهٔ پایه با همان تصویر و پروجکشن صفحهٔ اصلی بارگذاری شد";},{once:true});
+ baseImage.addEventListener("error",()=>{$("#map-status").textContent="نمایش SVG ناموفق بود؛ نوع پاسخ: "+(response.headers.get("content-type")||"نامشخص")+"؛ حجم: "+svgText.length+" نویسه";},{once:true});
  svgRoot.append(baseImage);
- overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);$("#admin-map").replaceChildren(svgRoot);
- svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;addPoint(pointFromEvent(e))});
- svgRoot.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
- const pointers=new Map();let gesture=null;svgRoot.addEventListener("pointerdown",e=>{if(e.target.closest?.("#admin-placement-layer .placed")||drawing)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});svgRoot.setPointerCapture?.(e.pointerId);if(pointers.size===1)gesture={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};else if(pointers.size===2){const a=[...pointers.values()];gesture={pinch:true,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}}},{passive:false});
- svgRoot.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!gesture)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pointers.values()],rect=svgRoot.getBoundingClientRect();if(a.length===2){const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoomAt(d/Math.max(1,gesture.d),(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);gesture.d=d}else{pan.x=gesture.px-(e.clientX-gesture.x)*(baseViewBox.width/zoom)/rect.width;pan.y=gesture.py-(e.clientY-gesture.y)*(baseViewBox.height/zoom)/rect.height;applyView()}},{passive:false});
- const endPointer=e=>{pointers.delete(e.pointerId);if(!pointers.size)gesture=null;else if(pointers.size===1){const p=[...pointers.values()][0];gesture={x:p.x,y:p.y,px:pan.x,py:pan.y}}};svgRoot.addEventListener("pointerup",endPointer);svgRoot.addEventListener("pointercancel",endPointer);
- $("#map-zoom-in").onclick=()=>zoomAt(1.5);$("#map-zoom-out").onclick=()=>zoomAt(1/1.5);$("#map-reset").onclick=resetView;
+ overlayGroup=svgEl("g",{id:"admin-placement-layer"});svgRoot.append(overlayGroup);
+ const sharedOverlay=L.svgOverlay(svgRoot,mapBounds,{interactive:true,opacity:1});
+ sharedOverlay.addTo(adminLeafletMap);
+ adminLeafletMap.fitBounds(mapBounds,{animate:false});
+ adminLeafletMap.setMaxBounds(mapBounds.pad(0.18));
+ adminLeafletMap.on("zoomend",updateZoomLabel);
+ adminLeafletMap.on("resize",()=>adminLeafletMap.invalidateSize({pan:false}));
+ setTimeout(()=>{adminLeafletMap.invalidateSize({pan:false});adminLeafletMap.fitBounds(mapBounds,{animate:false});updateZoomLabel()},120);
+ svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;if(drawing){path.push(pointFromEvent(e));$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return;}addPoint(pointFromEvent(e))});
+ $("#map-zoom-in").onclick=()=>adminLeafletMap.zoomIn(1);
+ $("#map-zoom-out").onclick=()=>adminLeafletMap.zoomOut(1);
+ $("#map-reset").onclick=resetView;
  draw();renderCounts();
  }catch(e){console.error("Admin SVG initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;model=catalog[kind][0][0];renderCatalog();if(kind==="curb")$("#curb-start").focus()});
