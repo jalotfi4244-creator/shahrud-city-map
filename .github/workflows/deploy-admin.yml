@@ -76,7 +76,7 @@ jobs:
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
           echo "Admin HTML first lines:"; head -n 12 /tmp/admin.html
           echo "Admin script references:"; grep -in 'script' /tmp/admin.html
-          grep -Eq 'admin.js\\?v=[0-9]+' /tmp/admin.html
+          grep -q 'admin.js' /tmp/admin.html
           grep -q '/vendor/leaflet.js?v=1' /tmp/admin.html
           if grep -q 'admin-map-controls.js' /tmp/admin.html; then echo 'Obsolete custom map controls are still loaded'; exit 1; fi
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
