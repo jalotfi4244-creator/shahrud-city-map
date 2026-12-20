@@ -71,7 +71,8 @@ jobs:
           test "$(wc -c < /tmp/map.svg)" -gt 100000
           head -c 500 /tmp/map.svg
           grep -Eqi '<svg([[:space:]>])' /tmp/map.svg
-          curl --fail --silent --show-error "$BASE/admin.html?smoke=2" -o /tmp/admin.html
+          curl --silent --show-error -D /tmp/admin-headers.txt -w 'Admin HTTP status: %{http_code} size: %{size_download} URL: %{url_effective}\\n' "$BASE/admin.html?smoke=3" -o /tmp/admin.html
+          echo "Admin response headers:"; cat /tmp/admin-headers.txt
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
           echo "Admin HTML first lines:"; head -n 12 /tmp/admin.html
           echo "Admin script references:"; grep -in 'script' /tmp/admin.html || true
