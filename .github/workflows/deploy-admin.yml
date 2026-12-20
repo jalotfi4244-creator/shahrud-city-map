@@ -81,9 +81,9 @@ jobs:
           if grep -q 'admin-map-controls.js' /tmp/admin.html; then echo 'Obsolete custom map controls are still loaded'; exit 1; fi
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
-          grep -q '/vendor/leaflet.js?v=1' /tmp/home.html
+          grep -Fq '/vendor/leaflet.js?v=1' /tmp/home.html || { echo 'Homepage is missing the local Leaflet script'; grep -in 'leaflet\\|script' /tmp/home.html; exit 1; }
           curl --fail --silent --show-error "$BASE/city-3d.html" -o /tmp/city-3d.html
-          grep -q 'city-3d-runtime-v18.js' /tmp/city-3d.html
+          grep -Fq 'city-3d-runtime-v18.js' /tmp/city-3d.html || { echo '3D HTML runtime reference missing'; grep -in 'script' /tmp/city-3d.html; exit 1; }
           curl --fail --silent --show-error "$BASE/city-3d-runtime-v18.js" -o /tmp/city-3d-runtime.js
           test "$(wc -c < /tmp/city-3d-runtime.js)" -gt 100000
           curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
