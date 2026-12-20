@@ -71,11 +71,11 @@ jobs:
           test "$(wc -c < /tmp/map.svg)" -gt 100000
           head -c 500 /tmp/map.svg
           grep -Eqi '<svg([[:space:]>])' /tmp/map.svg
-          curl --silent --show-error -D /tmp/admin-headers.txt -w 'Admin HTTP status: %{http_code} size: %{size_download} URL: %{url_effective}\\n' "$BASE/admin.html?smoke=3" -o /tmp/admin.html
+          curl --location --fail --silent --show-error -D /tmp/admin-headers.txt -w 'Admin HTTP status: %{http_code} size: %{size_download} URL: %{url_effective}\\n' "$BASE/admin?smoke=4" -o /tmp/admin.html
           echo "Admin response headers:"; cat /tmp/admin-headers.txt
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
           echo "Admin HTML first lines:"; head -n 12 /tmp/admin.html
-          echo "Admin script references:"; grep -in 'script' /tmp/admin.html || true
+          echo "Admin script references:"; grep -in 'script' /tmp/admin.html
           grep -q 'admin.js?v=5' /tmp/admin.html
           grep -q 'admin-map-controls.js?v=2' /tmp/admin.html
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
