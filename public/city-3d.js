@@ -401,7 +401,7 @@ function nextEdge(car,node){
 function animate(){
   requestAnimationFrame(animate);
   
-  renderer.render(world,camera);
+  // Keep rendering continuously so camera zoom/pan and resize changes become visible.\n  animate();
 }
 const clock=new THREE.Clock();
 function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
