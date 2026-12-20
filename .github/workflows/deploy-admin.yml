@@ -79,7 +79,6 @@ jobs:
           grep -q 'admin.js?v=6' /tmp/admin.html
           grep -q '/vendor/leaflet.js?v=1' /tmp/admin.html
           ! grep -q 'admin-map-controls.js' /tmp/admin.html
-          grep -q 'admin-map-controls.js?v=2' /tmp/admin.html
           curl --fail --silent --show-error "$BASE/" -o /tmp/home.html
           echo "Homepage title:"; grep -i '<title' /tmp/home.html | head -1
           grep -q '/vendor/leaflet.js?v=1' /tmp/home.html
