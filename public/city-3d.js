@@ -1,4 +1,5 @@
-// Runtime v19: validate map geometry and accept the admin editor export envelope.\nimport * as THREE from "three";
+// Runtime v20: resilient geometry loading; optional tree overlays cannot block roads.
+import * as THREE from "three";
 
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { PMTiles } from "pmtiles";
@@ -291,7 +292,7 @@ async function loadCity(){
   if(!tilesWithData)throw new Error("هیچ کاشی نقشه از مسیر /data/shahrud-city-map.pmtiles دریافت نشد. تعداد خطاها: "+failed+"؛ مسیر فایل یا پاسخ سرور را بررسی می‌کنیم.");
   if(!allRoads.length)throw new Error("داده دریافت شد ("+tilesWithData+" کاشی)، اما لایه roads یا هندسه LineString در آن پیدا نشد. تعداد سطح‌های آسفالت: "+surfaceCount);
   currentStage = "ساخت مدل درخت‌ها";
-  buildTreeModels();
+  if(treePositions.length)buildTreeModels();
   buildAdminPlants();
   status.textContent="شبکه خیابان‌ها بارگذاری شد";
   detail.textContent=fmt(roadCount)+" مسیر خیابان · "+fmt(surfaceCount)+" سطح آسفالت · "+fmt(curbSegments.length)+" قطعه جدول · "+fmt(sidewalkSegments.length)+" قطعه پیاده‌رو · "+fmt(treePositions.length)+" درخت";
@@ -305,10 +306,14 @@ async function loadTreesFromBaseSvg(){
   const svg = await response.text();
   const bounds = {west:54.91426356888572,east:55.02625404045267,south:36.373672742773905,north:36.44884374325922};
   const seen = new Set();
-  const pattern = /<g\s+class="tree-2-5d"\s+transform="translate\(([0-9.]+)\s+([0-9.]+)\) scale\([0-9.]+\)">/g;
+  const groupPattern = /<g\b[^>]*>/g;
   let match;
-  while((match=pattern.exec(svg))!==null){
-    const x=Number(match[1]), y=Number(match[2]);
+  while((match=groupPattern.exec(svg))!==null){
+    const tag=match[0];
+    if(!/\bclass="[^"]*\btree-2-5d\b[^"]*"/.test(tag)) continue;
+    const transform=tag.match(/\btransform="translate\(\s*([0-9.]+)[,\s]+([0-9.]+)\s*\)\s*scale\(\s*([0-9.]+)\s*\)"/);
+    if(!transform) continue;
+    const x=Number(transform[1]), y=Number(transform[2]);
     if(!Number.isFinite(x)||!Number.isFinite(y)) continue;
     const lon=bounds.west+(x/6000)*(bounds.east-bounds.west);
     const lat=bounds.north-(y/5004)*(bounds.north-bounds.south);
@@ -316,7 +321,9 @@ async function loadTreesFromBaseSvg(){
     const key=Math.round(p.x/2)+":"+Math.round(p.z/2);
     if(!seen.has(key)){seen.add(key);treePositions.push(p);}
   }
-  if(!treePositions.length) throw new Error("هیچ درختی از گروه tree-2-5d نقشهٔ پایه استخراج نشد.");
+  // Tree decorations are optional. A mismatch in SVG group markup must never
+  // prevent the essential road network from rendering.
+  if(!treePositions.length) console.warn("No tree markers found in the base SVG; continuing with roads.");
 }
 
 function collectTreeRow(coords, seen){
