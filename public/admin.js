@@ -144,7 +144,7 @@ async function init(){try{
  if(!svgText.includes('<svg')||svgText.length<10000)throw new Error("فایل SVG معتبر یا کامل نیست؛ اندازه: "+svgText.length+" نویسه");
  if(!Array.isArray(boundsData.southWest)||!Array.isArray(boundsData.northEast))throw new Error("مختصات نقشه معتبر نیست");
  mapBounds=L.latLngBounds(boundsData.southWest,boundsData.northEast);
- adminLeafletMap=L.map("admin-map",{zoomControl:false,attributionControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,dragging:true,maxZoom:22,minZoom:10,zoomSnap:0.25});
+ adminLeafletMap=L.map("admin-map",{zoomControl:false,attributionControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,dragging:true,boxZoom:true,keyboard:true,maxZoom:28,minZoom:8,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:65,wheelDebounceTime:35,maxBoundsViscosity:0.65});
  svgRoot=svgEl("svg",{xmlns:"http://www.w3.org/2000/svg",width:"6000",height:"5004",viewBox:"0 0 6000 5004",preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":"نقشهٔ وکتوری شاهرود"});
  svgRoot.style.display="block";
  baseViewBox={x:0,y:0,width:6000,height:5004};
@@ -157,13 +157,13 @@ async function init(){try{
  const sharedOverlay=L.svgOverlay(svgRoot,mapBounds,{interactive:true,opacity:1});
  sharedOverlay.addTo(adminLeafletMap);
  adminLeafletMap.fitBounds(mapBounds,{animate:false});
- adminLeafletMap.setMaxBounds(mapBounds.pad(0.18));
+ adminLeafletMap.setMaxBounds(mapBounds.pad(0.35));
  adminLeafletMap.on("zoomend",updateZoomLabel);
  adminLeafletMap.on("resize",()=>adminLeafletMap.invalidateSize({pan:false}));
  setTimeout(()=>{adminLeafletMap.invalidateSize({pan:false});adminLeafletMap.fitBounds(mapBounds,{animate:false});updateZoomLabel()},120);
  svgRoot.addEventListener("click",e=>{if(e.target.closest?.("#admin-placement-layer .placed"))return;if(drawing){path.push(pointFromEvent(e));$("#curb-finish").disabled=path.length<2;$("#curb-undo").disabled=!path.length;draw();return;}addPoint(pointFromEvent(e))});
- $("#map-zoom-in").onclick=()=>adminLeafletMap.zoomIn(1);
- $("#map-zoom-out").onclick=()=>adminLeafletMap.zoomOut(1);
+ $("#map-zoom-in").onclick=()=>adminLeafletMap.zoomIn(1.5);
+ $("#map-zoom-out").onclick=()=>adminLeafletMap.zoomOut(1.5);
  $("#map-reset").onclick=resetView;
  draw();renderCounts();
  }catch(e){console.error("Admin SVG initialization",e);$("#map-status").textContent=e.message||"نقشه بارگذاری نشد"}}
