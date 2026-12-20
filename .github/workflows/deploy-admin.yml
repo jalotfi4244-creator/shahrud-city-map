@@ -47,6 +47,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
           test -s public/city-3d-runtime-v20.js
+          test "$(sed -n '2p' public/city-3d.js)" = 'import * as THREE from "three";' || { echo "Three.js import is not on its own executable line"; exit 1; }
           test -s public/vendor/leaflet.js
           test -s public/vendor/leaflet.css
           git config user.name "github-actions[bot]"
@@ -71,6 +72,11 @@ jobs:
           test "$(wc -c < /tmp/map.svg)" -gt 100000
           head -c 500 /tmp/map.svg
           grep -Eqi '<svg([[:space:]>])' /tmp/map.svg
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 -D /tmp/pmtiles-headers.txt "$BASE/data/shahrud-city-map.pmtiles?smoke=1" -o /tmp/city.pmtiles
+          grep -Fqi 'content-type: application/vnd.pmtiles' /tmp/pmtiles-headers.txt || { echo "PMTiles content type missing"; cat /tmp/pmtiles-headers.txt; exit 1; }
+          test "$(wc -c < /tmp/city.pmtiles)" -gt 1000000 || { echo "PMTiles archive missing or truncated"; exit 1; }
+          test "$(head -c 7 /tmp/city.pmtiles)" = "PMTiles" || { echo "PMTiles archive signature invalid"; exit 1; }
+          echo "PMTiles archive verified: $(wc -c < /tmp/city.pmtiles) bytes."
           curl --location --fail --silent --show-error -D /tmp/admin-headers.txt -w 'Admin HTTP status: %{http_code} size: %{size_download} URL: %{url_effective}\\n' "$BASE/admin?smoke=4" -o /tmp/admin.html
           echo "Admin response headers:"; cat /tmp/admin-headers.txt
           echo "Admin HTML bytes: $(wc -c < /tmp/admin.html)"
