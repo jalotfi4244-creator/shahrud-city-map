@@ -1,4 +1,4 @@
-// Runtime v24: fixed 2.5D isometric urban-map camera and raised road-surface slabs.
+// Runtime v25: fixed 2.5D isometric camera, raised streets, and screen-aligned map panning.
 import * as THREE from "three";
 
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -46,9 +46,16 @@ function distanceBetweenTouches(touches){
 }
 function panCamera(dx,dy,rect){
   const unit=(camera.top-camera.bottom)/(camera.zoom*Math.max(1,rect.height));
-  const sx=-dx*unit,sz=-dy*unit;
-  camera.position.x+=sx;camera.position.z+=sz;
-  controls.target.x+=sx;controls.target.z+=sz;
+  // Pan along the isometric screen axes, projected onto the city ground plane.
+  camera.updateMatrixWorld();
+  const screenRight=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+  const screenUp=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+  screenRight.y=0;screenUp.y=0;
+  if(screenRight.lengthSq()<1e-8||screenUp.lengthSq()<1e-8)return;
+  screenRight.normalize();screenUp.normalize();
+  const shift=screenRight.multiplyScalar(-dx*unit).add(screenUp.multiplyScalar(dy*unit));
+  camera.position.add(shift);
+  controls.target.add(shift);
 }
 // iPhone/iPad: native touch events are more reliable than synthetic multi-pointer dolly.
 canvas.addEventListener("touchstart",event=>{
