@@ -46,7 +46,7 @@ jobs:
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           npm install --no-audit --no-fund
           npm run build
-          test -s public/city-3d-runtime-v26.js
+          test -s public/city-3d-runtime-v27.js
           test "$(sed -n '2p' public/city-3d.js)" = 'import * as THREE from "three";' || { echo "Three.js import is not on its own executable line"; exit 1; }
           grep -Fq "camera.up.set(0,1,0)" public/city-3d.js || { echo "Isometric camera up vector missing"; exit 1; }
           grep -Fq "camera.position.copy(ISO_HOME)" public/city-3d.js || { echo "Fixed isometric camera home missing"; exit 1; }
@@ -59,14 +59,14 @@ jobs:
           test -s public/vendor/leaflet.css
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/city-3d-runtime-v26.js public/vendor/leaflet.js public/vendor/leaflet.css public/vendor/images
+          git add -f public/city-3d-runtime-v27.js public/vendor/leaflet.js public/vendor/leaflet.css public/vendor/images
           if ! git diff --cached --quiet; then
             git commit -m "Build versioned Shahrud 3D runtime bundle"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
           fi
-          git status --short public/city-3d-runtime-v26.js
+          git status --short public/city-3d-runtime-v27.js
           npx wrangler deploy
       - name: Smoke-test deployed admin, homepage and map assets
         run: |
@@ -106,8 +106,8 @@ jobs:
           echo "3D HTML bytes: $(wc -c < /tmp/city-3d.html)"
           echo "3D HTML response:"; head -n 25 /tmp/city-3d.html
           test "$(wc -c < /tmp/city-3d.html)" -gt 1000 || { echo "3D HTML response is unexpectedly empty or truncated"; exit 1; }
-          grep -Fq 'city-3d-runtime-v26.js' /tmp/city-3d.html || { echo '3D HTML runtime reference missing'; grep -in 'script' /tmp/city-3d.html; exit 1; }
-          curl --fail --silent --show-error "$BASE/city-3d-runtime-v26.js" -o /tmp/city-3d-runtime.js
+          grep -Fq 'city-3d-runtime-v27.js' /tmp/city-3d.html || { echo '3D HTML runtime reference missing'; grep -in 'script' /tmp/city-3d.html; exit 1; }
+          curl --fail --silent --show-error "$BASE/city-3d-runtime-v27.js" -o /tmp/city-3d-runtime.js
           test "$(wc -c < /tmp/city-3d-runtime.js)" -gt 100000
           curl --fail --silent --show-error "$BASE/vendor/leaflet.js?v=1" -o /tmp/leaflet.js
           echo "Leaflet bytes: $(wc -c < /tmp/leaflet.js)"
