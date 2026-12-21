@@ -1,4 +1,4 @@
-// Runtime v25: fixed 2.5D isometric camera, raised streets, and screen-aligned map panning.
+// Runtime v27: fixed 2.5D isometric map, visible mapped trees, and tree-source diagnostics.
 import * as THREE from "three";
 
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -117,6 +117,7 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), signals=new Map();
 const treePositions=[], mappedSignalPoints=[], curbSegments=[], sidewalkSegments=[];
+let svgTreeMarkerCount=0;
 const treeFoliageInstances=[];
 let treeTrunkInstances=null;
 let lastTreeLodScale=0;
@@ -374,7 +375,7 @@ async function loadTreesFromBaseSvg(){
     const lat=bounds.north-(y/5004)*(bounds.north-bounds.south);
     const p=worldPoint(lon,lat);
     const key=Math.round(p.x/2)+":"+Math.round(p.z/2);
-    if(!seen.has(key)){seen.add(key);treePositions.push(p);}
+    if(!seen.has(key)){seen.add(key);treePositions.push(p);svgTreeMarkerCount++;}
   }
   // Tree decorations are optional. A mismatch in SVG group markup must never
   // prevent the essential road network from rendering.
@@ -597,7 +598,7 @@ async function start(){
   const result=await loadCity();
   loading.hidden=true;
   status.textContent="محیط سه‌بعدی آماده است";
-  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت · خطا: "+fmt(result.failedTiles);
+  detail.textContent=fmt(result.tiles)+" کاشی · "+fmt(result.roadCount)+" مسیر · "+fmt(result.curbCount)+" قطعه جدول · "+fmt(result.sidewalkCount)+" قطعه پیاده‌رو · "+fmt(result.treeCount)+" درخت ("+fmt(svgTreeMarkerCount)+" نشانگر وکتوری) · خطا: "+fmt(result.failedTiles);
   // Continuous render loop is required for camera gestures and zoom controls.
   currentStage = "شروع رندر مداوم سه‌بعدی";
   animate();
