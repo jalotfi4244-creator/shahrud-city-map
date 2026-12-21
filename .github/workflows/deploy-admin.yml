@@ -47,6 +47,10 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
           test -s public/city-3d-runtime-v27.js
+          tree_markers=$(grep -o 'class="tree-2-5d"' public/data/shahrud-city-base.svg | wc -l)
+          test "$tree_markers" -ge 500 || { echo "Expected at least 500 mapped tree markers, found $tree_markers"; exit 1; }
+          grep -Fq 'svgTreeMarkerCount++' public/city-3d.js || { echo "Mapped SVG tree marker counter missing"; exit 1; }
+          echo "Mapped SVG tree markers verified: $tree_markers"
           test "$(sed -n '2p' public/city-3d.js)" = 'import * as THREE from "three";' || { echo "Three.js import is not on its own executable line"; exit 1; }
           grep -Fq "camera.up.set(0,1,0)" public/city-3d.js || { echo "Isometric camera up vector missing"; exit 1; }
           grep -Fq "camera.position.copy(ISO_HOME)" public/city-3d.js || { echo "Fixed isometric camera home missing"; exit 1; }
