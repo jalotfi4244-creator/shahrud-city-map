@@ -118,6 +118,7 @@ const pmtiles = new PMTiles("/data/shahrud-city-map.pmtiles");
 const edges=[], graph=new Map(), signals=new Map();
 const treePositions=[], mappedSignalPoints=[], curbSegments=[], sidewalkSegments=[];
 const treeFoliageInstances=[];
+let treeTrunkInstances=null;
 let lastTreeLodScale=0;
 let currentStage = "راه‌اندازی موتور سه‌بعدی";
 let allRoads=[];
@@ -425,6 +426,7 @@ function buildTreeModels(){
     trunks.setMatrixAt(i,dummy.matrix);
   });
   trunks.instanceMatrix.needsUpdate=true;
+  treeTrunkInstances=trunks;
   cityGroup.add(trunks);
   variants.forEach((variant,typeIndex)=>{
     const indices=[];
@@ -461,12 +463,26 @@ function updateTreeLod(force=false){
   if(!force&&Math.abs(lodScale-lastTreeLodScale)<.08)return;
   lastTreeLodScale=lodScale;
   const dummy=new THREE.Object3D();
+  // At the city overview, real-world tree dimensions fall below one screen pixel.
+  // Scale the complete tree (including trunk and vertical canopy dimensions) as
+  // a coherent 2.5D map symbol; return smoothly to natural size when zooming in.
+  if(treeTrunkInstances){
+    treePositions.forEach((p,i)=>{
+      const scale=(.82+((i*37)%11)/30)*lodScale;
+      dummy.position.set(p.x,1.45*scale,p.z);
+      dummy.scale.setScalar(scale);
+      dummy.rotation.set(0,(i*2.399)%Math.PI,0);
+      dummy.updateMatrix();
+      treeTrunkInstances.setMatrixAt(i,dummy.matrix);
+    });
+    treeTrunkInstances.instanceMatrix.needsUpdate=true;
+  }
   for(const entry of treeFoliageInstances){
     const [shape,ox,oy,oz,sx,sy,sz]=entry.part;
     entry.indices.forEach((treeIndex,j)=>{
-      const p=treePositions[treeIndex],scale=.82+((treeIndex*37)%11)/30;
-      dummy.position.set(p.x+ox*scale*lodScale,oy*scale,p.z+oz*scale*lodScale);
-      dummy.scale.set(sx*scale*lodScale,sy*scale*Math.min(1.35,1+(lodScale-1)*.06),sz*scale*lodScale);
+      const p=treePositions[treeIndex],scale=(.82+((treeIndex*37)%11)/30)*lodScale;
+      dummy.position.set(p.x+ox*scale,oy*scale,p.z+oz*scale);
+      dummy.scale.set(sx*scale,sy*scale,sz*scale);
       dummy.rotation.set(0,(treeIndex*2.399)%Math.PI,0);
       dummy.updateMatrix();
       entry.mesh.setMatrixAt(j,dummy.matrix);
