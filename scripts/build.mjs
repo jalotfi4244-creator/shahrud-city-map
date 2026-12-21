@@ -28,6 +28,6 @@ if (pkg.name !== "shahrud-city-map") {
   throw new Error("Unexpected package name");
 }
 
-await build({ entryPoints: ["public/city-3d.js"], outfile: "public/city-3d-runtime-v26.js", bundle: true, format: "esm", platform: "browser", target: ["es2022"], minify: true, sourcemap: false });
+await build({ entryPoints: ["public/city-3d.js"], outfile: "public/city-3d-runtime-v27.js", bundle: true, format: "esm", platform: "browser", target: ["es2022"], minify: true, sourcemap: false });
 console.log("3D runtime bundled locally.");
 console.log("Build validation passed.");
