@@ -1,4 +1,4 @@
-// Runtime v20: resilient geometry loading; optional tree overlays cannot block roads.
+// Runtime v24: fixed 2.5D isometric urban-map camera and raised road-surface slabs.
 import * as THREE from "three";
 
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -13,11 +13,13 @@ const AOI = { west: 54.900623, south: 36.3619429, east: 55.040287, north: 36.460
 const TILE_ZOOM = 13;
 const world = new THREE.Scene();
 world.background = new THREE.Color("#cbd8cc");
-world.fog = new THREE.Fog("#cbd8cc", 15000, 30000);
-const camera = new THREE.OrthographicCamera(-10500,10500,7000,-7000,0.1,50000);
-camera.up.set(0,0,-1);
-camera.position.set(0,18000,0);
-camera.zoom=1.5;
+world.fog = new THREE.Fog("#cbd8cc", 32000, 65000);
+const camera = new THREE.OrthographicCamera(-10500,10500,9000,-9000,0.1,80000);
+// Fixed 2.5D isometric view: 45° azimuth and 35.264° elevation.
+const ISO_HOME = new THREE.Vector3(12728,12728,12728);
+camera.up.set(0,1,0);
+camera.position.copy(ISO_HOME);
+camera.zoom=1.15;
 camera.lookAt(0,0,0);
 camera.updateProjectionMatrix();
 const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
@@ -138,7 +140,11 @@ function addPolygonGeometry(geometryList,coordinates){
   const outer=projectRing(coordinates[0]); if(outer.length<4)return;
   const shape=new THREE.Shape(); shape.moveTo(outer[0][0],outer[0][1]); for(let i=1;i<outer.length;i++)shape.lineTo(outer[i][0],outer[i][1]);
   for(let h=1;h<coordinates.length;h++){const ring=projectRing(coordinates[h]);if(ring.length<4)continue;const hole=new THREE.Path();hole.moveTo(ring[0][0],ring[0][1]);for(let i=1;i<ring.length;i++)hole.lineTo(ring[i][0],ring[i][1]);shape.holes.push(hole);}
-  const g=new THREE.ShapeGeometry(shape,1);g.rotateX(-Math.PI/2);g.translate(0,.08,0);geometryList.push(g);
+  const g=new THREE.ExtrudeGeometry(shape,{depth:.24,bevelEnabled:false,steps:1,curveSegments:1});
+  g.rotateX(-Math.PI/2);
+  // Raised asphalt slab: visible vertical edge in the isometric view.
+  g.translate(0,-.12,0);
+  geometryList.push(g);
 }
 function roadWidthMeters(properties){
   const explicit=Number.parseFloat(properties?.["width:carriageway"]||properties?.width);
@@ -218,7 +224,7 @@ function addLaneMarkings(feature,points){
 function buildRoadFallback(){
   const vertices=[],indices=[];
   for(const edge of edges){
-    const width=({motorway:18,trunk:15,primary:12,secondary:10,tertiary:8.5,unclassified:7.5,residential:6.5,living_street:5.5,service:4.5})[edge.highway]||5;
+    const width=Number.isFinite(edge.width)&&edge.width>=2.5&&edge.width<=40?edge.width:roadWidthMeters({highway:edge.highway});
     for(let i=1;i<edge.points.length;i++){
       const a=edge.points[i-1],b=edge.points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
       if(!Number.isFinite(len)||len<.2)continue;
@@ -551,7 +557,7 @@ function animate(){
   renderer.render(world,camera);
 }
 const clock=new THREE.Clock();
-function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=7000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
+function resize(){const w=$("#world-canvas").clientWidth,h=$("#world-canvas").clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const half=aspect<.8?11500:9000;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
 window.addEventListener("resize",resize);
 window.visualViewport?.addEventListener("resize",resize);
 if(typeof ResizeObserver!=="undefined"){const worldResizeObserver=new ResizeObserver(resize);worldResizeObserver.observe($("#world-canvas"));}
@@ -559,7 +565,7 @@ resize();
 
 $("#zoom-in").addEventListener("click",()=>setCameraZoom(camera.zoom*1.6));
 $("#zoom-out").addEventListener("click",()=>setCameraZoom(camera.zoom/1.6));
-$("#reset-camera").addEventListener("click",()=>{camera.position.set(0,18000,0);camera.up.set(0,0,-1);camera.zoom=1.5;camera.updateProjectionMatrix();controls.target.set(0,0,0);});
+$("#reset-camera").addEventListener("click",()=>{controls.target.set(0,0,0);camera.position.copy(ISO_HOME);camera.up.set(0,1,0);camera.lookAt(controls.target);camera.zoom=1.15;camera.updateProjectionMatrix();});
 // Vehicle simulation and traffic controls are deliberately disabled by product decision.
 async function start(){
  try{
